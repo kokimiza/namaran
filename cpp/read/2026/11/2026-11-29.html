@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="菱形継承で、仮想基底クラスの純粋仮想関数を片方の派生クラスだけがオーバーライドしたとき、もう片方の基底への参照から呼ぶと何が出力されるかを読むC++26のドリル。">
+<title>隣の基底が呼ぶ仮想関数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-11-29">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-29" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-11-29",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-11-29",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "隣の基底が呼ぶ仮想関数" },
+      "keywords": "virtual-inheritance, virtual-function, multiple-inheritance",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "菱形継承で、仮想基底クラスの純粋仮想関数を片方の派生クラスだけがオーバーライドしたとき、もう片方の基底への参照から呼ぶと何が出力されるかを読むC++26のドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-11-29">C23</a>
+  <a href="/cpp/read/2026-11-29" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-11-29">Rust 2024</a>
+  <a href="/haskell/read/2026-11-29">Haskell 2010</a>
+  <a href="/zig/read/2026-11-29">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-11-29" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-11-29">WRITE</a>
+  <a href="/cpp/debug/2026-11-29">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="隣の基底が呼ぶ仮想関数"
+  data-tags="virtual-inheritance virtual-function multiple-inheritance"
+  data-concepts="仮想継承, 菱形継承, 最終オーバーライダー, 仮想基底クラス, virtual inheritance, diamond inheritance, final overrider"
+  data-level="hedgehog"
+>
+  <h2>2026-11-29</h2>
+  <div class="code-frame">
+    <p class="code-filename">sibling_call.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Base</span> {</span>
+<span class="code-line">    <span class="kw">virtual</span> <span class="ty">void</span> <span class="fn">hello</span>() <span class="kw">const</span> = <span class="nu">0</span>;</span>
+<span class="code-line">};</span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Left</span> : <span class="kw">virtual</span> <span class="ty">Base</span> {</span>
+<span class="code-line">    <span class="ty">void</span> <span class="fn">hello</span>() <span class="kw">const</span> <span class="kw">override</span> {</span>
+<span class="code-line">        std::cout &lt;&lt; <span class="st">"Left\n"</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Right</span> : <span class="kw">virtual</span> <span class="ty">Base</span> {};</span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Both</span> : <span class="ty">Left</span>, <span class="ty">Right</span> {};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="ty">Both</span> b;</span>
+<span class="code-line">    <span class="kw">const</span> <span class="ty">Right</span>&amp; r = b;</span>
+<span class="code-line">    r.<span class="fn">hello</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>Left</samp></pre>
+      </div>
+      <p>
+        <code>Left</code> と <code>Right</code> はどちらも <code>Base</code> を <code>virtual</code> で継承しているので、<code>Both</code> のオブジェクトの中に <code>Base</code> の部分は1つしかありません。<code>Right</code> の側から見た <code>Base</code> も、<code>Left</code> の側から見た <code>Base</code> と同じ部分です。<code>r.hello()</code> は仮想関数の呼び出しなので、参照の型 <code>Right</code> ではなく、オブジェクトの実際の型 <code>Both</code> で、その <code>Base</code> の <code>hello</code> を最後にオーバーライドした関数が選ばれます。<code>Both</code> の中で <code>hello</code> をオーバーライドしているのは <code>Left</code> だけなので、呼ばれるのは <code>Left::hello</code> で、出力は <code>Left</code> です。
+      </p>
+      <p>
+        <code>Right</code> は <code>Left</code> を知らないから <code>Right&amp;</code> からは <code>Left::hello</code> に届かない、と読むと、オーバーライドされていない純粋仮想関数を呼ぶことになり、コンパイルエラーか実行時エラーだと答えてしまいます。そうなるのは <code>virtual</code> を外した場合です。<code>struct Left : Base</code>、<code>struct Right : Base</code> と書くと <code>Both</code> は <code>Base</code> を2つ持ち、<code>Right</code> の側の <code>Base</code> の <code>hello</code> はどのクラスもオーバーライドしていないので、<code>Both</code> は抽象クラスになって <code>Both b;</code> がコンパイルできません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「浮動小数点数」を扱ったNamaranのコーディングドリル40問。累積確率、fromIntegral、Int と Double の変換、累積和、scanl1、cumulative probability。">
+<meta name="description" content="「浮動小数点数」を扱ったNamaranのコーディングドリル43問。@floatFromInt、結果の型、整数から浮動小数点数への変換、百分率、result location、int to float conversion。">
 <title>浮動小数点数</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/floating-point">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>浮動小数点数</h2>
 
   <p class="lede">
-    「浮動小数点数」を扱った40問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「浮動小数点数」を扱った43問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/write/2026-11-29">Zig / WRITE · 2026-11-29</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">整数の比を百分率にする</span> <span class="past-concepts">@floatFromInt, 結果の型, 整数から浮動小数点数への変換, 百分率, result location, int to float conversion</span></li>
+    <li><a href="/zig/read/2026-11-29">Zig / READ · 2026-11-29</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">小数を整数に変える向き</span> <span class="past-concepts">@intFromFloat, @trunc, 浮動小数点数から整数への変換, 0に向かう切り捨て, float to int conversion, truncation toward zero</span></li>
+    <li><a href="/zig/debug/2026-11-29">Zig / DEBUG · 2026-11-29</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">端にそろえたはずの変換</span> <span class="past-concepts">飽和させる変換, f32 の精度, @intFromFloat, @floatFromInt, illegal behavior, saturating conversion, float precision</span></li>
     <li><a href="/haskell/write/2026-11-24">Haskell / WRITE · 2026-11-24</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">整数の重みを累積確率に</span> <span class="past-concepts">累積確率, fromIntegral, Int と Double の変換, 累積和, scanl1, cumulative probability, numeric conversion, running total</span></li>
     <li><a href="/haskell/write/2026-11-22">Haskell / WRITE · 2026-11-22</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">フィートをメートルに足す</span> <span class="past-concepts">newtype, 単位を型で区別, 構築子のパターンマッチ, メートルとフィート, unit conversion, newtype wrapper</span></li>
     <li><a href="/haskell/read/2026-11-22">Haskell / READ · 2026-11-22</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">別名の型は混ざる</span> <span class="past-concepts">型シノニム, type宣言, 型の別名, 単位の取り違え, newtypeとの違い, type synonym, type alias</span></li>

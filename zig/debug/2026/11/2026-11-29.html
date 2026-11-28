@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="f32 の値を i32 の範囲にそろえてから整数にするつもりの関数が、大きな値でパニックするZig 0.17のドリル。範囲の端の値を f32 で持ったときに何が起きるかを考えて直す。">
+<title>端にそろえたはずの変換</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-11-29">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-29" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-11-29",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-11-29",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "端にそろえたはずの変換" },
+      "keywords": "type-conversion, floating-point, panic, integer-overflow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "f32 の値を i32 の範囲にそろえてから整数にするつもりの関数が、大きな値でパニックするZig 0.17のドリル。範囲の端の値を f32 で持ったときに何が起きるかを考えて直す。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-11-29">C23</a>
+  <a href="/cpp/debug/2026-11-29">C++26</a>
+  <a href="/rust/debug/2026-11-29">Rust 2024</a>
+  <a href="/haskell/debug/2026-11-29">Haskell 2010</a>
+  <a href="/zig/debug/2026-11-29" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-11-29">READ</a>
+  <a href="/zig/write/2026-11-29">WRITE</a>
+  <a href="/zig/debug/2026-11-29" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="端にそろえたはずの変換"
+  data-tags="type-conversion floating-point panic integer-overflow"
+  data-concepts="飽和させる変換, f32 の精度, @intFromFloat, @floatFromInt, illegal behavior, saturating conversion, float precision"
+  data-level="bison"
+>
+  <h2>2026-11-29</h2>
+  <div class="code-frame">
+    <p class="code-filename">saturate.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">const</span> min = std.math.<span class="fn">minInt</span>(<span class="ty">i32</span>);</span>
+<span class="code-line"><span class="kw">const</span> max = std.math.<span class="fn">maxInt</span>(<span class="ty">i32</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">toI32</span>(x: <span class="ty">f32</span>) <span class="ty">i32</span> {</span>
+<span class="code-line">    <span class="kw">const</span> lo: <span class="ty">f32</span> = <span class="mc">@floatFromInt</span>(min);</span>
+<span class="code-line">    <span class="kw">const</span> hi: <span class="ty">f32</span> = <span class="mc">@floatFromInt</span>(max);</span>
+<span class="code-line">    <span class="kw">const</span> v = std.math.<span class="fn">clamp</span>(x, lo, hi);</span>
+<span class="code-line">    <span class="kw">return</span> <span class="mc">@intFromFloat</span>(v);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>toI32</code> は、<code>f32</code> の値 <code>x</code> を <code>i32</code> に変換するつもりの関数です。<code>x</code> が <code>i32</code> で表せる範囲を超えるときは、その側の端の値 <code>min</code> か <code>max</code> にそろえ、範囲内なら小数部を捨てた整数にします。<code>x</code> に NaN は来ません。<code>main</code> は入力例の呼び出しの結果を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>toI32(1e10)</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずにパニックで止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>2147483647</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">const</span> lo: <span class="chg"><span class="ty">f32</span></span> = <span class="mc">@floatFromInt</span>(min);</span>
+<span class="code-line del"><span class="kw">const</span> hi: <span class="chg"><span class="ty">f32</span></span> = <span class="mc">@floatFromInt</span>(max);</span>
+<span class="code-line del"><span class="kw">const</span> v = std.math.<span class="fn">clamp</span>(<span class="chg">x</span>, lo, hi);</span>
+<span class="code-line"><span class="kw">return</span> <span class="mc">@intFromFloat</span>(v);</span>
+</code></pre>
+      <p>
+        <code>max</code> は 2147483647 = 2<sup>31</sup> − 1 ですが、<code>f32</code> の仮数は24ビットなので、2<sup>31</sup> の手前では表せる値が128おきにしかありません。<code>@floatFromInt</code> はいちばん近い表せる値を選ぶので、<code>hi</code> は 2147483647 ではなく、1つ上の 2<sup>31</sup> = 2147483648.0 になります。<code>clamp</code> は <code>1e10</code> を <code>hi</code> まで下げますが、その値は <code>i32</code> の最大値より1大きいままです。<code>@intFromFloat</code> は、整数部が結果の型に収まらないときは illegal behavior で、Debug ビルドでは安全検査が「<code>integer part of floating point value out of bounds</code>」と報告してパニックします<sup class="fn-ref">1</sup>。範囲にそろえたあとなので収まるはずだと考えても、そろえる先の <code>hi</code> が範囲の外にあるので収まりません。<code>lo</code> の -2<sup>31</sup> は <code>f32</code> でちょうど表せるので、負の側の大きな値では起きません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> lo: <span class="chg"><span class="ty">f64</span></span> = <span class="mc">@floatFromInt</span>(min);</span>
+<span class="code-line ins"><span class="kw">const</span> hi: <span class="chg"><span class="ty">f64</span></span> = <span class="mc">@floatFromInt</span>(max);</span>
+<span class="code-line ins"><span class="kw">const</span> wide: <span class="ty">f64</span> = x;</span>
+<span class="code-line ins"><span class="kw">const</span> v = std.math.<span class="fn">clamp</span>(<span class="chg">wide</span>, lo, hi);</span>
+<span class="code-line"><span class="kw">return</span> <span class="mc">@intFromFloat</span>(v);</span>
+</code></pre>
+      <p>
+        <code>f64</code> の仮数は53ビットなので、<code>i32</code> のどの値も、<code>min</code> と <code>max</code> も含めて正確に表せます。<code>hi</code> は 2147483647.0 になり、<code>f32</code> の <code>x</code> も <code>f64</code> へ値を変えずに広げられるので、<code>clamp</code> の結果は必ず <code>i32</code> の範囲に入ります。<code>1e10</code> は 2147483647.0 にそろえられて <code>2147483647</code> を返し、範囲内の <code>-2.7</code> は小数部が捨てられて <code>-2</code> になります。<code>f32</code> のまま <code>hi</code> を 2147483520.0(2<sup>31</sup> より小さい <code>f32</code> の最大の値)にすればパニックはしなくなりますが、2147483647 までそろえる本来の動きにはなりません。
+      </p>
+      <ol class="footnotes">
+        <li>安全検査を外す ReleaseFast や ReleaseSmall のビルドでは、この検査が行われず、何が返るかは決まっていません。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

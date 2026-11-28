@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="a[1][2] のように後ろに添字が続く式を、左から順に添字を適用した式の木にする parseIndex を書くHaskell 2010のドリル。左再帰になる文法を、止まる形で解析する。">
+<title>添字が続く式を読む</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-11-29">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-29" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-11-29",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-11-29",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "添字が続く式を読む" },
+      "keywords": "left-recursion, parsing, associativity",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "a[1][2] のように後ろに添字が続く式を、左から順に添字を適用した式の木にする parseIndex を書くHaskell 2010のドリル。左再帰になる文法を、止まる形で解析する。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-11-29">C23</a>
+  <a href="/cpp/write/2026-11-29">C++26</a>
+  <a href="/rust/write/2026-11-29">Rust 2024</a>
+  <a href="/haskell/write/2026-11-29" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-11-29">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-11-29">READ</a>
+  <a href="/haskell/write/2026-11-29" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-11-29">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="添字が続く式を読む"
+  data-tags="left-recursion parsing associativity"
+  data-concepts="左再帰, 再帰下降構文解析, 累積引数, 添字の式, 左結合, left recursion, accumulator, postfix operator"
+  data-level="peacock"
+>
+  <h2>2026-11-29</h2>
+  <div class="code-frame">
+    <p class="code-filename">Subscripts.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">data</span> <span class="ty">Expr</span> = <span class="ty">Var</span> <span class="ty">Char</span> | <span class="ty">Index</span> <span class="ty">Expr</span> <span class="ty">Int</span></span>
+<span class="code-line">  <span class="kw">deriving</span> (<span class="ty">Show</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">parseIndex</span> <span class="op">::</span> <span class="ty">String</span> <span class="op">-&gt;</span> <span class="ty">Expr</span></span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    1文字の名前のあとに、<code>[</code>、1桁の数字、<code>]</code> の組が0個以上続く文字列を受け取り、添字を左から順に適用した式の木を返す <code>parseIndex</code> を書いてください。<code>a[1][2]</code> は、<code>a</code> の 1 番目を取り、その結果の 2 番目を取る式です。添字が無ければ <code>Var</code> だけを返します。入力は空でなく、この形の文字列だけが来ます。長さに上限はありません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>parseIndex "a[1][2]"</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Index (Index (Var 'a') 1) 2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>parseIndex "x"</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Var 'x'</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>parseIndex "m[3][0][7]"</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Index (Index (Index (Var 'm') 3) 0) 7</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は入力の文字数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">import</span> <span class="ty">Data.Char</span> (digitToInt)</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">data</span> <span class="ty">Expr</span> = <span class="ty">Var</span> <span class="ty">Char</span> | <span class="ty">Index</span> <span class="ty">Expr</span> <span class="ty">Int</span></span>
+<span class="code-line">  <span class="kw">deriving</span> (<span class="ty">Show</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">parseIndex</span> <span class="op">::</span> <span class="ty">String</span> <span class="op">-&gt;</span> <span class="ty">Expr</span></span>
+<span class="code-line ins"><span class="fn">parseIndex</span> (name : rest) = go (<span class="ty">Var</span> name) rest</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  go e (<span class="st">'['</span> : d : <span class="st">']'</span> : more) =</span>
+<span class="code-line ins">    go (<span class="ty">Index</span> e (digitToInt d)) more</span>
+<span class="code-line ins">  go e _ = e</span>
+<span class="code-line ins"><span class="fn">parseIndex</span> [] = error <span class="st">"empty input"</span></span>
+</code></pre>
+      </div>
+      <p>
+        式の木でいちばん外側の <code>Index</code> は、最後の添字です。<code>a[1][2]</code> の木は <code>Index (Index (Var 'a') 1) 2</code> で、外側から見ると「<code>a[1]</code> という式に添字 2 を付けたもの」になっています。文字列の先頭から読んで、この木を作るには、まず名前を <code>Var</code> にし、それまでに作った式 <code>e</code> を、添字を1つ読むたびに <code>Index e d</code> で外から包みます。参考実装では、この「それまでに作った式」を <code>go</code> の第1引数に持たせています。<code>go</code> は添字を1つ読んでから自分を呼ぶので、呼ぶたびに入力は3文字ずつ短くなり、添字が無くなったところで <code>e</code> を返します。これは参考実装で、唯一の正解ではありません。<code>foldl</code> で書いても同じ木になります。
+      </p>
+      <p>
+        入力例 1 では、<code>go (Var 'a') "[1][2]"</code> が <code>go (Index (Var 'a') 1) "[2]"</code> になり、さらに <code>go (Index (Index (Var 'a') 1) 2) ""</code> になって、その第1引数が答えです。残りの文字列を先に解析して <code>Index (残りの式) d</code> と組む書き方は見慣れた再帰の形ですが、それでは先に読んだ添字ほど内側ではなく外側に来てしまい、<code>a[1][2]</code> が 2 を先に取る式になります。入力例 2 のように添字が無ければ、<code>go</code> は最初の呼び出しで <code>Var 'x'</code> を返します。<code>go</code> は末尾で自分を呼ぶだけなので、添字が何個あっても呼び出しが積み重なることはなく、作る木の大きさが入力の長さに比例するだけです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

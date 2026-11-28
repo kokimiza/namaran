@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2つの u32 から、一方が他方の何パーセントかを f64 で返す関数を書くZig 0.17のドリル。@floatFromInt の結果の型をどこで決めるかを確かめる。">
+<title>整数の比を百分率にする</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-11-29">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-29" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-11-29",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-11-29",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "整数の比を百分率にする" },
+      "keywords": "type-conversion, floating-point, type-inference, builtin-function",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2つの u32 から、一方が他方の何パーセントかを f64 で返す関数を書くZig 0.17のドリル。@floatFromInt の結果の型をどこで決めるかを確かめる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-11-29">C23</a>
+  <a href="/cpp/write/2026-11-29">C++26</a>
+  <a href="/rust/write/2026-11-29">Rust 2024</a>
+  <a href="/haskell/write/2026-11-29">Haskell 2010</a>
+  <a href="/zig/write/2026-11-29" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-11-29">READ</a>
+  <a href="/zig/write/2026-11-29" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-11-29">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="整数の比を百分率にする"
+  data-tags="type-conversion floating-point type-inference builtin-function"
+  data-concepts="@floatFromInt, 結果の型, 整数から浮動小数点数への変換, 百分率, result location, int to float conversion"
+  data-level="hedgehog"
+>
+  <h2>2026-11-29</h2>
+  <div class="code-frame">
+    <p class="code-filename">percent.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">percent</span>(done: <span class="ty">u32</span>, total: <span class="ty">u32</span>) <span class="ty">f64</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>done</code> が <code>total</code> の何パーセントにあたるかを、<code>f64</code> で返す <code>percent</code> を書いてください。途中で整数に切り捨てず、小数のまま返します。<code>total</code> は 1 以上で、<code>done</code> は 0 でも、<code>total</code> より大きくてもかまいません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>percent(1, 4)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>25</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>percent(1, 3)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>33.333333333333336</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>percent(0, 7)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">percent</span>(done: <span class="ty">u32</span>, total: <span class="ty">u32</span>) <span class="ty">f64</span> {</span>
+<span class="code-line ins">    <span class="kw">const</span> d: <span class="ty">f64</span> = <span class="mc">@floatFromInt</span>(done);</span>
+<span class="code-line ins">    <span class="kw">const</span> t: <span class="ty">f64</span> = <span class="mc">@floatFromInt</span>(total);</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="nu">100</span> * d / t;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>u32</code> どうしの <code>/</code> は整数の割り算で、<code>1 / 3</code> は 0 に切り捨てられます。そこで割る前に、<code>@floatFromInt</code> で両方を <code>f64</code> にします。<code>@floatFromInt</code> は自分では結果の型を持たず、結果を受け取る側(Zig の言語リファレンスでいう result location)から型を受け取ります。参考実装では <code>const d: f64</code> のように型を書いた定数に入れて、<code>f64</code> を指定しています。<code>100 * @floatFromInt(done) / @floatFromInt(total)</code> と式の途中に直接書くと、型を決めるものが無いので「<code>@floatFromInt must have a known result type</code>」というコンパイルエラーになります。これは参考実装で、唯一の正解ではありません。<code>@as(f64, @floatFromInt(done))</code> と書いて、その場で型を与えてもかまいません。
+      </p>
+      <p>
+        入力例 2 では、<code>d</code> は 1.0、<code>t</code> は 3.0 で、100 × 1.0 ÷ 3.0 を <code>f64</code> で計算すると、いちばん近い値の 33.333333333333336 になります。<code>u32</code> の値は最大でも 2<sup>32</sup> − 1 で、<code>f64</code> は 2<sup>53</sup> までの整数を正確に表せるので、変換で値は変わりません。100 を掛けるのも <code>f64</code> の中なので、<code>100 * done</code> を <code>u32</code> で先に計算したときのようなオーバーフローも起きず、<code>done</code> が最大の <code>u32</code> でも答えが出ます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

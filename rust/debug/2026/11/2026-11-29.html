@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Zipper の経路を使って、葉を差し替えた木を根まで組み直す関数の欠陥を直すRust 2024のドリル。根から順に積んだ経路を、どの向きにたどって組み直すかを考える。">
+<title>根へ戻る順番</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-11-29">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-29" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-11-29",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-11-29",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "根へ戻る順番" },
+      "keywords": "zipper, persistent-data-structure, fold, stack",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Zipper の経路を使って、葉を差し替えた木を根まで組み直す関数の欠陥を直すRust 2024のドリル。根から順に積んだ経路を、どの向きにたどって組み直すかを考える。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-11-29">C23</a>
+  <a href="/cpp/debug/2026-11-29">C++26</a>
+  <a href="/rust/debug/2026-11-29" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-11-29">Haskell 2010</a>
+  <a href="/zig/debug/2026-11-29">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-11-29">READ</a>
+  <a href="/rust/write/2026-11-29">WRITE</a>
+  <a href="/rust/debug/2026-11-29" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="根へ戻る順番"
+  data-tags="zipper persistent-data-structure fold stack"
+  data-concepts="Zipper, パンくず, 経路の順序, 木の組み直し, fold, rev, breadcrumbs, rebuilding the path"
+  data-level="peacock"
+>
+  <h2>2026-11-29</h2>
+  <div class="code-frame">
+    <p class="code-filename">rebuild.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::rc::<span class="ty">Rc</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">type</span> <span class="ty">Path</span> = <span class="ty">Vec</span>&lt;(<span class="ty">bool</span>, <span class="ty">Rc</span>&lt;<span class="ty">Tree</span>&gt;)&gt;;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">enum</span> <span class="ty">Tree</span> {</span>
+<span class="code-line">    <span class="fn">Leaf</span>(<span class="ty">char</span>),</span>
+<span class="code-line">    <span class="fn">Fork</span>(<span class="ty">Rc</span>&lt;<span class="ty">Tree</span>&gt;, <span class="ty">Rc</span>&lt;<span class="ty">Tree</span>&gt;),</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">top</span>(t: <span class="ty">Rc</span>&lt;<span class="ty">Tree</span>&gt;, path: <span class="ty">Path</span>) -&gt; <span class="ty">Rc</span>&lt;<span class="ty">Tree</span>&gt; {</span>
+<span class="code-line">    <span class="kw">let</span> up = |t, (left, s)| {</span>
+<span class="code-line">        <span class="ty">Rc</span>::<span class="fn">new</span>(<span class="kw">match</span> left {</span>
+<span class="code-line">            <span class="nu">true</span> =&gt; <span class="ty">Tree</span>::<span class="fn">Fork</span>(t, s),</span>
+<span class="code-line">            <span class="nu">false</span> =&gt; <span class="ty">Tree</span>::<span class="fn">Fork</span>(s, t),</span>
+<span class="code-line">        })</span>
+<span class="code-line">    };</span>
+<span class="code-line">    path.<span class="fn">into_iter</span>().<span class="fn">fold</span>(t, up)</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>top</code> は、木の中の1か所に置く部分木 <code>t</code> と、根からその位置まで降りた経路 <code>path</code> を受け取り、<code>t</code> をその位置に置いた木全体を返すつもりの関数です。<code>path</code> の要素は根に近い段から順に並んでいて、それぞれ、その段で左の子へ降りたなら <code>true</code>、右なら <code>false</code> と、降りなかった側の子の組です。例では <code>Rc::new</code> を省き、木を <code>Fork(Leaf('a'), Leaf('b'))</code> の形で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>top(Leaf('x'), vec![(true, Leaf('c')), (false, Leaf('a'))])</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>Fork(Leaf('a'), Fork(Leaf('x'), Leaf('c')))</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>Fork(Fork(Leaf('a'), Leaf('x')), Leaf('c'))</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del">path.<span class="fn">into_iter</span>().<span class="fn">fold</span>(t, up)</span>
+</code></pre>
+      <p>
+        <code>up</code> は、いまの部分木を1段上の親で包む操作で、<code>fold</code> は <code>path</code> の要素を先頭から順に <code>up</code> へ渡します。<code>path</code> の先頭は根の段なので、入力例では最初に根の段の <code>(true, Leaf('c'))</code> で <code>Leaf('x')</code> を包んで <code>Fork(Leaf('x'), Leaf('c'))</code> を作り、それを次の <code>(false, Leaf('a'))</code> で包みます。根で使うはずの組がいちばん内側に、<code>t</code> のすぐ上で使うはずの組がいちばん外側に来るので、段の順番が上下で入れ替わった木が返ります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>d</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>d</var>)</span>
+          <span class="complexity-where"><var>d</var> は <code>path</code> の要素の個数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">path.<span class="fn">into_iter</span><span class="chg">().<span class="fn">rev</span></span>().<span class="fn">fold</span>(t, up)</span>
+</code></pre>
+      <p>
+        木を内側から組み直すには、<code>t</code> のすぐ上の段から根へ向かって包んでいく必要があります。<code>path</code> は降りながら末尾に積んだものなので、<code>t</code> に近い段ほど後ろにあります。<code>rev()</code> で末尾から使えば、入力例では先に <code>(false, Leaf('a'))</code> で <code>Fork(Leaf('a'), Leaf('x'))</code> を作り、最後に根の段の <code>(true, Leaf('c'))</code> で包んで、元の位置に <code>x</code> が入った木になります。新しく作るノードは経路の段数と同じ <var>d</var> 個で、降りなかった側の子はどれも作り直さずにそのまま使います。<code>path</code> が空なら <code>t</code> がそのまま返ります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

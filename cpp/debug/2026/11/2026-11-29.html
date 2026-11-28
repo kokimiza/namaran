@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2つの基底クラスが同じクラスを継承する菱形継承で、片方の経路から足した回数がもう片方の経路から見えないC++26のドリル。基底クラスの部分オブジェクトがいくつあるかを考えて直す。">
+<title>数えたはずの回数が0</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-11-29">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-29" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-11-29",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-11-29",
+      "datePublished": "2026-11-29",
+      "dateModified": "2026-11-29",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "数えたはずの回数が0" },
+      "keywords": "multiple-inheritance, virtual-inheritance, inheritance",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2つの基底クラスが同じクラスを継承する菱形継承で、片方の経路から足した回数がもう片方の経路から見えないC++26のドリル。基底クラスの部分オブジェクトがいくつあるかを考えて直す。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-11-29">C23</a>
+  <a href="/cpp/debug/2026-11-29" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-11-29">Rust 2024</a>
+  <a href="/haskell/debug/2026-11-29">Haskell 2010</a>
+  <a href="/zig/debug/2026-11-29">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-11-29">READ</a>
+  <a href="/cpp/write/2026-11-29">WRITE</a>
+  <a href="/cpp/debug/2026-11-29" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="数えたはずの回数が0"
+  data-tags="multiple-inheritance virtual-inheritance inheritance"
+  data-concepts="菱形継承, 仮想継承, 基底クラスの部分オブジェクト, 多重継承, diamond inheritance, virtual inheritance, base class subobject"
+  data-level="hedgehog"
+>
+  <h2>2026-11-29</h2>
+  <div class="code-frame">
+    <p class="code-filename">tally.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Counter</span> {</span>
+<span class="code-line">    <span class="ty">int</span> count = <span class="nu">0</span>;</span>
+<span class="code-line">};</span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Adder</span> : <span class="ty">Counter</span> {</span>
+<span class="code-line">    <span class="ty">void</span> <span class="fn">add</span>() {</span>
+<span class="code-line">        ++count;</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Reader</span> : <span class="ty">Counter</span> {</span>
+<span class="code-line">    <span class="ty">int</span> <span class="fn">get</span>() <span class="kw">const</span> {</span>
+<span class="code-line">        <span class="kw">return</span> count;</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Tally</span> : <span class="ty">Adder</span>, <span class="ty">Reader</span> {};</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Tally</code> は、<code>Adder</code> の <code>add</code> で数を1ずつ増やし、<code>Reader</code> の <code>get</code> でそれまでに増やした数を読むつもりのクラスです。<code>main</code> は <code>Tally t;</code> を作り、入力例の呼び出しをこの順に行って、<code>get</code> の結果を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>t.add(); t.add(); t.get()</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>0</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">struct</span> <span class="ty">Adder</span> : <span class="ty">Counter</span> {</span>
+<span class="code-line del"><span class="kw">struct</span> <span class="ty">Reader</span> : <span class="ty">Counter</span> {</span>
+</code></pre>
+      <p>
+        <code>Adder</code> と <code>Reader</code> がそれぞれ普通に <code>Counter</code> を継承しているので、<code>Tally</code> のオブジェクトには <code>Counter</code> の部分が2つあります。<code>Adder</code> の側の <code>count</code> と、<code>Reader</code> の側の <code>count</code> です。<code>t.add()</code> は <code>Adder</code> の側の <code>count</code> を 2 まで増やしますが、<code>t.get()</code> が読むのは一度も増やしていない <code>Reader</code> の側の <code>count</code> なので、0 が返ります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">struct</span> <span class="ty">Adder</span> : <span class="chg"><span class="kw">virtual</span></span> <span class="ty">Counter</span> {</span>
+<span class="code-line ins"><span class="kw">struct</span> <span class="ty">Reader</span> : <span class="chg"><span class="kw">virtual</span></span> <span class="ty">Counter</span> {</span>
+</code></pre>
+      <p>
+        両方の継承に <code>virtual</code> を付けると <code>Counter</code> は仮想基底クラスになり、<code>Tally</code> の中で <code>Adder</code> と <code>Reader</code> が1つの <code>Counter</code> を共有します。<code>add</code> が増やす <code>count</code> と <code>get</code> が読む <code>count</code> が同じ変数になるので、2回の <code>add</code> のあとの <code>get</code> は 2 を返します。片方だけに <code>virtual</code> を付けても、仮想でない側の <code>Counter</code> が別に残るので直りません<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>元のコードで <code>Tally</code> のメンバ関数から <code>count</code> と書くと、どちらの <code>Counter</code> の <code>count</code> かが決まらず、コンパイルエラーになります。<code>add</code> と <code>get</code> はそれぞれのクラスの中で <code>count</code> を参照しているので曖昧にならず、欠陥がコンパイルを素通りします。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
