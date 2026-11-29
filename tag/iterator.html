@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「イテレータ」を扱ったNamaranのコーディングドリル63問。参照の等価比較、アドレスの比較、std::ptr::eq、PartialEq、reference equality、pointer equality。">
+<meta name="description" content="「イテレータ」を扱ったNamaranのコーディングドリル66問。差分テスト、クロージャ、impl Fn、filter、collect、differential testing。">
 <title>イテレータ</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/iterator">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>イテレータ</h2>
 
   <p class="lede">
-    「イテレータ」を扱った63問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「イテレータ」を扱った66問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/write/2026-11-30">Rust / WRITE · 2026-11-30</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">2つの実装が食い違う入力</span> <span class="past-concepts">差分テスト, クロージャ, impl Fn, filter, collect, differential testing, closure parameter, iterator filter</span></li>
+    <li><a href="/rust/read/2026-11-30">Rust / READ · 2026-11-30</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">和の公式と照らす範囲</span> <span class="past-concepts">差分テスト, 範囲, 半開区間, find, Option, exclusive range, differential testing, off-by-one</span></li>
+    <li><a href="/cpp/read/2026-11-30">C++ / READ · 2026-11-30</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">空の範囲の最大要素</span> <span class="past-concepts">最大の要素, 空のコンテナ, end イテレータ, max_element, empty range, past-the-end iterator</span></li>
     <li><a href="/rust/write/2026-11-28">Rust / WRITE · 2026-11-28</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">等しい値でなく同じ要素</span> <span class="past-concepts">参照の等価比較, アドレスの比較, std::ptr::eq, PartialEq, reference equality, pointer equality, identity</span></li>
     <li><a href="/rust/debug/2026-11-27">Rust / DEBUG · 2026-11-27</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">u8のまま足した合計</span> <span class="past-concepts">整数オーバーフロー, Iterator::sum, u8, 和の型, 重み付き抽選, integer overflow, sum type, weighted random selection</span></li>
     <li><a href="/rust/write/2026-11-26">Rust / WRITE · 2026-11-26</a> <span class="level" data-level="whale" role="img" aria-label="クジラ（特級）" title="クジラ（特級）"></span> <span class="past-topic">左から1度だけ読むLuhn</span> <span class="past-concepts">Luhnアルゴリズム, チェックディジット, 1パスの検査, foldで2つの和を持つ, Luhn algorithm, single pass, streaming validation</span></li>

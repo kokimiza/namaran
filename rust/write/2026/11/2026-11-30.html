@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="同じ計算をするはずの2つのクロージャを受け取り、結果が食い違う入力だけを集めて返す差分テストの関数を書きます。impl Fn の引数とイテレータの filter を使います。">
+<title>2つの実装が食い違う入力</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "2つの実装が食い違う入力" },
+      "keywords": "differential-testing, closure, fn-trait, iterator, impl-trait",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "同じ計算をするはずの2つのクロージャを受け取り、結果が食い違う入力だけを集めて返す差分テストの関数を書きます。impl Fn の引数とイテレータの filter を使います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-11-30">C23</a>
+  <a href="/cpp/write/2026-11-30">C++26</a>
+  <a href="/rust/write/2026-11-30" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-11-30">Haskell 2010</a>
+  <a href="/zig/write/2026-11-30">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-11-30">READ</a>
+  <a href="/rust/write/2026-11-30" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-11-30">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="2つの実装が食い違う入力"
+  data-tags="differential-testing closure fn-trait iterator impl-trait"
+  data-concepts="差分テスト, クロージャ, impl Fn, filter, collect, differential testing, closure parameter, iterator filter"
+  data-level="hedgehog"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">mismatches.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">mismatches</span>(</span>
+<span class="code-line">    f: <span class="kw">impl</span> <span class="fn">Fn</span>(<span class="ty">i64</span>) -&gt; <span class="ty">i64</span>,</span>
+<span class="code-line">    g: <span class="kw">impl</span> <span class="fn">Fn</span>(<span class="ty">i64</span>) -&gt; <span class="ty">i64</span>,</span>
+<span class="code-line">    xs: &amp;[<span class="ty">i64</span>],</span>
+<span class="code-line">) -&gt; <span class="ty">Vec</span>&lt;<span class="ty">i64</span>&gt; {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>f</code> と <code>g</code> は、同じ計算をするはずの2つの実装です。<code>mismatches</code> が、<code>xs</code> の要素のうち <code>f</code> と <code>g</code> の結果が食い違うものを、<code>xs</code> に並んでいた順に集めて返すように書いてください。どの要素でも結果が一致するときや、<code>xs</code> が空のときは、空のベクタを返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>mismatches(|x| x / 2, |x| x &gt;&gt; 1, &amp;[4, -3, 5])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>[-3]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>mismatches(|x| x * 2, |x| x + x, &amp;[1, 2, 3])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>[]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>mismatches(|x| x - 1, |x| x + 1, &amp;[])</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>[]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>xs</code> の要素数(<code>f</code> と <code>g</code> の1回の呼び出しは定数時間とする)</span>
+        </span>
+      </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">mismatches</span>(</span>
+<span class="code-line">    f: <span class="kw">impl</span> <span class="fn">Fn</span>(<span class="ty">i64</span>) -&gt; <span class="ty">i64</span>,</span>
+<span class="code-line">    g: <span class="kw">impl</span> <span class="fn">Fn</span>(<span class="ty">i64</span>) -&gt; <span class="ty">i64</span>,</span>
+<span class="code-line">    xs: &amp;[<span class="ty">i64</span>],</span>
+<span class="code-line">) -&gt; <span class="ty">Vec</span>&lt;<span class="ty">i64</span>&gt; {</span>
+<span class="code-line ins">    xs.<span class="fn">iter</span>()</span>
+<span class="code-line ins">        .<span class="fn">copied</span>()</span>
+<span class="code-line ins">        .<span class="fn">filter</span>(|&amp;x| <span class="fn">f</span>(x) != <span class="fn">g</span>(x))</span>
+<span class="code-line ins">        .<span class="fn">collect</span>()</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>xs.iter()</code> が返すのは要素への参照 <code>&amp;i64</code> なので、<code>copied()</code> で値の <code>i64</code> に写します。<code>filter</code> は要素への参照をクロージャに渡すので、引数を <code>|&amp;x|</code> のパターンで受けると <code>x</code> が <code>i64</code> になり、そのまま <code>f(x)</code> と <code>g(x)</code> に渡せます。残った要素は、戻り値の型が <code>Vec&lt;i64&gt;</code> と決まっているので、<code>collect()</code> がそのベクタに集めます。掲載したのは参考実装で、唯一の正解ではありません。<code>for</code> で回して、食い違った要素を <code>push</code> する書き方でも構いません。
+      </p>
+      <p>
+        <code>f</code> と <code>g</code> はどちらも <code>impl Fn(i64) -&gt; i64</code> ですが、引数の位置の <code>impl Trait</code> は1つごとに別の型引数になります。クロージャは1つずつ固有の型を持つので、<code>F: Fn(i64) -&gt; i64</code> を1つ宣言して <code>f: F, g: F</code> とすると、入力例のように別々のクロージャを渡したときにコンパイルできません。トレイトは <code>Fn</code> で足ります。2つの実装を何度呼んでも状態が変わらないことを、型で約束させることにもなります。
+      </p>
+      <p>
+        入力例 1 では、<code>-3 / 2</code> は 0 の方向へ切り捨てて <code>-1</code>、<code>-3 &gt;&gt; 1</code> は符号を保ったまま右へずらすので小さい方へ丸めて <code>-2</code> となり、<code>-3</code> だけが残ります。<code>4</code> と <code>5</code> のような 0 以上の値では、2つの結果は一致します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

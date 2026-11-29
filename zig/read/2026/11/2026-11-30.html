@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="while の継続式で i を2ずつ増やすループで、本体が i を1増やしてから continue する周回があるときに、出力される値を読みます。continue のあとにも継続式が実行されるかを確かめます。">
+<title>continueでも進む継続式</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/read/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / READ", "item": "https://namaran.jocarium.productions/zig/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / READ — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/zig/read/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "continueでも進む継続式" },
+      "keywords": "loop, continue-break",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "while の継続式で i を2ずつ増やすループで、本体が i を1増やしてから continue する周回があるときに、出力される値を読みます。continue のあとにも継続式が実行されるかを確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-11-30">C23</a>
+  <a href="/cpp/read/2026-11-30">C++26</a>
+  <a href="/rust/read/2026-11-30">Rust 2024</a>
+  <a href="/haskell/read/2026-11-30">Haskell 2010</a>
+  <a href="/zig/read/2026-11-30" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-11-30" class="active" aria-current="page">READ</a>
+  <a href="/zig/write/2026-11-30">WRITE</a>
+  <a href="/zig/debug/2026-11-30">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="continueでも進む継続式"
+  data-tags="loop continue-break"
+  data-concepts="継続式, while ループ, continue, continue expression, Zig while loop, loop increment"
+  data-level="peacock"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">skip_four.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> buf: [<span class="nu">64</span>]<span class="ty">u8</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line">    <span class="kw">const</span> stdout = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = stdout.<span class="fn">writer</span>(init.io, &amp;buf);</span>
+<span class="code-line">    <span class="kw">const</span> out = &amp;w.interface;</span>
+<span class="code-line">    <span class="kw">var</span> i: <span class="ty">u32</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (i &lt; <span class="nu">10</span>) : (i += <span class="nu">2</span>) {</span>
+<span class="code-line">        <span class="kw">if</span> (i == <span class="nu">4</span>) {</span>
+<span class="code-line">            i += <span class="nu">1</span>;</span>
+<span class="code-line">            <span class="kw">continue</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        <span class="kw">try</span> out.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{i});</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">try</span> out.<span class="fn">flush</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>0
+2
+7
+9
+</samp></pre>
+      </div>
+      <p>
+        <code>while</code> の条件のあとの <code>: (i += 2)</code> は継続式(continue expression)で、ループの本体を最後まで実行したときだけでなく、<code>continue</code> で本体を抜けたときにも、次の条件判定の前に実行されます。<code>i</code> が 0 と 2 のときは本体の最後で値を出力し、継続式で 2 ずつ増えます。<code>i</code> が 4 になると本体で 5 に増やしてから <code>continue</code> しますが、ここでも継続式が実行されて <code>i</code> は 7 になります。そのあとは 7 と 9 を出力し、<code>i</code> が 11 になって条件が偽になり、ループを抜けます。
+      </p>
+      <p>
+        C の <code>while</code> で増分を本体の末尾に書いたときのように、<code>continue</code> が増分を飛ばすと読むと、<code>i</code> は 5 のまま次の周回に入り、<code>0 2 5 7 9</code> の5行と答えることになります。継続式は C の <code>for</code> の3つ目の式と同じ位置づけで、<code>continue</code> しても飛ばされません。本体で足した 1 も消えずに残り、継続式の 2 と合わせて 4 から 7 へ進みます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/read">Today</a></li>
+    <li><a href="/zig/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

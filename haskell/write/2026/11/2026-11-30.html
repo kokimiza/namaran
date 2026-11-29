@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="右から偶数番目の数字を2倍して合計する番号の検査について、数字の列の右端に付け足すと検査に通る数字を返す関数を書きます。付け足すと2倍する位置がずれることが鍵です。">
+<title>付け足す検査用の数字</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "付け足す検査用の数字" },
+      "keywords": "check-digit, checksum, modular-arithmetic, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "右から偶数番目の数字を2倍して合計する番号の検査について、数字の列の右端に付け足すと検査に通る数字を返す関数を書きます。付け足すと2倍する位置がずれることが鍵です。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-11-30">C23</a>
+  <a href="/cpp/write/2026-11-30">C++26</a>
+  <a href="/rust/write/2026-11-30">Rust 2024</a>
+  <a href="/haskell/write/2026-11-30" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-11-30">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-11-30">READ</a>
+  <a href="/haskell/write/2026-11-30" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-11-30">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="付け足す検査用の数字"
+  data-tags="check-digit checksum modular-arithmetic list"
+  data-concepts="チェックディジット, Luhnアルゴリズム, 検査数字の計算, 剰余, check digit, Luhn algorithm, mod 10"
+  data-level="peacock"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">CheckDigit.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">checkDigit</span> <span class="op">::</span> <span class="ty">String</span> <span class="op">-&gt;</span> <span class="ty">Char</span></span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    番号の打ち間違いを、次の検査で見つけることにします。右端の数字を1番目として、2番目、4番目のように偶数番目にある数字を2倍し、2倍した値が2桁になったら、その2つの桁を足して1桁にします。こうして得た値と奇数番目の数字をすべて足し、合計が 10 で割り切れれば正しい番号とします。<code>checkDigit</code> が、数字だけからなる1文字以上100文字以下の文字列 <code>s</code> を受け取り、<code>s</code> の右端に付け足すと全体がこの検査に通る数字を、1文字の <code>Char</code> で返すように書いてください。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>checkDigit "7992739871"</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>'3'</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>checkDigit "1"</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>'8'</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>checkDigit "0"</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>'0'</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>s</code> の文字数</span>
+        </span>
+      </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">import</span> <span class="ty">Data.Char</span> (digitToInt, intToDigit)</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="fn">checkDigit</span> <span class="op">::</span> <span class="ty">String</span> <span class="op">-&gt;</span> <span class="ty">Char</span></span>
+<span class="code-line ins"><span class="fn">checkDigit</span> s =</span>
+<span class="code-line ins">  intToDigit ((<span class="nu">10</span> - total `mod` <span class="nu">10</span>) `mod` <span class="nu">10</span>)</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  ds = reverse (map digitToInt s)</span>
+<span class="code-line ins">  total = sum (zipWith term [<span class="nu">0</span> <span class="op">::</span> <span class="ty">Int</span> ..] ds)</span>
+<span class="code-line ins">  term i d</span>
+<span class="code-line ins">    | even i = digitSum (<span class="nu">2</span> * d)</span>
+<span class="code-line ins">    | otherwise = d</span>
+<span class="code-line ins">  digitSum e = e `div` <span class="nu">10</span> + e `mod` <span class="nu">10</span></span>
+</code></pre>
+      </div>
+      <p>
+        付け足した数字は全体の右端の1番目に入るので、2倍されません。そのぶん <code>s</code> の数字は1つずつ左へずれ、<code>s</code> の右端の数字が全体の2番目になって2倍されます。参考実装は <code>s</code> を逆順にして <code>0</code> から添字を振り、添字が偶数の数字を2倍しています。これは <code>s</code> の右端から数えて1つ目、3つ目、……の数字です。検査する側と同じく「<code>s</code> の右端から数えて偶数番目」を2倍すると、付け足したあとの位置と1つずれます。入力例 1 でこの誤りをすると、合計が正しい 67 ではなく 56 になり、<code>'4'</code> を返してしまいます。
+      </p>
+      <p>
+        <code>total</code> に付け足す数字 <code>c</code> を加えた和が 10 で割り切れればよいので、<code>c</code> は <code>total</code> を 10 で割った余りを 10 から引いた値です。余りが 0 のときは 10 になってしまうので、もう一度 10 で割った余りを取って <code>0</code> にします。入力例 1 では <code>total</code> が 67 で <code>'3'</code>、入力例 3 では <code>total</code> が 0 で <code>'0'</code> です。<code>digitSum</code> は2倍した値の十の位と一の位を足し、18 なら 9 にします。<code>s</code> は100文字以下なので合計は 900 を超えず、Haskell 2010 が <code>Int</code> に保証する範囲に収まります。掲載したのは参考実装で、唯一の正解ではありません。この検査はLuhnアルゴリズム<sup class="fn-ref">1</sup>と呼ばれています。
+      </p>
+      <ol class="footnotes">
+        <li>Luhnアルゴリズム(ルーン・アルゴリズム、Luhn algorithm)は、1954年に IBM の Hans Peter Luhn が特許を出願した検査方法で、クレジットカード番号などの末尾の数字に使われています。1つの数字の打ち間違いはすべて見つけられ、隣り合う2つの数字の入れ替えも、09 と 90 の入れ替えを除いて見つけられます。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

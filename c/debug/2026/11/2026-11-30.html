@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="文字列をその場で逆順にする関数に、配列の sizeof を長さとして渡したために何も表示されなくなるバグを直します。文字列の配列にはヌル文字の分が含まれることが鍵です。">
+<title>sizeofで測った文字列</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "sizeofで測った文字列" },
+      "keywords": "null-terminated-string, sizeof, string, array",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "文字列をその場で逆順にする関数に、配列の sizeof を長さとして渡したために何も表示されなくなるバグを直します。文字列の配列にはヌル文字の分が含まれることが鍵です。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-11-30" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-11-30">C++26</a>
+  <a href="/rust/debug/2026-11-30">Rust 2024</a>
+  <a href="/haskell/debug/2026-11-30">Haskell 2010</a>
+  <a href="/zig/debug/2026-11-30">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-11-30">READ</a>
+  <a href="/c/write/2026-11-30">WRITE</a>
+  <a href="/c/debug/2026-11-30" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="sizeofで測った文字列"
+  data-tags="null-terminated-string sizeof string array"
+  data-concepts="ヌル終端, sizeof と strlen, 文字列の反転, 文字列リテラル, null terminator, sizeof vs strlen, reverse string in place"
+  data-level="peacock"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">reverse_word.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">static</span> <span class="ty">void</span> <span class="fn">reverse</span>(<span class="ty">char</span>* s, <span class="ty">size_t</span> len) {</span>
+<span class="code-line">    <span class="ty">char</span>* p = s;</span>
+<span class="code-line">    <span class="ty">char</span>* q = s + len - <span class="nu">1</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (p &lt; q) {</span>
+<span class="code-line">        <span class="ty">char</span> t = *p;</span>
+<span class="code-line">        *p++ = *q;</span>
+<span class="code-line">        *q-- = t;</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">char</span> word[] = <span class="st">"stressed"</span>;</span>
+<span class="code-line">    <span class="fn">reverse</span>(word, <span class="kw">sizeof</span> word);</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"[%s]\n"</span>, word);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>reverse</code> は、長さ <code>len</code> が1以上の文字列 <code>s</code> を、その場で逆順にするつもりの関数です。<code>main</code> は <code>word</code> の文字列を逆順にし、角括弧で囲んで出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>[]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[desserts]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">char</span> word[] = <span class="st">"stressed"</span>;</span>
+<span class="code-line del">    <span class="fn">reverse</span>(word, <span class="chg"><span class="kw">sizeof</span></span> word);</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"[%s]\n"</span>, word);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>char word[] = "stressed"</code> のように要素数を省いた配列は、文字列リテラルの終わりに付くヌル文字 <code>'\0'</code> まで含めた大きさになります。<code>sizeof word</code> は文字数の 8 ではなく 9 で、<code>reverse</code> の <code>q</code> は最後の文字 <code>'d'</code> ではなく、その次の <code>'\0'</code> を指します。9文字ぶんを逆順にすると <code>'\0'</code> が先頭に移り、配列は <code>'\0'</code> のあとに <code>desserts</code> が続く並びになります。<code>%s</code> は最初の <code>'\0'</code> で文字列が終わったと読むので、何も書かれず <code>[]</code> だけが出力されます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は文字列の長さ</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;string.h&gt;</span></span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">char</span> word[] = <span class="st">"stressed"</span>;</span>
+<span class="code-line ins">    <span class="fn">reverse</span>(word, <span class="chg"><span class="fn">strlen</span>(</span>word)<span class="chg">)</span>;</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"[%s]\n"</span>, word);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>strlen</code> は <code>'\0'</code> の手前までの文字数を数えるので、<code>"stressed"</code> なら 8 を返します。<code>q</code> は最後の文字 <code>'d'</code> を指し、入れ替えは <code>word[0]</code> から <code>word[7]</code> の中だけで行われて、<code>word[8]</code> の <code>'\0'</code> は終端の位置に残ります。<code>sizeof</code> で分かるのは配列の要素数で、文字列を収めた <code>char</code> の配列では、それが終端の分だけ文字数より1つ多くなります。<code>reverse</code> が受け取る長さは1以上と決めてあるので、<code>s + len - 1</code> が配列の先頭より前を指すことはありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

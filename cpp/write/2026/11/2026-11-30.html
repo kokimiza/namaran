@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="double のベクタの最大値を返し、空なら負の無限大を返す関数を書きます。最大値をどの値から数え始めればよいかと、numeric_limits の min() と lowest() の違いを確かめます。">
+<title>空なら負の無限大</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "空なら負の無限大" },
+      "keywords": "floating-point, vector, fold",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "double のベクタの最大値を返し、空なら負の無限大を返す関数を書きます。最大値をどの値から数え始めればよいかと、numeric_limits の min() と lowest() の違いを確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-11-30">C23</a>
+  <a href="/cpp/write/2026-11-30" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-11-30">Rust 2024</a>
+  <a href="/haskell/write/2026-11-30">Haskell 2010</a>
+  <a href="/zig/write/2026-11-30">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-11-30">READ</a>
+  <a href="/cpp/write/2026-11-30" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-11-30">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="空なら負の無限大"
+  data-tags="floating-point vector fold"
+  data-concepts="最大値, 空のベクタ, 負の無限大, numeric_limits, 単位元, maximum of empty vector, negative infinity, lowest"
+  data-level="peacock"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">max_of.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">double</span> <span class="fn">max_of</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">double</span>&gt;&amp; v) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>max_of</code> が、<code>v</code> の要素のうち最も大きい値を返すように書いてください。<code>v</code> が空なら負の無限大を返します。要素に NaN は含まれません。例では、負の無限大を <code>-inf</code> と書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>max_of({3.5, -1.0, 2.0})</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>3.5</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>max_of({-2.5, -1.0})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>-1.0</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>max_of({})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>-inf</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>v</code> の要素数</span>
+        </span>
+      </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;algorithm&gt;</span></span>
+<span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;limits&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">double</span> <span class="fn">max_of</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">double</span>&gt;&amp; v) {</span>
+<span class="code-line ins">    <span class="kw">using</span> lim = std::numeric_limits&lt;<span class="ty">double</span>&gt;;</span>
+<span class="code-line ins">    <span class="ty">double</span> best = -lim::<span class="fn">infinity</span>();</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">double</span> x : v) {</span>
+<span class="code-line ins">        best = std::<span class="fn">max</span>(best, x);</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> best;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>best</code> を負の無限大から始め、要素を1つずつ <code>std::max</code> で比べて大きいほうを残します。負の無限大はどの <code>double</code> の値よりも小さい<sup class="fn-ref">1</sup>ので、<code>std::max(best, x)</code> の1回目は必ず <code>x</code> を返し、最初の要素がそのまま <code>best</code> になります。要素が無ければループは1回も回らず、始めの負の無限大がそのまま返るので、空の場合を別に書く必要がありません。和を 0 から、積を 1 から始めるのと同じく、最大値は何と比べても相手が残る値から始めます。掲載したのは参考実装で、唯一の正解ではありません。先に <code>v.empty()</code> を調べ、空でなければ <code>*std::ranges::max_element(v)</code> を返す書き方もあります。
+      </p>
+      <p>
+        出力例 2 は要素がすべて負の場合です。<code>best</code> を <code>0.0</code> から始めると、どの要素も 0 より小さいので <code>-1.0</code> ではなく <code>0.0</code> が返ります。型の最小値のつもりで <code>std::numeric_limits&lt;double&gt;::min()</code> を使っても直りません。浮動小数点数型の <code>min()</code> が返すのは、約 <code>2.2e-308</code> という 0 に近い正の数だからです。最も小さい有限の値は <code>lowest()</code> ですが、それで始めると空のときに負の無限大ではなく <code>lowest()</code> の値が返り、出力例 3 に合いません。要素の数がいくつでも、比較を繰り返すだけで値を足し合わせないので、あふれることはありません。
+      </p>
+      <ol class="footnotes">
+        <li>C++ の規格は <code>double</code> が無限大を持つことまでは求めていませんが、IEEE 754 の形式に従う処理系では <code>std::numeric_limits&lt;double&gt;::has_infinity</code> が <code>true</code> で、GCC、Clang、MSVC の主な環境はどれもそうです。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

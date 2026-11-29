@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="数字の文字列を右端から並べ直し、cycle と zipWith で恒等関数と2倍の関数を交互に当てた結果のリストを読みます。zipWith が止まる位置と、結果の並び順を確かめます。">
+<title>右から交互に2倍する</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "右から交互に2倍する" },
+      "keywords": "check-digit, infinite-list, higher-order, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "数字の文字列を右端から並べ直し、cycle と zipWith で恒等関数と2倍の関数を交互に当てた結果のリストを読みます。zipWith が止まる位置と、結果の並び順を確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-11-30">C23</a>
+  <a href="/cpp/read/2026-11-30">C++26</a>
+  <a href="/rust/read/2026-11-30">Rust 2024</a>
+  <a href="/haskell/read/2026-11-30" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-11-30">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-11-30" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-11-30">WRITE</a>
+  <a href="/haskell/debug/2026-11-30">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="右から交互に2倍する"
+  data-tags="check-digit infinite-list higher-order list"
+  data-concepts="チェックディジット, cycle, zipWith, 関数を交互に適用, 無限リスト, alternate functions, check digit, Luhn"
+  data-level="hedgehog"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">Weigh.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.Char</span> (digitToInt)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">dbl</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">dbl</span> d = <span class="kw">if</span> d &gt; <span class="nu">4</span> <span class="kw">then</span> <span class="nu">2</span> * d - <span class="nu">9</span> <span class="kw">else</span> <span class="nu">2</span> * d</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">weigh</span> <span class="op">::</span> <span class="ty">String</span> <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">weigh</span> s = zipWith ($) fs (reverse ds)</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  fs = cycle [id, dbl]</span>
+<span class="code-line">  ds = map digitToInt s</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (weigh <span class="st">"1789"</span>)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>[9,7,7,2]
+</samp></pre>
+      </div>
+      <p>
+        <code>map digitToInt "1789"</code> は <code>[1,7,8,9]</code> で、<code>reverse</code> によって右端の数字から並ぶ <code>[9,8,7,1]</code> になります。<code>cycle [id, dbl]</code> は <code>id</code> と <code>dbl</code> が交互に限りなく続くリストですが、<code>zipWith</code> は短いほうのリストが尽きたところで止まるので、関数は4つだけ使われます。<code>zipWith ($)</code> は同じ位置の関数を数字に適用するので、右から1つ目と3つ目の <code>9</code> と <code>7</code> はそのまま、2つ目と4つ目には <code>dbl</code> が掛かります。<code>dbl 8</code> は <code>8 &gt; 4</code> なので 16 − 9 = 7、<code>dbl 1</code> は 2 で、結果は <code>[9,7,7,2]</code> です。
+      </p>
+      <p>
+        結果のリストは <code>reverse</code> したあとの並びのままで、元の順には戻りません。<code>reverse</code> を見落として左から交互に当てると、<code>[1,5,8,9]</code> と答えることになります。<code>dbl</code> の条件 <code>d &gt; 4</code> は、2倍した値が 9 を超えるかどうかを、2倍する前の数字で判定しています。2倍した値が2桁になるときに 9 を引くと、その2つの桁の和(16 なら 1 + 6 = 7)が得られます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

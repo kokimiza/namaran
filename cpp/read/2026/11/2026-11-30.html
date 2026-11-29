@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="要素が1つのベクタと空のベクタに std::ranges::max_element を使い、返ったイテレータの位置と end() との比較を出力します。空の範囲で何が返るかを確かめます。">
+<title>空の範囲の最大要素</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "空の範囲の最大要素" },
+      "keywords": "iterator, vector, undefined-behavior",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "要素が1つのベクタと空のベクタに std::ranges::max_element を使い、返ったイテレータの位置と end() との比較を出力します。空の範囲で何が返るかを確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-11-30">C23</a>
+  <a href="/cpp/read/2026-11-30" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-11-30">Rust 2024</a>
+  <a href="/haskell/read/2026-11-30">Haskell 2010</a>
+  <a href="/zig/read/2026-11-30">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-11-30" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-11-30">WRITE</a>
+  <a href="/cpp/debug/2026-11-30">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="空の範囲の最大要素"
+  data-tags="iterator vector undefined-behavior"
+  data-concepts="最大の要素, 空のコンテナ, end イテレータ, max_element, empty range, past-the-end iterator"
+  data-level="hedgehog"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">empty_max.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;algorithm&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; one{<span class="nu">7</span>};</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; none;</span>
+<span class="code-line">    <span class="kw">auto</span> i = std::ranges::<span class="fn">max_element</span>(one);</span>
+<span class="code-line">    <span class="kw">auto</span> j = std::ranges::<span class="fn">max_element</span>(none);</span>
+<span class="code-line">    std::cout &lt;&lt; i - one.<span class="fn">begin</span>() &lt;&lt; <span class="st">' '</span></span>
+<span class="code-line">              &lt;&lt; j - none.<span class="fn">begin</span>() &lt;&lt; <span class="st">' '</span></span>
+<span class="code-line">              &lt;&lt; (j == none.<span class="fn">end</span>()) &lt;&lt; <span class="st">'\n'</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>0 0 1
+</samp></pre>
+      </div>
+      <p>
+        <code>std::ranges::max_element</code> は最大の値そのものではなく、最大の要素を指すイテレータを返します。<code>one</code> の最大の要素は先頭の <code>7</code> なので、<code>i</code> は <code>one.begin()</code> と同じ位置を指し、<code>i - one.begin()</code> は 0 です。<code>none</code> のように要素が1つもない範囲では、指すべき要素が無いので、範囲の終わりを表すイテレータ <code>none.end()</code> が返ります。空のベクタでは <code>begin()</code> と <code>end()</code> が同じ位置なので、<code>j - none.begin()</code> も 0 になり、<code>j == none.end()</code> は <code>true</code> です。<code>bool</code> は <code>std::boolalpha</code> を指定しない限り数値として出力されるので、3つ目は <code>1</code> と表示されます。
+      </p>
+      <p>
+        1つ目と2つ目はどちらも 0 ですが、意味は違います。1つ目は「先頭の要素が最大」、2つ目は「要素が無い」で、位置を数えただけでは区別できず、<code>end()</code> と比べて初めて分かります。比べずに <code>*j</code> と最大の値を取り出すと、要素の無い位置を読むことになり、動作は未定義です。空の範囲では例外が投げられる、あるいは <code>-1</code> のような特別な位置が返ると考えると、2つ目と3つ目を外します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

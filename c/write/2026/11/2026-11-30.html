@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="int の配列の先頭 n 個を、別の配列を使わずにその場で逆順にする関数を書きます。前後の要素を組にして n / 2 回だけ入れ替えることと、n が 0 のときの size_t の扱いを確かめます。">
+<title>配列を前後から入れ替える</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-11-30">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-11-30" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-11-30",
+      "url": "https://namaran.jocarium.productions/c/write/2026-11-30",
+      "datePublished": "2026-11-30",
+      "dateModified": "2026-11-30",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "配列を前後から入れ替える" },
+      "keywords": "array, swap, loop, signed-unsigned",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "int の配列の先頭 n 個を、別の配列を使わずにその場で逆順にする関数を書きます。前後の要素を組にして n / 2 回だけ入れ替えることと、n が 0 のときの size_t の扱いを確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-11-30" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-11-30">C++26</a>
+  <a href="/rust/write/2026-11-30">Rust 2024</a>
+  <a href="/haskell/write/2026-11-30">Haskell 2010</a>
+  <a href="/zig/write/2026-11-30">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-11-30">READ</a>
+  <a href="/c/write/2026-11-30" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-11-30">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="配列を前後から入れ替える"
+  data-tags="array swap loop signed-unsigned"
+  data-concepts="配列の反転, その場で逆順, 要素の交換, size_t, in-place reverse, reverse array"
+  data-level="hedgehog"
+>
+<h2>2026-11-30</h2>
+  <div class="code-frame">
+    <p class="code-filename">reverse.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stddef.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">reverse</span>(<span class="ty">int</span>* a, <span class="ty">size_t</span> n) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>reverse</code> が、<code>int</code> の配列 <code>a</code> の先頭 <code>n</code> 個の並びを、その場で逆順にするように書いてください。別の配列は使わず、<code>a</code> の中で要素を入れ替えます。<code>n</code> が 0 なら何もしません。例では、入力例に呼び出す前の <code>a</code> の中身と呼び出しを、出力例に呼び出したあとの <code>a</code> の中身を書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>a = {1, 2, 3, 4, 5}; reverse(a, 5);</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>a = {5, 4, 3, 2, 1}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>a = {8, 6, 4, 2}; reverse(a, 4);</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>a = {2, 4, 6, 8}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>a = {7}; reverse(a, 1);</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>a = {7}</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は反転する要素の個数 <code>n</code></span>
+        </span>
+      </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stddef.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">reverse</span>(<span class="ty">int</span>* a, <span class="ty">size_t</span> n) {</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">size_t</span> i = <span class="nu">0</span>; i &lt; n / <span class="nu">2</span>; i++) {</span>
+<span class="code-line ins">        <span class="ty">int</span> t = a[i];</span>
+<span class="code-line ins">        a[i] = a[n - <span class="nu">1</span> - i];</span>
+<span class="code-line ins">        a[n - <span class="nu">1</span> - i] = t;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        前から <code>i</code> 番目の要素と、後ろから <code>i</code> 番目の要素 <code>a[n - 1 - i]</code> を組にして入れ替えます。組は前半の各要素に1つずつあるので、入れ替えは <code>i</code> が <code>n / 2</code> 未満のあいだだけ行います。<code>n</code> まで回すと、後半に入ってから同じ組をもう一度入れ替えることになり、配列は元の並びに戻ってしまいます。掲載したのは参考実装で、唯一の正解ではありません。先頭と末尾を指す2つのポインタを中央へ近づけていく書き方でも同じ結果になります。
+      </p>
+      <p>
+        入力例 1 の <code>n = 5</code> では <code>n / 2</code> が 2 なので、<code>a[0]</code> と <code>a[4]</code>、<code>a[1]</code> と <code>a[3]</code> を入れ替えて終わります。中央の <code>a[2]</code> は相手が自分自身なので、触らずに残すのが正しい結果です。<code>n</code> が 1 か 0 なら <code>n / 2</code> は 0 で、ループは1回も回りません。<code>n</code> が 0 のとき <code>n - 1</code> を計算すると、符号なしの <code>size_t</code> では 0 の1つ下が最大値に回り込みますが、この書き方ではその式に着く前にループを抜けます。<code>i</code> は <code>n / 2</code> 未満なので <code>n - 1 - i</code> も負になることはなく、<code>size_t</code> で表せるどの <code>n</code> でも添字は配列の中に収まります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
