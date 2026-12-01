@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ストリームの各行に行番号を付けて出力する関数で、最後の行が2回出てしまうバグを直す C のドリルです。feof が真になるのがいつかが鍵です。">
+<title>feofで回すループ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-01">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-01" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-01",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-01",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "feofで回すループ" },
+      "keywords": "end-of-file, stdio, loop, io",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ストリームの各行に行番号を付けて出力する関数で、最後の行が2回出てしまうバグを直す C のドリルです。feof が真になるのがいつかが鍵です。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-01" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-01">C++26</a>
+  <a href="/rust/debug/2026-12-01">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-01">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-01">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-01">READ</a>
+  <a href="/c/write/2026-12-01">WRITE</a>
+  <a href="/c/debug/2026-12-01" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="feofで回すループ"
+  data-tags="end-of-file stdio loop io"
+  data-concepts="feof, fgets, EOF判定, 最後の行が2回出る, while !feof, end of file check, reading lines in C"
+  data-level="peacock"
+>
+  <h2>2026-12-01</h2>
+  <div class="code-frame">
+    <p class="code-filename">number_lines.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">number</span>(<span class="ty">FILE</span>* in) {</span>
+<span class="code-line">    <span class="ty">char</span> line[<span class="nu">64</span>];</span>
+<span class="code-line">    <span class="ty">int</span> n = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (!<span class="fn">feof</span>(in)) {</span>
+<span class="code-line">        <span class="fn">fgets</span>(line, <span class="kw">sizeof</span> line, in);</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">"%d: %s"</span>, ++n, line);</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>number</code> は、ストリーム <code>in</code> の各行の前に、1から始まる行番号とコロンを付けて出力するつもりの関数です。<code>in</code> の各行は改行で終わり、改行を除いて62文字以下です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>apple
+banana
+</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>1: apple
+2: banana
+3: banana</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>1: apple
+2: banana</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">while</span> (!<span class="fn">feof</span>(in)) {</span>
+<span class="code-line del"><span class="chg">    </span><span class="fn">fgets</span>(line, <span class="kw">sizeof</span> line, in)<span class="chg">;</span></span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d: %s"</span>, ++n, line);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>feof</code> が真を返すのは、読み込みがストリームの終わりにぶつかって失敗したあとです。終わりの手前まで読んだだけでは真になりません。2回目の <code>fgets</code> は <code>banana\n</code> を改行まで読んだところで止まり、ストリームの終わりにはまだ触れていないので、<code>feof(in)</code> は偽のままです。ループは3回目に入り、<code>fgets</code> が1文字も読めずに空ポインタを返して、ここで初めてファイル終端の印が付きます。<code>fgets</code> は何も読めなかったとき配列を書き換えないので、<code>line</code> には前の <code>banana\n</code> が残っていて、<code>printf</code> がそれを <code>3: banana</code> として出力します。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は入力のバイト数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="chg"><span class="kw">while</span> (</span><span class="fn">fgets</span>(line, <span class="kw">sizeof</span> line, in)<span class="chg">) {</span></span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d: %s"</span>, ++n, line);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        読めたかどうかは、<code>feof</code> に先回りして尋ねるのではなく、読んだ結果で判断します。<code>fgets</code> は1文字も読めなかったとき空ポインタを返すので、その戻り値をループの条件にすれば、読めた行だけが出力されます。空の入力では最初の <code>fgets</code> が空ポインタを返してループに入らず、何も出力しません。元のコードでは、このとき一度も書かれていない <code>line</code> を <code>printf</code> に渡していました。<code>line</code> は64バイトなので、62文字の行でも改行と終端のヌル文字まで収まり、1行が2回に分けて読まれることはありません。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li><code>fgets</code> が空ポインタを返すのは、ファイルの終わりのほかに、読み込みのエラーが起きたときもです。どちらだったかは、ループを抜けたあとに <code>feof</code> と <code>ferror</code> で区別できます。<code>feof</code> は、このように読み込みが失敗した理由を調べるための関数です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

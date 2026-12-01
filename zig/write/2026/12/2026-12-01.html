@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="i32 のスライスの平均を f64 で返す Zig の関数を書くドリルです。整数の和と個数を @floatFromInt で浮動小数点数に変えてから割ります。">
+<title>整数の平均を小数で返す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-01">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-01" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-01",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-01",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "整数の平均を小数で返す" },
+      "keywords": "type-conversion, floating-point, builtin-function, division",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "i32 のスライスの平均を f64 で返す Zig の関数を書くドリルです。整数の和と個数を @floatFromInt で浮動小数点数に変えてから割ります。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-01">C23</a>
+  <a href="/cpp/write/2026-12-01">C++26</a>
+  <a href="/rust/write/2026-12-01">Rust 2024</a>
+  <a href="/haskell/write/2026-12-01">Haskell 2010</a>
+  <a href="/zig/write/2026-12-01" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-01">READ</a>
+  <a href="/zig/write/2026-12-01" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-01">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="整数の平均を小数で返す"
+  data-tags="type-conversion floating-point builtin-function division"
+  data-concepts="@floatFromInt, 整数の平均, 結果の型, 暗黙の型変換が無い, average of integers, int to float conversion, result type"
+  data-level="hedgehog"
+>
+  <h2>2026-12-01</h2>
+  <div class="code-frame">
+    <p class="code-filename">mean.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">mean</span>(xs: []<span class="kw">const</span> <span class="ty">i32</span>) <span class="ty">f64</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>xs</code> の要素の平均を、小数部を捨てずに <code>f64</code> で返す <code>mean</code> を書いてください。<code>xs</code> の要素は1個以上100万個以下で、値は <code>i32</code> の範囲の何でもかまいません。要素が1個なら、その値がそのまま平均です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>mean(&amp;.{ 1, 2 })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>1.5</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>mean(&amp;.{-7})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>-7</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>xs</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">mean</span>(xs: []<span class="kw">const</span> <span class="ty">i32</span>) <span class="ty">f64</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> sum: <span class="ty">i64</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (xs) |x| sum += x;</span>
+<span class="code-line ins">    <span class="kw">const</span> n: <span class="ty">f64</span> = <span class="mc">@floatFromInt</span>(xs.len);</span>
+<span class="code-line ins">    <span class="kw">const</span> s: <span class="ty">f64</span> = <span class="mc">@floatFromInt</span>(sum);</span>
+<span class="code-line ins">    <span class="kw">return</span> s / n;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        Zig には、整数を浮動小数点数に変える暗黙の型変換がありません。<code>sum / xs.len</code> は <code>i64</code> と <code>usize</code> の割り算になってコンパイルできず、整数の型をそろえても、符号つき整数の割り算は <code>@divTrunc</code> などで小数部を捨てる形でしか書けません。そこで和と個数をそれぞれ <code>@floatFromInt</code> で <code>f64</code> に変えてから割ります。<code>@floatFromInt</code> は変換先の型を引数に取らず、結果を受ける側の型から決めるので、<code>const n: f64</code> のように型を書いた定数で受けます。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        和は <code>i32</code> ではなく <code>i64</code> で数えます。<code>i32</code> の最大値を2つ足しただけで <code>i32</code> の範囲を超え、Debug ビルドでは panic するからです。100万個の要素の和の絶対値は 2<sup>51</sup> を超えないので、<code>i64</code> に収まり、<code>f64</code> に変えても誤差なく表せます。入力例 1 では和 3 と個数 2 を <code>f64</code> にして 1.5 を返し、入力例 2 では -7 を 1 で割って -7 を返します。<code>@as(f64, @floatFromInt(sum)) / n</code> のように、受ける定数を置かずに1つの式で書くこともできます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

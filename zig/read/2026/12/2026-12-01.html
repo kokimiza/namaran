@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="温度を幅2の区間に分けるつもりで、f32 を2で割った値を @intFromFloat で整数にしたとき、負の温度で何が出力されるかを読む Zig のドリルです。">
+<title>負の温度を区間に分ける</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/read/2026-12-01">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / READ", "item": "https://namaran.jocarium.productions/zig/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-01" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / READ — 2026-12-01",
+      "url": "https://namaran.jocarium.productions/zig/read/2026-12-01",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "負の温度を区間に分ける" },
+      "keywords": "type-conversion, floating-point, rounding, builtin-function",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "温度を幅2の区間に分けるつもりで、f32 を2で割った値を @intFromFloat で整数にしたとき、負の温度で何が出力されるかを読む Zig のドリルです。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-01">C23</a>
+  <a href="/cpp/read/2026-12-01">C++26</a>
+  <a href="/rust/read/2026-12-01">Rust 2024</a>
+  <a href="/haskell/read/2026-12-01">Haskell 2010</a>
+  <a href="/zig/read/2026-12-01" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-01" class="active" aria-current="page">READ</a>
+  <a href="/zig/write/2026-12-01">WRITE</a>
+  <a href="/zig/debug/2026-12-01">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="負の温度を区間に分ける"
+  data-tags="type-conversion floating-point rounding builtin-function"
+  data-concepts="@intFromFloat, 0 の方向への切り捨て, 負の数の切り捨て, @trunc, @floor, float to int conversion, truncation toward zero"
+  data-level="peacock"
+>
+  <h2>2026-12-01</h2>
+  <div class="code-frame">
+    <p class="code-filename">bucket.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> buf: [<span class="nu">64</span>]<span class="ty">u8</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line">    <span class="kw">const</span> stdout = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = stdout.<span class="fn">writer</span>(init.io, &amp;buf);</span>
+<span class="code-line">    <span class="kw">const</span> out = &amp;w.interface;</span>
+<span class="code-line">    <span class="kw">const</span> temps = [_]<span class="ty">f32</span>{ <span class="nu">5.0</span>, -<span class="nu">1.0</span>, -<span class="nu">3.0</span> };</span>
+<span class="code-line">    <span class="kw">for</span> (temps) |t| {</span>
+<span class="code-line">        <span class="kw">const</span> b: <span class="ty">i32</span> = <span class="mc">@intFromFloat</span>(t / <span class="nu">2</span>);</span>
+<span class="code-line">        <span class="kw">try</span> out.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{b});</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">try</span> out.<span class="fn">flush</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>2
+0
+-1
+</samp></pre>
+      </div>
+      <p>
+        <code>t / 2</code> の <code>2</code> は <code>f32</code> に変換され、割り算は <code>f32</code> で計算されます。5.0、-1.0、-3.0 はそれぞれ 2.5、-0.5、-1.5 になります。<code>@intFromFloat</code> は小数部を捨てて 0 の方向へ丸め、残った整数部を結果の型 <code>i32</code> の値にします。2.5 は 2 に、-0.5 は 0 に、-1.5 は -1 になります。整数には負の0が無いので、-0.5 の結果も <code>0</code> と出力されます。<sup class="fn-ref">1</sup>
+      </p>
+      <p>
+        正の値だけを見ていると、小数部を捨てることと小さいほうへ丸めることの区別がつきません。負の値では2つが分かれ、小さいほうへ丸めると読むと -0.5 は -1、-1.5 は -2 になり、<code>2</code>、<code>-1</code>、<code>-2</code> と答えることになります。0 の方向へ丸めるので、-2 より大きく 2 より小さい温度はすべて区間 0 に入り、区間 0 だけ幅が4になります。幅2の区間に分けたいなら、小さいほうへ丸める <code>@floor</code> を使います。
+      </p>
+      <ol class="footnotes">
+        <li>Zig 0.17 の言語リファレンスでは <code>@intFromFloat</code> は非推奨とされ、<code>@trunc</code> と同じものと書かれています。<code>@trunc</code>、<code>@floor</code>、<code>@round</code>、<code>@ceil</code> は、結果の型が整数なら丸めたあとの整数部をその型の値にします。値がその型に収まらないときは、安全検査の掛かる illegal behavior です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/read">Today</a></li>
+    <li><a href="/zig/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="0.0〜1.0 の明るさを 0〜255 の u8 に変える Zig の関数が、1.0 で panic するバグを直すドリルです。@intFromFloat の結果が変換先の型に収まるかが鍵です。">
+<title>明るさ1.0がu8を超える</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-01">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-01" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-01",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-01",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "明るさ1.0がu8を超える" },
+      "keywords": "type-conversion, floating-point, integer-overflow, boundary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "0.0〜1.0 の明るさを 0〜255 の u8 に変える Zig の関数が、1.0 で panic するバグを直すドリルです。@intFromFloat の結果が変換先の型に収まるかが鍵です。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-01">C23</a>
+  <a href="/cpp/debug/2026-12-01">C++26</a>
+  <a href="/rust/debug/2026-12-01">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-01">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-01" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-01">READ</a>
+  <a href="/zig/write/2026-12-01">WRITE</a>
+  <a href="/zig/debug/2026-12-01" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="明るさ1.0がu8を超える"
+  data-tags="type-conversion floating-point integer-overflow boundary"
+  data-concepts="@intFromFloat, u8 の範囲, 0.0〜1.0 を 0〜255 に, 範囲外の変換で panic, float to u8, out of bounds conversion, illegal behavior"
+  data-level="hedgehog"
+>
+  <h2>2026-12-01</h2>
+  <div class="code-frame">
+    <p class="code-filename">to_byte.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">toByte</span>(level: <span class="ty">f64</span>) <span class="ty">u8</span> {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="mc">@intFromFloat</span>(level * <span class="nu">256.0</span>);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> buf: [<span class="nu">64</span>]<span class="ty">u8</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line">    <span class="kw">const</span> stdout = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = stdout.<span class="fn">writer</span>(init.io, &amp;buf);</span>
+<span class="code-line">    <span class="kw">const</span> out = &amp;w.interface;</span>
+<span class="code-line">    <span class="kw">for</span> ([_]<span class="ty">f64</span>{ <span class="nu">0.0</span>, <span class="nu">0.5</span>, <span class="nu">1.0</span> }) |x| {</span>
+<span class="code-line">        <span class="kw">try</span> out.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{<span class="fn">toByte</span>(x)});</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">try</span> out.<span class="fn">flush</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>toByte</code> は、0.0 以上 1.0 以下の明るさ <code>level</code> を、0 から 255 までの <code>u8</code> に変えるつもりの関数です。<code>main</code> は 0.0、0.5、1.0 を変換した結果を1行ずつ出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せず、panic で止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>0
+127
+255</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">toByte</span>(level: <span class="ty">f64</span>) <span class="ty">u8</span> {</span>
+<span class="code-line del">    <span class="kw">return</span> <span class="mc">@intFromFloat</span>(level * <span class="chg"><span class="nu">256</span></span><span class="nu">.0</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>@intFromFloat</code> は小数部を捨てた整数部を、結果の型 <code>u8</code> の値にします。0.0 と 0.5 では 0 と 128 で <code>u8</code> に収まりますが、1.0 では 1.0 &times; 256.0 = 256 となり、<code>u8</code> の最大値 255 を超えます。変換先の型に収まらない値の変換は illegal behavior(言語が動作を定めない操作)で、Debug ビルドでは安全検査が <code>integer part of floating point value out of bounds</code> で panic します。出力は <code>buf</code> に溜めたまま最後の <code>flush</code> まで書き出されないので、先に変換した2つも出力されません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">toByte</span>(level: <span class="ty">f64</span>) <span class="ty">u8</span> {</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="mc">@intFromFloat</span>(level * <span class="chg"><span class="nu">255</span></span><span class="nu">.0</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        0 から 255 までの256段階に割り当てるとき、掛けるのは段階の数 256 ではなく、最大値の 255 です。<code>level</code> が 0.0 以上 1.0 以下なら <code>level * 255.0</code> は 0 以上 255 以下に収まり、整数部もその範囲なので、<code>u8</code> への変換はいつも成り立ちます。1.0 は 255 に、0.5 は 127.5 の小数部を捨てて 127 になります。最も近い整数にしたいなら <code>@round</code> で受けると、0.5 は 128 になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

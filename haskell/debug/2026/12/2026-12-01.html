@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="文字列のリストからいちばん長い文字列の長さを返す関数が、空リストで例外を投げて止まるバグを直す Haskell のドリルです。maximum が空リストに対して値を持たないことが鍵です。">
+<title>空リストのmaximum</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-01">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-01" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-01",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-01",
+      "datePublished": "2026-12-01",
+      "dateModified": "2026-12-01",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "空リストのmaximum" },
+      "keywords": "partial-function, exception, list, boundary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "文字列のリストからいちばん長い文字列の長さを返す関数が、空リストで例外を投げて止まるバグを直す Haskell のドリルです。maximum が空リストに対して値を持たないことが鍵です。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-01">C23</a>
+  <a href="/cpp/debug/2026-12-01">C++26</a>
+  <a href="/rust/debug/2026-12-01">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-01" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-01">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-01">READ</a>
+  <a href="/haskell/write/2026-12-01">WRITE</a>
+  <a href="/haskell/debug/2026-12-01" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="空リストのmaximum"
+  data-tags="partial-function exception list boundary"
+  data-concepts="maximum, 部分関数, 空リストで例外, 最長の行, partial function, empty list exception, maximum of empty list"
+  data-level="hedgehog"
+>
+  <h2>2026-12-01</h2>
+  <div class="code-frame">
+    <p class="code-filename">Widest.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">widest</span> <span class="op">::</span> [<span class="ty">String</span>] <span class="op">-&gt;</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">widest</span> ls = maximum (map length ls)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = <span class="kw">do</span></span>
+<span class="code-line">  print (widest [<span class="st">"ab"</span>, <span class="st">"abcd"</span>])</span>
+<span class="code-line">  print (widest [])</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>widest</code> は、文字列のリストの中でいちばん長い文字列の長さを返し、リストが空なら 0 を返すつもりの関数です。<code>main</code> は、2つの文字列からなるリストと空のリストについて、その結果を1行ずつ出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>4
+（2行目を出力する前に、例外で異常終了する）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>4
+0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">widest</span> <span class="op">::</span> [<span class="ty">String</span>] <span class="op">-&gt;</span> <span class="ty">Int</span></span>
+<span class="code-line del"><span class="fn">widest</span> ls = maximum (map length ls)</span>
+</code></pre>
+      <p>
+        <code>widest []</code> では <code>map length []</code> も空リストになり、<code>maximum</code> に空リストが渡ります。空リストには最大の要素が無いので、<code>maximum</code> は値を返せず、<code>Prelude.maximum: empty list</code> という例外を投げます。型は <code>[Int] -&gt; Int</code> のままで、空リストで失敗しうることは型に現れないため、コンパイラは何も言いません。1行目の <code>4</code> を出力したあと、2行目の <code>print</code> が値を求めたところでプログラムが止まります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>ls</code> の文字列の長さの合計と要素数の和</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">widest</span> <span class="op">::</span> [<span class="ty">String</span>] <span class="op">-&gt;</span> <span class="ty">Int</span></span>
+<span class="code-line ins"><span class="fn">widest</span> ls = maximum (<span class="chg"><span class="nu">0</span> :</span> map length ls)</span>
+</code></pre>
+      <p>
+        長さは 0 以上なので、先頭に 0 を足しても、空でないリストの最大値は変わりません。<code>0 : map length ls</code> は少なくとも1つの要素を持つので、<code>maximum</code> はいつも値を返し、空リストのときは足した 0 がそのまま答えになります。空のときに返す値が問題の仕様で 0 と決まっているので、その値をリストに含めることで、失敗しうる関数の呼び出しを、必ず値を返す呼び出しに変えられます。空のときに返す値が決まらない関数なら、<code>Maybe Int</code> を返して、空であることを呼び出し側に型で伝えます。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li>GHC 9.8 からは、<code>head</code> と <code>tail</code> を使うと <code>-Wx-partial</code> の警告が出るようになりました。<code>maximum</code> や <code>foldr1</code> など、空リストで例外を投げるほかの関数には、この警告は出ません。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

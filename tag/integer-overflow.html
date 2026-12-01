@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「整数オーバーフロー」を扱ったNamaranのコーディングドリル39問。飽和させる変換、f32 の精度、@intFromFloat、@floatFromInt、illegal behavior、saturating conversion。">
+<meta name="description" content="「整数オーバーフロー」を扱ったNamaranのコーディングドリル41問。@intFromFloat、u8 の範囲、0.0〜1.0 を 0〜255 に、範囲外の変換で panic、float to u8、out of bounds conversion。">
 <title>整数オーバーフロー</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/integer-overflow">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,12 @@
   <h2>整数オーバーフロー</h2>
 
   <p class="lede">
-    「整数オーバーフロー」を扱った39問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「整数オーバーフロー」を扱った41問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/debug/2026-12-01">Zig / DEBUG · 2026-12-01</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">明るさ1.0がu8を超える</span> <span class="past-concepts">@intFromFloat, u8 の範囲, 0.0〜1.0 を 0〜255 に, 範囲外の変換で panic, float to u8, out of bounds conversion, illegal behavior</span></li>
+    <li><a href="/cpp/write/2026-12-01">C++ / WRITE · 2026-12-01</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">空を選べない最大部分和</span> <span class="past-concepts">Kadane法, 最大部分配列和, 全部負の配列, 空でない区間, maximum subarray sum, Kadane's algorithm, all negative</span></li>
     <li><a href="/zig/debug/2026-11-29">Zig / DEBUG · 2026-11-29</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">端にそろえたはずの変換</span> <span class="past-concepts">飽和させる変換, f32 の精度, @intFromFloat, @floatFromInt, illegal behavior, saturating conversion, float precision</span></li>
     <li><a href="/rust/debug/2026-11-27">Rust / DEBUG · 2026-11-27</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">u8のまま足した合計</span> <span class="past-concepts">整数オーバーフロー, Iterator::sum, u8, 和の型, 重み付き抽選, integer overflow, sum type, weighted random selection</span></li>
     <li><a href="/c/write/2026-11-25">C / WRITE · 2026-11-25</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">比較関数を分岐なしで</span> <span class="past-concepts">qsortの比較関数, 分岐なしの比較, 比較演算の結果は int, 引き算のオーバーフロー, qsort comparator, branchless compare, three-way comparison</span></li>
