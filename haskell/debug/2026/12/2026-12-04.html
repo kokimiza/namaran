@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="サイコロの目を2つずつ組にして 0〜35 の数を作り、30 以上を捨てて 0〜9 の数字を偏りなく作るつもりの関数で、目が 1 から始まることを忘れて範囲がずれ、数字に偏りが出るバグを直す Haskell のドリルです。">
+<title>サイコロ2個で0〜9を作る</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "サイコロ2個で0〜9を作る" },
+      "keywords": "random-number-generator, modular-arithmetic, off-by-one, pattern-matching",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "サイコロの目を2つずつ組にして 0〜35 の数を作り、30 以上を捨てて 0〜9 の数字を偏りなく作るつもりの関数で、目が 1 から始まることを忘れて範囲がずれ、数字に偏りが出るバグを直す Haskell のドリルです。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-04">C23</a>
+  <a href="/cpp/debug/2026-12-04">C++26</a>
+  <a href="/rust/debug/2026-12-04">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-04" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-04">READ</a>
+  <a href="/haskell/write/2026-12-04">WRITE</a>
+  <a href="/haskell/debug/2026-12-04" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="サイコロ2個で0〜9を作る"
+  data-tags="random-number-generator modular-arithmetic off-by-one pattern-matching"
+  data-concepts="サイコロから一様な数字, 6進数の2桁, 棄却, 剰余の偏り, 1始まりの目, dice to uniform digit, rejection sampling, modulo bias"
+  data-level="bison"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">Digits.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">digits</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">digits</span> (a : b : rest)</span>
+<span class="code-line">  | x &lt; <span class="nu">30</span> = x `mod` <span class="nu">10</span> : digits rest</span>
+<span class="code-line">  | otherwise = digits rest</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  x = <span class="nu">6</span> * a + b</span>
+<span class="code-line"><span class="fn">digits</span> _ = []</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>digits</code> は、サイコロを振って出た目(1〜6)の列から、0〜9 の数字を等しい確率で作るつもりの関数です。目を前から2つずつ組にして、0〜35 の36通りの数を等しい確率で1つ作り、それが30未満なら10で割った余りを数字として出し、30以上なら捨てます。最後に1つだけ余った目は使いません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>digits [1, 1, 6, 6, 3, 4]</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>[7,2]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[0,5]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">  | x &lt; <span class="nu">30</span> = x `mod` <span class="nu">10</span> : digits rest</span>
+<span class="code-line">  | otherwise = digits rest</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line del">  x = <span class="nu">6</span> * a + b</span>
+</code></pre>
+      <p>
+        <code>6 * a + b</code> が 0〜35 になるのは、<code>a</code> と <code>b</code> が 0〜5 のときです。サイコロの目は 1〜6 なので、<code>x</code> は最小が 6 + 1 で 7、最大が 36 + 6 で 42 になり、7〜42 の36通りに1つずつ対応します。入力例の最初の組 <code>1, 1</code> は 0 になるはずが 7 になり、数字 7 が出ます。<code>6, 6</code> は 42 で捨てられ、<code>3, 4</code> は 22 で数字 2 になります。
+      </p>
+      <p>
+        範囲がずれたことで、30未満で切る理由も崩れています。30 は 0〜35 のうち10の倍数個(30個)を残すための境目でした。7〜42 を30で切ると、残るのは 7〜29 の23個です。10で割った余りが 7, 8, 9 になる数は 7〜9, 17〜19, 27〜29 の3個ずつ、0〜6 になる数は 10〜16, 20〜26 の2個ずつで、7, 8, 9 がほかの数字の1.5倍出やすくなります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は目の個数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">  | x &lt; <span class="nu">30</span> = x `mod` <span class="nu">10</span> : digits rest</span>
+<span class="code-line">  | otherwise = digits rest</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line ins">  x = <span class="nu">6</span> * <span class="chg">(a - <span class="nu">1</span>) + (b - <span class="nu">1</span>)</span></span>
+</code></pre>
+      <p>
+        目から1を引いて 0〜5 にすると、<code>6 * (a - 1) + (b - 1)</code> は1つ目の目を上の桁、2つ目の目を下の桁とする6進法の2桁の数になり、36通りの目の組が 0〜35 に1つずつ対応します。30未満で残るのは 0〜29 の30個で、どの余りにもちょうど3個ずつ対応するので、0〜9 が等しい確率で出ます。入力例では <code>1, 1</code> が 0 で数字 0、<code>6, 6</code> が 35 で捨てられ、<code>3, 4</code> が 15 で数字 5 になります。返すリストの長さは、目の個数の半分を超えません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ArrayList の先頭に合計を置き、後ろに 1 から n を追加しながら先頭へのポインタで合計を足していくつもりの関数で、追加で領域が移ったあとも古いポインタに書き込んでしまうバグを直す Zig のドリルです。">
+<title>先頭の要素へのポインタ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "先頭の要素へのポインタ" },
+      "keywords": "array-list, dangling-pointer, use-after-free, pointer, capacity",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ArrayList の先頭に合計を置き、後ろに 1 から n を追加しながら先頭へのポインタで合計を足していくつもりの関数で、追加で領域が移ったあとも古いポインタに書き込んでしまうバグを直す Zig のドリルです。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-04">C23</a>
+  <a href="/cpp/debug/2026-12-04">C++26</a>
+  <a href="/rust/debug/2026-12-04">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-04">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-04" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-04">READ</a>
+  <a href="/zig/write/2026-12-04">WRITE</a>
+  <a href="/zig/debug/2026-12-04" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="先頭の要素へのポインタ"
+  data-tags="array-list dangling-pointer use-after-free pointer capacity"
+  data-concepts="ArrayList, 要素へのポインタ, 再確保, 無効になったポインタ, 解放後の書き込み, pointer invalidation, reallocation, write after free"
+  data-level="hedgehog"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">running_total.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Allocator</span> = std.mem.<span class="ty">Allocator</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">build</span>(</span>
+<span class="code-line">    gpa: <span class="ty">Allocator</span>,</span>
+<span class="code-line">    n: <span class="ty">u32</span>,</span>
+<span class="code-line">) !std.<span class="ty">ArrayList</span>(<span class="ty">u32</span>) {</span>
+<span class="code-line">    <span class="kw">var</span> list: std.<span class="ty">ArrayList</span>(<span class="ty">u32</span>) = .empty;</span>
+<span class="code-line">    <span class="kw">try</span> list.<span class="fn">append</span>(gpa, <span class="nu">0</span>);</span>
+<span class="code-line">    <span class="kw">const</span> total = &amp;list.items[<span class="nu">0</span>];</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="nu">1</span>..n + <span class="nu">1</span>) |i| {</span>
+<span class="code-line">        <span class="kw">try</span> list.<span class="fn">append</span>(gpa, <span class="mc">@intCast</span>(i));</span>
+<span class="code-line">        total.* += <span class="mc">@intCast</span>(i);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> list;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>build</code> は、1 から <code>n</code> までの整数を順に並べた <code>ArrayList</code> を返すつもりの関数です。先頭の要素には、続く整数の合計を入れます。<code>n</code> は 0 以上 90000 以下で、合計は <code>u32</code> に収まります。例では、返ったリストの先頭の要素を表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>build(init.gpa, 1000)</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（95703 のような誤った値を出したあと、write after free の panic で落ちる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>500500</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">const</span> total = &amp;list.items[<span class="nu">0</span>];</span>
+<span class="code-line"><span class="kw">for</span> (<span class="nu">1</span>..n + <span class="nu">1</span>) |i| {</span>
+<span class="code-line">    <span class="kw">try</span> list.<span class="fn">append</span>(gpa, <span class="mc">@intCast</span>(i));</span>
+<span class="code-line del">    <span class="chg">total.*</span> += <span class="mc">@intCast</span>(i);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>total</code> は、この時点で <code>list</code> が確保している領域の先頭を指します。<code>append</code> は、確保済みの容量が足りなくなると、より大きな領域を確保して要素をコピーし、古い領域を解放します。最初の <code>append</code> で確保される容量は十数個分なので、数十個の整数を追加するまでに領域の移動が起きます。移動のあとの <code>total.* += …</code> は、解放済みの古い領域に書き込みます。新しい領域の先頭には、移動した時点までの合計がコピーされたまま残り、それより後の加算は届きません。解放した領域への書き込みは illegal behavior で、Debug ビルドで <code>init.gpa</code> が使うアロケータは、あとで解放済みの領域を調べたときに、書き換えられていることを見つけて panic します。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は引数 <code>n</code> の値</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">for</span> (<span class="nu">1</span>..n + <span class="nu">1</span>) |i| {</span>
+<span class="code-line">    <span class="kw">try</span> list.<span class="fn">append</span>(gpa, <span class="mc">@intCast</span>(i));</span>
+<span class="code-line ins">    <span class="chg">list.items[<span class="nu">0</span>]</span> += <span class="mc">@intCast</span>(i);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>list.items</code> は、<code>append</code> が領域を移すたびに新しい領域を指すように書き換えられます。ポインタを取っておかず、使うたびに <code>list.items[0]</code> と書けば、その時点で有効な領域の先頭に足すことになります。<code>append</code> が要素へのポインタを無効にしうるのは <code>ArrayList</code> の決まりなので、要素の位置を覚えておきたいときは、ポインタではなく添字(ここでは 0)で覚えます。<code>n</code> が 90000 のとき合計は 4050045000 で、<code>u32</code> の上限 4294967295 に収まります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

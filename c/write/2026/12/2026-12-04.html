@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="0〜7の並べ替えを構造体で表し、それを k 回続けて適用した結果を返す関数を書く C のドリルです。k は unsigned long long の任意の値で、1回ずつ適用していては終わりません。">
+<title>並べ替えをk回繰り返す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "並べ替えをk回繰り返す" },
+      "keywords": "struct, permutation, exponentiation-by-squaring, copy-assignment",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "0〜7の並べ替えを構造体で表し、それを k 回続けて適用した結果を返す関数を書く C のドリルです。k は unsigned long long の任意の値で、1回ずつ適用していては終わりません。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-04" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-04">C++26</a>
+  <a href="/rust/write/2026-12-04">Rust 2024</a>
+  <a href="/haskell/write/2026-12-04">Haskell 2010</a>
+  <a href="/zig/write/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-04">READ</a>
+  <a href="/c/write/2026-12-04" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-04">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="並べ替えをk回繰り返す"
+  data-tags="struct permutation exponentiation-by-squaring copy-assignment"
+  data-concepts="並べ替えの繰り返し, 構造体で配列を返す, 繰り返し二乗法, 構造体の代入, permutation power, return array in struct, binary exponentiation"
+  data-level="whale"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">perm_pow.c</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="ty">perm</span> {</span>
+<span class="code-line">    <span class="ty">int</span> v[<span class="nu">8</span>];</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">perm</span> <span class="fn">perm_pow</span>(<span class="kw">struct</span> <span class="ty">perm</span> p,</span>
+<span class="code-line">                     <span class="ty">unsigned</span> <span class="ty">long</span> <span class="ty">long</span> k) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>struct perm</code> は 0 から 7 までの整数の並べ替えを表し、<code>v[i]</code> は <code>i</code> の移り先です。<code>v</code> には 0 から 7 がちょうど1回ずつ入っています。各 <code>i</code> に <code>p</code> の並べ替えを <code>k</code> 回続けて当てはめた移り先を <code>v[i]</code> に持つ <code>struct perm</code> を返す <code>perm_pow</code> を書いてください。<code>k</code> は <code>unsigned long long</code> で表せるどの値でもかまいません。<code>k</code> が0なら、どの <code>i</code> も動かない並べ替えを返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>perm_pow((struct perm){{1, 2, 0, 3, 4, 5, 6, 7}}, 5)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>{{2, 0, 1, 3, 4, 5, 6, 7}}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>perm_pow((struct perm){{1, 2, 0, 3, 4, 5, 6, 7}}, 0)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>{{0, 1, 2, 3, 4, 5, 6, 7}}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>perm_pow((struct perm){{1, 2, 0, 4, 3, 5, 6, 7}}, 18446744073709551615ULL)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>{{0, 1, 2, 4, 3, 5, 6, 7}}</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(log <var>k</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>k</var> は引数 <code>k</code> の値</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="ty">perm</span> {</span>
+<span class="code-line">    <span class="ty">int</span> v[<span class="nu">8</span>];</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line ins"><span class="kw">static</span> <span class="kw">struct</span> <span class="ty">perm</span> <span class="fn">compose</span>(<span class="kw">struct</span> <span class="ty">perm</span> p,</span>
+<span class="code-line ins">                           <span class="kw">struct</span> <span class="ty">perm</span> q) {</span>
+<span class="code-line ins">    <span class="kw">struct</span> <span class="ty">perm</span> r;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">8</span>; i++) {</span>
+<span class="code-line ins">        r.v[i] = q.v[p.v[i]];</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> r;</span>
+<span class="code-line ins">}</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">perm</span> <span class="fn">perm_pow</span>(<span class="kw">struct</span> <span class="ty">perm</span> p,</span>
+<span class="code-line">                     <span class="ty">unsigned</span> <span class="ty">long</span> <span class="ty">long</span> k) {</span>
+<span class="code-line ins">    <span class="kw">struct</span> <span class="ty">perm</span> r = {</span>
+<span class="code-line ins">        {<span class="nu">0</span>, <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>, <span class="nu">6</span>, <span class="nu">7</span>}};</span>
+<span class="code-line ins">    <span class="kw">while</span> (k &gt; <span class="nu">0</span>) {</span>
+<span class="code-line ins">        <span class="kw">if</span> (k &amp; <span class="nu">1</span>) {</span>
+<span class="code-line ins">            r = <span class="fn">compose</span>(r, p);</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">        p = <span class="fn">compose</span>(p, p);</span>
+<span class="code-line ins">        k &gt;&gt;= <span class="nu">1</span>;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> r;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>k</code> は最大で約1.8×10<sup>19</sup> なので、並べ替えを1回ずつ当てはめるループは終わりません。並べ替えを続けて当てはめる操作は、それ自体が1つの並べ替えにまとまります。ここが手がかりです。<code>compose(p, q)</code> は「<code>p</code> を当てはめてから <code>q</code> を当てはめる」並べ替えを1つの <code>struct perm</code> として作ります。<code>compose(p, p)</code> は <code>p</code> を2回当てはめる並べ替えで、これをもう一度自分と合わせれば4回、さらに合わせれば8回分になります。<code>k</code> を2進数で書き、1の立っている桁に対応する「2<sup><var>j</var></sup> 回分」の並べ替えだけを <code>r</code> に合わせていけば、<code>k</code> 回分が組み上がります。ループは <code>k</code> の2進数の桁数、多くても64回で終わります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        この書き方を支えているのが、構造体の値渡しと代入です。C の配列は関数から返せず、<code>=</code> で代入することもできませんが、構造体に包めば、引数として渡すときも、戻り値として返すときも、代入するときも、8個の要素がメンバごとに丸ごとコピーされます。そのため <code>p = compose(p, p)</code> と書いても、<code>compose</code> が読むのは呼び出し時にコピーされた <code>p</code> で、書き込み先の <code>r</code> とは別の領域です。配列を指すポインタで受け取って同じ配列へ書き込む実装なら、<code>r.v[0]</code> を書いた時点で、まだ読む前の <code>p.v[0]</code> が書き換わってしまいます。
+      </p>
+      <p>
+        入力例 1 では、0→1→2→0 と回る並べ替えを5回当てはめます。5は2進数で <code>101</code> なので、1回分と4回分を合わせます。3回で元に戻るので4回分は1回分と同じ並べ替えになり、全体では2回分になり、0 は 2 に、1 は 0 に移ります。入力例 3 の <code>k</code> は 2<sup>64</sup>−1 で、3 で割り切れる奇数です。0, 1, 2 は3回で元に戻るので動かず、3 と 4 は2回で元に戻るので、奇数回の入れ替えで入れ替わったままになります。<code>k</code> が0ならループに入らず、初期値の「どの <code>i</code> も動かない並べ替え」をそのまま返します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

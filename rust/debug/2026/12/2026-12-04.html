@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="データを3個ずつの塊に分けて集計し全体の平均を返すつもりの関数で、塊ごとの平均をさらに平均していて、最後の塊が短いと答えがずれるバグを直す Rust のドリルです。">
+<title>塊ごとの平均の平均</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "塊ごとの平均の平均" },
+      "keywords": "fold, monoid, associativity, floating-point, slice",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "データを3個ずつの塊に分けて集計し全体の平均を返すつもりの関数で、塊ごとの平均をさらに平均していて、最後の塊が短いと答えがずれるバグを直す Rust のドリルです。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-04">C23</a>
+  <a href="/cpp/debug/2026-12-04">C++26</a>
+  <a href="/rust/debug/2026-12-04" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-04">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-04">READ</a>
+  <a href="/rust/write/2026-12-04">WRITE</a>
+  <a href="/rust/debug/2026-12-04" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="塊ごとの平均の平均"
+  data-tags="fold monoid associativity floating-point slice"
+  data-concepts="平均の平均, 加重平均, 和と個数の組, 塊に分けた集計, chunks, average of averages, sum and count, mergeable summary"
+  data-level="peacock"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">mean.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">mean</span>(v: &amp;[<span class="ty">f64</span>]) -&gt; <span class="ty">f64</span> {</span>
+<span class="code-line">    <span class="kw">let</span> parts: <span class="ty">Vec</span>&lt;<span class="ty">f64</span>&gt; = v</span>
+<span class="code-line">        .<span class="fn">chunks</span>(<span class="nu">3</span>)</span>
+<span class="code-line">        .<span class="fn">map</span>(|c| {</span>
+<span class="code-line">            c.<span class="fn">iter</span>().<span class="fn">sum</span>::&lt;<span class="ty">f64</span>&gt;()</span>
+<span class="code-line">                / c.<span class="fn">len</span>() <span class="kw">as</span> <span class="ty">f64</span></span>
+<span class="code-line">        })</span>
+<span class="code-line">        .<span class="fn">collect</span>();</span>
+<span class="code-line">    parts.<span class="fn">iter</span>().<span class="fn">sum</span>::&lt;<span class="ty">f64</span>&gt;()</span>
+<span class="code-line">        / parts.<span class="fn">len</span>() <span class="kw">as</span> <span class="ty">f64</span></span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>mean</code> は、空でないスライス <code>v</code> を3個ずつの塊に分けて集計し、<code>v</code> の全要素の平均を返すつもりの関数です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>println!("{}", mean(&amp;[3.0, 3.0, 3.0, 9.0]));</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>6</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>4.5</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">let</span> parts: <span class="ty">Vec</span>&lt;<span class="ty">f64</span>&gt; = v</span>
+<span class="code-line">    .<span class="fn">chunks</span>(<span class="nu">3</span>)</span>
+<span class="code-line">    .<span class="fn">map</span>(|c| {</span>
+<span class="code-line del">        c.<span class="fn">iter</span>().<span class="fn">sum</span>::&lt;<span class="ty">f64</span>&gt;()</span>
+<span class="code-line del">            / c.<span class="fn">len</span>() <span class="kw">as</span> <span class="ty">f64</span></span>
+<span class="code-line">    })</span>
+<span class="code-line del">    .<span class="fn">collect</span>();</span>
+<span class="code-line del">parts.<span class="fn">iter</span>().<span class="fn">sum</span>::&lt;<span class="ty">f64</span>&gt;()</span>
+<span class="code-line del">    <span class="chg">/ parts.<span class="fn">len</span>()</span> <span class="kw">as</span> <span class="ty">f64</span></span>
+</code></pre>
+      <p>
+        <code>chunks(3)</code> は入力例を <code>[3.0, 3.0, 3.0]</code> と <code>[9.0]</code> に分けます。最後の塊は、要素が3個に満たなくても残りの1個だけで作られます。それぞれの平均は 3 と 9 で、<code>parts</code> の平均は (3 + 9) ÷ 2 で 6 になります。全体の平均は 18 ÷ 4 で 4.5 です。塊の平均を同じ重みで平均すると、1個しか要素のない塊が3個の塊と同じだけ答えに効いてしまいます。塊の大きさがすべて同じなら答えが合うので、要素数が3の倍数の入力ではこのずれは表に出ません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>v</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">let</span> (sum, n) = v</span>
+<span class="code-line">    .<span class="fn">chunks</span>(<span class="nu">3</span>)</span>
+<span class="code-line">    .<span class="fn">map</span>(|c| {</span>
+<span class="code-line ins">        <span class="chg">(</span>c.<span class="fn">iter</span>().<span class="fn">sum</span>::&lt;<span class="ty">f64</span>&gt;()<span class="chg">, c.<span class="fn">len</span>())</span></span>
+<span class="code-line">    })</span>
+<span class="code-line ins">    .<span class="fn">fold</span>((<span class="nu">0.0</span>, <span class="nu">0</span>), |(s, n), (t, m)| {</span>
+<span class="code-line ins">        (s + t, n + m)</span>
+<span class="code-line ins">    });</span>
+<span class="code-line ins"><span class="chg">sum / n</span> <span class="kw">as</span> <span class="ty">f64</span></span>
+</code></pre>
+      <p>
+        平均は、塊の平均どうしからは組み立てられません。組み立てられるのは和と個数で、2つの塊を合わせた和は和の合計、個数は個数の合計です。そこで各塊を <code>(和, 個数)</code> の組にまとめ、組どうしを成分ごとの足し算で畳み、割り算は最後に1回だけ行います。入力例では <code>(9.0, 3)</code> と <code>(9.0, 1)</code> から <code>(18.0, 4)</code> ができ、18 ÷ 4 で 4.5 になります。組の足し算は、どこで区切って先に足しても結果が同じなので、塊の大きさや区切り方を変えても答えは変わりません。中間の <code>Vec</code> も要らなくなり、使うメモリは要素数によらず一定です。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

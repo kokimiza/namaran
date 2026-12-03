@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="掛け算と足し算と剰余で作る乱数列を、8で割った余りに変換した8個の値を、10桁の掛け算を1回ずつ追わずに求める Haskell のドリルです。2147483648 を法とする計算と 8 を法とする計算の関係が鍵です。">
+<title>乱数の下3ビット</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "乱数の下3ビット" },
+      "keywords": "random-number-generator, modular-arithmetic, laziness, infinite-list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "掛け算と足し算と剰余で作る乱数列を、8で割った余りに変換した8個の値を、10桁の掛け算を1回ずつ追わずに求める Haskell のドリルです。2147483648 を法とする計算と 8 を法とする計算の関係が鍵です。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-04">C23</a>
+  <a href="/cpp/read/2026-12-04">C++26</a>
+  <a href="/rust/read/2026-12-04">Rust 2024</a>
+  <a href="/haskell/read/2026-12-04" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-04" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-04">WRITE</a>
+  <a href="/haskell/debug/2026-12-04">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="乱数の下3ビット"
+  data-tags="random-number-generator modular-arithmetic laziness infinite-list"
+  data-concepts="線形合同法, 乱数の下位ビット, 剰余による範囲変換, 周期, 合同式, linear congruential generator, low bits of LCG, modulo range reduction"
+  data-level="whale"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">LowBits.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">step</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span></span>
+<span class="code-line"><span class="fn">step</span> x =</span>
+<span class="code-line">  (<span class="nu">1103515245</span> * x + <span class="nu">12345</span>)</span>
+<span class="code-line">    `mod` <span class="nu">2147483648</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (map (`mod` <span class="nu">8</span>) (take <span class="nu">8</span> xs))</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  xs = iterate step <span class="nu">2026</span></span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>[2,3,0,1,6,7,4,5]
+</samp></pre>
+      </div>
+      <p>
+        <code>xs</code> の値を上から順に計算しようとすると、10桁どうしの掛け算を7回繰り返すことになり、手では追い切れません。けれども出力に要るのは、それぞれの値を8で割った余りだけです。2147483648 は 2<sup>31</sup> で8の倍数なので、ある数を 2147483648 で割った余りと元の数は、8で割った余りが同じです。さらに、和や積を8で割った余りは、各項を先に8で割った余りに置き換えて計算しても変わりません。1103515245 を8で割った余りは 5、12345 は 1 なので、<code>step x</code> を8で割った余りは、<code>x</code> を8で割った余りを <var>r</var> として (5<var>r</var> + 1) を8で割った余りになります。次の値の余りは、今の値の余りだけで決まります。
+      </p>
+      <p>
+        2026 を8で割った余りは 2 なので、そこから 5<var>r</var> + 1 を8で割った余りを7回たどります。2 → 11 で 3、3 → 16 で 0、0 → 1、1 → 6、6 → 31 で 7、7 → 36 で 4、4 → 21 で 5 です。実際の値は 2026, 191421147, 783686008, … と大きく散らばって見えますが、8で割った余りは 0 から 7 を1回ずつ通り、次は 5 → 26 で 2 に戻って、同じ8個を同じ順で繰り返します。<code>iterate</code> が作るのは無限のリストですが、<code>take 8</code> が先頭の8個だけを取るので、計算されるのもその8個だけです。
+      </p>
+      <p>
+        乱数を <code>mod 8</code> で 0〜7 の範囲に変換すると、ここで見たとおり、出てくるのは周期8で繰り返す並びです。2のべき乗で割った余りを取る計算は、元の数の下位のビットだけを取り出す計算で、このような乱数の下位のビットは上位のビットに影響されません。範囲を変換するときに上位のビットを使う(<code>div</code> で割る)ほうがよいとされるのは、このためです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

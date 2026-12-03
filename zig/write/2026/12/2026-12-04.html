@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="文字列のスライスを受け取り、異なる文字列がいくつあるかを返す関数を、渡されたアロケータで HashMap を作り、関数を出る前に解放する形で書く Zig のドリルです。">
+<title>異なる文字列を数える</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "異なる文字列を数える" },
+      "keywords": "hash-table, set, memory-management, defer, allocator",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "文字列のスライスを受け取り、異なる文字列がいくつあるかを返す関数を、渡されたアロケータで HashMap を作り、関数を出る前に解放する形で書く Zig のドリルです。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-04">C23</a>
+  <a href="/cpp/write/2026-12-04">C++26</a>
+  <a href="/rust/write/2026-12-04">Rust 2024</a>
+  <a href="/haskell/write/2026-12-04">Haskell 2010</a>
+  <a href="/zig/write/2026-12-04" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-04">READ</a>
+  <a href="/zig/write/2026-12-04" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-04">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="異なる文字列を数える"
+  data-tags="hash-table set memory-management defer allocator"
+  data-concepts="StringHashMap, 異なる要素の個数, アロケータを受け取る関数, defer で解放, 解放し忘れ, count distinct strings, allocator parameter, deinit"
+  data-level="hedgehog"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">distinct.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Allocator</span> = std.mem.<span class="ty">Allocator</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">distinct</span>(</span>
+<span class="code-line">    gpa: <span class="ty">Allocator</span>,</span>
+<span class="code-line">    words: []<span class="kw">const</span> []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) !<span class="ty">usize</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>words</code> に含まれる文字列のうち、内容が異なるものがいくつあるかを返す <code>distinct</code> を書いてください。大文字と小文字は区別します。作業に使うメモリは <code>gpa</code> から確保し、返る前にすべて解放します。メモリが確保できなかったときはそのエラーを返します。<code>words</code> が空なら0を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>distinct(gpa, &amp;.{ "ab", "cd", "ab" })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>distinct(gpa, &amp;.{})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>distinct(gpa, &amp;.{ "Go", "go", "GO" })</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>3</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>m</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>words</code> の要素数、<var>m</var> は <code>words</code> の文字列の長さの合計</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Allocator</span> = std.mem.<span class="ty">Allocator</span>;</span>
+<span class="code-line ins"><span class="kw">const</span> <span class="ty">Set</span> = std.<span class="ty">StringHashMapUnmanaged</span>(<span class="ty">void</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">distinct</span>(</span>
+<span class="code-line">    gpa: <span class="ty">Allocator</span>,</span>
+<span class="code-line">    words: []<span class="kw">const</span> []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) !<span class="ty">usize</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> seen: <span class="ty">Set</span> = .empty;</span>
+<span class="code-line ins">    <span class="kw">defer</span> seen.<span class="fn">deinit</span>(gpa);</span>
+<span class="code-line ins">    <span class="kw">for</span> (words) |w| <span class="kw">try</span> seen.<span class="fn">put</span>(gpa, w, {});</span>
+<span class="code-line ins">    <span class="kw">return</span> seen.<span class="fn">count</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        文字列をキーにする <code>std.StringHashMapUnmanaged</code> に、値の型を <code>void</code> として各文字列を入れていきます。同じ内容のキーを2回 <code>put</code> しても項目は1つのままなので、最後の <code>count()</code> が異なる文字列の個数です。キーの比較は文字列の内容で行うので、別の場所にある同じ内容の文字列も同じキーになり、<code>"Go"</code> と <code>"go"</code> は別のキーになります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        Zig の標準ライブラリのコンテナは、領域を自分で確保しません。<code>.empty</code> で作ったマップは何も持っておらず、<code>put</code> のたびに渡したアロケータから領域を確保し、<code>deinit</code> に同じアロケータを渡すと解放します。<code>var seen</code> の直後に <code>defer seen.deinit(gpa);</code> を書いておくと、<code>return</code> で正常に返るときも、<code>try</code> が確保の失敗を返すときも、関数を出る直前に必ず解放されます。返すのは <code>usize</code> の個数で、マップ自体は返さないので、解放してから返して問題ありません。マップはキーとして文字列のスライス(先頭と長さ)だけを持ち、文字列の中身はコピーしません。マップを使い終えるまで <code>words</code> の文字列が生きているので、コピーは要りません。入力例 2 ではループに一度も入らず、何も確保しないまま 0 を返します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

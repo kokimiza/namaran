@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="スライスを左から引き算で畳む関数を、全体にそのまま使った結果と、2個ずつの塊に分けて畳んでから結果をもう一度畳んだ結果を比べる Rust のドリルです。">
+<title>引き算を塊ごとに畳む</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "引き算を塊ごとに畳む" },
+      "keywords": "fold, associativity, monoid, slice",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "スライスを左から引き算で畳む関数を、全体にそのまま使った結果と、2個ずつの塊に分けて畳んでから結果をもう一度畳んだ結果を比べる Rust のドリルです。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-04">C23</a>
+  <a href="/cpp/read/2026-12-04">C++26</a>
+  <a href="/rust/read/2026-12-04" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-04">Haskell 2010</a>
+  <a href="/zig/read/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-04" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-04">WRITE</a>
+  <a href="/rust/debug/2026-12-04">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="引き算を塊ごとに畳む"
+  data-tags="fold associativity monoid slice"
+  data-concepts="結合則, 畳み込みの分割, chunks, fold, 引き算は結合的でない, associativity, splitting a fold, non-associative operation"
+  data-level="hedgehog"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">split_diff.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">diff</span>(s: &amp;[<span class="ty">i32</span>]) -&gt; <span class="ty">i32</span> {</span>
+<span class="code-line">    s.<span class="fn">iter</span>().<span class="fn">skip</span>(<span class="nu">1</span>).<span class="fn">fold</span>(s[<span class="nu">0</span>], |a, x| a - x)</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> v = [<span class="nu">10</span>, <span class="nu">4</span>, <span class="nu">3</span>, <span class="nu">1</span>];</span>
+<span class="code-line">    <span class="kw">let</span> parts: <span class="ty">Vec</span>&lt;<span class="ty">i32</span>&gt; =</span>
+<span class="code-line">        v.<span class="fn">chunks</span>(<span class="nu">2</span>).<span class="fn">map</span>(diff).<span class="fn">collect</span>();</span>
+<span class="code-line">    <span class="mc">println!</span>(</span>
+<span class="code-line">        <span class="st">"{} {}"</span>,</span>
+<span class="code-line">        <span class="fn">diff</span>(&amp;v),</span>
+<span class="code-line">        <span class="fn">diff</span>(&amp;parts)</span>
+<span class="code-line">    );</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>2 4
+</samp></pre>
+      </div>
+      <p>
+        <code>diff</code> は先頭の要素から始めて、残りの要素を左から順に引きます。<code>diff(&amp;v)</code> は ((10 − 4) − 3) − 1 で 2 です。<code>v.chunks(2)</code> は <code>v</code> を <code>[10, 4]</code> と <code>[3, 1]</code> に分け、それぞれの <code>diff</code> は 6 と 2 になります。<code>parts</code> は <code>[6, 2]</code> で、<code>diff(&amp;parts)</code> は 6 − 2 で 4 です。
+      </p>
+      <p>
+        塊に分けて畳んでから結果を畳むと、括弧の付け方が (10 − 4) − (3 − 1) に変わります。足し算なら括弧をどう付けても結果は同じなので、分けて畳んでも全体を畳んでも 18 になります。引き算はそうではなく、後ろの塊の <code>3 - 1</code> を先に計算すると、1 は引かれる側から足される側へ回り、10 − 4 − 3 + 1 で 4 になります。分けて畳んでも同じ結果になるのは、括弧の付け方を変えても値が変わらない演算に限られます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

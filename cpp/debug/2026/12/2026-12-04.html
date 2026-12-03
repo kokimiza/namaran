@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="1 から n までの和を、次の一歩をラムダで返す形で求めるつもりのコードで、ラムダが関数の引数を参照でキャプチャしていて答えが壊れるバグを直す C++ のドリルです。">
+<title>次の一歩が持つ参照</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "次の一歩が持つ参照" },
+      "keywords": "trampoline, lambda, capture, dangling-pointer, lifetime",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "1 から n までの和を、次の一歩をラムダで返す形で求めるつもりのコードで、ラムダが関数の引数を参照でキャプチャしていて答えが壊れるバグを直す C++ のドリルです。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-04">C23</a>
+  <a href="/cpp/debug/2026-12-04" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-04">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-04">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-04">READ</a>
+  <a href="/cpp/write/2026-12-04">WRITE</a>
+  <a href="/cpp/debug/2026-12-04" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="次の一歩が持つ参照"
+  data-tags="trampoline lambda capture dangling-pointer lifetime"
+  data-concepts="トランポリン, ラムダのキャプチャ, 参照キャプチャ, ダングリング参照, 引数の寿命, dangling reference, capture by reference, lambda outlives scope"
+  data-level="hedgehog"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">sum_to.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;functional&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Task</span> {</span>
+<span class="code-line">    <span class="ty">long</span> <span class="ty">long</span> sum;</span>
+<span class="code-line">    std::<span class="ty">function</span>&lt;<span class="fn">Task</span>()&gt; rest;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">Task</span> <span class="fn">total</span>(<span class="ty">long</span> <span class="ty">long</span> n, <span class="ty">long</span> <span class="ty">long</span> acc) {</span>
+<span class="code-line">    <span class="kw">if</span> (n == <span class="nu">0</span>)</span>
+<span class="code-line">        <span class="kw">return</span> {acc, {}};</span>
+<span class="code-line">    <span class="kw">return</span> {<span class="nu">0</span>, [&amp;] {</span>
+<span class="code-line">                <span class="kw">return</span> <span class="fn">total</span>(n - <span class="nu">1</span>, acc + n);</span>
+<span class="code-line">            }};</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>total(n, 0)</code> から始めて、<code>rest</code> が空になるまで <code>rest()</code> の戻り値で置き換えていくと、最後の <code>sum</code> が 1 から <code>n</code> までの和になるつもりのコードです。自分を直接呼ばないので、<code>n</code> が大きくても呼び出しのスタックは深くなりません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>Task t = total(100000, 0);
+while (t.rest)
+    t = t.rest();
+std::println("{}", t.sum);</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（実行のたびに違う、でたらめな値を出す。止まらないこともある）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>5000050000</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">return</span> {<span class="nu">0</span>, [<span class="chg">&amp;</span>] {</span>
+<span class="code-line">            <span class="kw">return</span> <span class="fn">total</span>(n - <span class="nu">1</span>, acc + n);</span>
+<span class="code-line">        }};</span>
+</code></pre>
+      <p>
+        <code>[&amp;]</code> は、ラムダの中で使う <code>n</code> と <code>acc</code> を参照でキャプチャします。参照先は <code>total</code> の引数で、引数は <code>total</code> が返った時点でなくなります。ところがこのラムダが呼ばれるのは、<code>total</code> が <code>Task</code> を返し終えたあと、ループの <code>t.rest()</code> からです。そのときラムダが読む <code>n</code> と <code>acc</code> は、もう存在しない引数の跡で、未定義動作になります。実際には、その場所を後の関数呼び出しが上書きしているので、でたらめな <code>n</code> と <code>acc</code> で次の <code>total</code> が呼ばれます。<code>n</code> が 0 にたどり着かなければループは止まらず、たどり着いても和はでたらめです。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は引数 <code>n</code> の値</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">return</span> {<span class="nu">0</span>, [<span class="chg">=</span>] {</span>
+<span class="code-line">            <span class="kw">return</span> <span class="fn">total</span>(n - <span class="nu">1</span>, acc + n);</span>
+<span class="code-line">        }};</span>
+</code></pre>
+      <p>
+        <code>[=]</code> にすると、ラムダを作った時点の <code>n</code> と <code>acc</code> の値がラムダの中にコピーされます。ラムダは自分の持つコピーを読むので、<code>total</code> の引数がなくなったあとに呼ばれても正しい値で次の一歩を作れます。<code>rest</code> の中のラムダは、作った関数より長く生きるのがこの書き方の前提なので、キャプチャはすべて値で行います。<code>n</code> が 100000 なら和は 5000050000 で、32ビットの <code>int</code> には収まりませんが、<code>long long</code> には収まります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

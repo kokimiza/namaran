@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="0〜255 のバイトの列から、lo 以上 hi 以下の整数を偏りなく作る dice を書く Haskell のドリルです。余りで範囲を変換すると生じる偏りを、捨てるバイトを最小限に選んで消します。無限の列にも対応します。">
+<title>バイトから偏りのない目</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "バイトから偏りのない目" },
+      "keywords": "random-number-generator, modular-arithmetic, infinite-list, laziness, off-by-one",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "0〜255 のバイトの列から、lo 以上 hi 以下の整数を偏りなく作る dice を書く Haskell のドリルです。余りで範囲を変換すると生じる偏りを、捨てるバイトを最小限に選んで消します。無限の列にも対応します。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-04">C23</a>
+  <a href="/cpp/write/2026-12-04">C++26</a>
+  <a href="/rust/write/2026-12-04">Rust 2024</a>
+  <a href="/haskell/write/2026-12-04" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-04">READ</a>
+  <a href="/haskell/write/2026-12-04" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-04">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="バイトから偏りのない目"
+  data-tags="random-number-generator modular-arithmetic infinite-list laziness off-by-one"
+  data-concepts="剰余の偏り, 棄却, 範囲変換, 一様な乱数, 無限リスト, modulo bias, rejection sampling, uniform range"
+  data-level="bison"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">Dice.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">dice</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>dice lo hi bytes</code> は、0 以上 255 以下の整数の列 <code>bytes</code> を前から読み、<code>lo</code> 以上 <code>hi</code> 以下の整数の列を返します。<code>bytes</code> の各値が 0〜255 の中から等しい確率で選ばれているとき、返す各値も <code>lo</code> 以上 <code>hi</code> 以下の中から等しい確率で選ばれるようにしてください。返す値は、使うバイトを <code>lo</code> 以上 <code>hi</code> 以下の値の個数で割った余りに <code>lo</code> を足したものとします。そのままでは等しい確率にならないので、一部のバイトを捨てます。捨てるバイトは、等しい確率にするのに必要な最小限の個数を、値の大きいほうから選びます。<code>lo ≤ hi</code> で、<code>hi - lo + 1</code> は256以下です。<code>bytes</code> は無限に続くこともあります。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>dice 1 6 [0, 5, 6, 251, 252, 255, 13]</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>[1,6,1,6,2]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>dice 0 255 [255, 0]</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>[255,0]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>take 3 (dice 10 12 (cycle [255, 7]))</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>[11,11,11]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>m</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>m</var>)</span>
+        <span class="complexity-where"><var>m</var> は <code>bytes</code> のうち読む要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">dice</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line ins"><span class="fn">dice</span> lo hi =</span>
+<span class="code-line ins">  map ((+ lo) . (`mod` n)) . filter (&lt; limit)</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  n = hi - lo + <span class="nu">1</span></span>
+<span class="code-line ins">  limit = <span class="nu">256</span> - <span class="nu">256</span> `mod` n</span>
+</code></pre>
+      </div>
+      <p>
+        返す値の個数は <code>hi - lo</code> ではなく <code>hi - lo + 1</code> で、これを <code>n</code> とします。256個のバイトを <code>n</code> で割った余りに変換すると、256 を <code>n</code> で割った商を <var>q</var>、余りを <var>r</var> として、余り 0 から <var>r</var> − 1 には <var>q</var> + 1 個ずつ、残りの余りには <var>q</var> 個ずつのバイトが対応します。<var>r</var> が0でなければ、小さい余りほど出やすくなります。0 から 256 − <var>r</var> − 1 までのバイトだけを使えば、使うバイトは <code>n</code> の倍数の 256 − <var>r</var> 個になり、どの余りにもちょうど <var>q</var> 個ずつ対応します。<var>r</var> 個より少なく捨てると、使うバイトの個数が <code>n</code> の倍数にならず偏りが残るので、<var>r</var> 個が最小です。参考実装の <code>limit</code> がこの 256 − <var>r</var> です。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        入力例 1 では <code>n</code> が 6、<var>r</var> が 4 で、<code>limit</code> は 252 です。252 と 255 は捨てられ、0, 5, 6, 251, 13 を6で割った余り 0, 5, 0, 5, 1 に1を足して <code>[1,6,1,6,2]</code> になります。入力例 2 の <code>n</code> は 256 で、<var>r</var> が 0 なので何も捨てず、余りはバイトそのままです。<code>lo</code> と <code>hi</code> が等しければ <code>n</code> は 1 で、やはり何も捨てずにすべて <code>lo</code> になります。
+      </p>
+      <p>
+        <code>filter</code> と <code>map</code> は、結果の要素が求められた分だけ <code>bytes</code> を読みます。入力例 3 の <code>bytes</code> は 255 と 7 が無限に交互に並ぶリストで、<code>n</code> が 3 なら <code>limit</code> は 255 なので 255 はすべて捨てられます。それでも <code>take 3</code> が3個を求めた時点で読むのをやめるので、7 から作った 11 を3つ返して止まります。バイトを1つ読むごとにかかる時間は一定です。返すリストの長さは、読んだバイトの個数を超えません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

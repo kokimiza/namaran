@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="x を (a·x + b) mod M に写す一次関数を構造体で表し、2つを続けて当てはめた関数を1つの構造体にまとめる then を書く Rust のドリルです。まとめ方が結合的なら、長い列を塊ごとに畳めます。">
+<title>一次関数を続けて合成する</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-04">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-04" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-04",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-04",
+      "datePublished": "2026-12-04",
+      "dateModified": "2026-12-04",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "一次関数を続けて合成する" },
+      "keywords": "monoid, associativity, function-composition, modular-arithmetic, struct",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "x を (a·x + b) mod M に写す一次関数を構造体で表し、2つを続けて当てはめた関数を1つの構造体にまとめる then を書く Rust のドリルです。まとめ方が結合的なら、長い列を塊ごとに畳めます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-04">C23</a>
+  <a href="/cpp/write/2026-12-04">C++26</a>
+  <a href="/rust/write/2026-12-04" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-04">Haskell 2010</a>
+  <a href="/zig/write/2026-12-04">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-04">READ</a>
+  <a href="/rust/write/2026-12-04" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-04">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="一次関数を続けて合成する"
+  data-tags="monoid associativity function-composition modular-arithmetic struct"
+  data-concepts="一次関数の合成, Monoid, 結合則, 剰余, 合成の順序, affine map composition, associativity, modular arithmetic"
+  data-level="peacock"
+>
+  <h2>2026-12-04</h2>
+  <div class="code-frame">
+    <p class="code-filename">affine.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="ty">M</span>: <span class="ty">u64</span> = <span class="nu">1_000_000_007</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="pp">#[derive(Clone, Copy, Debug, PartialEq)]</span></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Affine</span> {</span>
+<span class="code-line">    a: <span class="ty">u64</span>,</span>
+<span class="code-line">    b: <span class="ty">u64</span>,</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">then</span>(f: <span class="ty">Affine</span>, g: <span class="ty">Affine</span>) -&gt; <span class="ty">Affine</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Affine { a, b }</code> は、整数 <code>x</code> を <code>(a * x + b) % M</code> に写す関数を表します。<code>a</code> と <code>b</code> は 0 以上 <code>M</code> 未満です。<code>x</code> にまず <code>f</code> を当てはめ、その結果に <code>g</code> を当てはめる関数を表す <code>Affine</code> を返す <code>then</code> を書いてください。返す <code>a</code> と <code>b</code> も 0 以上 <code>M</code> 未満にします。<code>f</code> が何も変えない関数 <code>Affine { a: 1, b: 0 }</code> なら、<code>g</code> がそのまま返ります。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>then(Affine { a: 2, b: 3 }, Affine { a: 5, b: 1 })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Affine { a: 10, b: 16 }</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>then(Affine { a: 1, b: 0 }, Affine { a: 5, b: 1 })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Affine { a: 5, b: 1 }</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>then(Affine { a: M - 1, b: M - 1 }, Affine { a: M - 1, b: M - 1 })</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Affine { a: 1, b: 0 }</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="ty">M</span>: <span class="ty">u64</span> = <span class="nu">1_000_000_007</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="pp">#[derive(Clone, Copy, Debug, PartialEq)]</span></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Affine</span> {</span>
+<span class="code-line">    a: <span class="ty">u64</span>,</span>
+<span class="code-line">    b: <span class="ty">u64</span>,</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">then</span>(f: <span class="ty">Affine</span>, g: <span class="ty">Affine</span>) -&gt; <span class="ty">Affine</span> {</span>
+<span class="code-line ins">    <span class="ty">Affine</span> {</span>
+<span class="code-line ins">        a: f.a * g.a % <span class="ty">M</span>,</span>
+<span class="code-line ins">        b: (g.a * f.b + g.b) % <span class="ty">M</span>,</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>f</code> を当てはめた結果は <code>f.a * x + f.b</code> で、<code>g</code> はこれ全体に <code>g.a</code> を掛けてから <code>g.b</code> を足します。展開すると <code>g.a * f.a * x + (g.a * f.b + g.b)</code> なので、まとめた関数の <code>a</code> は <code>f.a * g.a</code>、<code>b</code> は <code>g.a * f.b + g.b</code> です。<code>f.b</code> には後から当てはめる <code>g</code> の傾きが掛かり、<code>g.b</code> には何も掛かりません。<code>b</code> を <code>f.a * g.b + f.b</code> とすると、<code>g</code> を先に当てはめた関数になってしまいます。入力例 1 では <code>a</code> が 2 × 5 で 10、<code>b</code> が 5 × 3 + 1 で 16 です。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        途中で <code>M</code> で割った余りを取っても結果が変わらないのは、足し算と掛け算の余りが、先に余りを取ってから計算しても同じになるからです。<code>a</code> と <code>b</code> は <code>M</code> 未満なので、<code>g.a * f.b + g.b</code> は最大でも (<code>M</code> − 1) × <code>M</code> で約 10<sup>18</sup> となり、<code>u64</code> の上限の約 1.8 × 10<sup>19</sup> に収まります。入力例 3 はその最大の場合で、<code>a</code> は (<code>M</code> − 1)<sup>2</sup> を <code>M</code> で割った余りの 1、<code>b</code> は (<code>M</code> − 1) × <code>M</code> を <code>M</code> で割った余りの 0 になります。
+      </p>
+      <p>
+        こうしてまとめた <code>Affine</code> の列は、どこで区切って先にまとめても、最後にできる関数は同じです。<code>then(then(f, g), h)</code> も <code>then(f, then(g, h))</code> も「<code>f</code>、<code>g</code>、<code>h</code> の順に当てはめる」関数だからです。そのため、長い列を <code>chunks</code> で塊に分けてそれぞれを <code>Affine { a: 1, b: 0 }</code> から畳み、塊の結果を左から順に <code>then</code> でまとめても、全体を1度に畳んだ結果と一致します。ただし <code>then(f, g)</code> と <code>then(g, f)</code> は一般に違う関数なので、塊の結果をまとめる順序は入れ替えられません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
