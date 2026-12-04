@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="引数を取らないのに呼ぶたびに違う値を返す関数を読む。関数の中の static 変数は一度だけ0で初期化され、呼び出しをまたいで値を持ち続ける。">
+<title>呼ぶたびに変わる関数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-05">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-05" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-05",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-05",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "呼ぶたびに変わる関数" },
+      "keywords": "side-effect, static-storage, storage-duration, initialization",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "引数を取らないのに呼ぶたびに違う値を返す関数を読む。関数の中の static 変数は一度だけ0で初期化され、呼び出しをまたいで値を持ち続ける。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-05" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-05">C++26</a>
+  <a href="/rust/read/2026-12-05">Rust 2024</a>
+  <a href="/haskell/read/2026-12-05">Haskell 2010</a>
+  <a href="/zig/read/2026-12-05">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-05" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-05">WRITE</a>
+  <a href="/c/debug/2026-12-05">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="呼ぶたびに変わる関数"
+  data-tags="side-effect static-storage storage-duration initialization"
+  data-concepts="副作用のある関数, 関数内のstatic変数, 静的記憶域期間, 呼び出しをまたぐ状態, static local variable, side effect, hidden state"
+  data-level="hedgehog"
+>
+  <h2>2026-12-05</h2>
+  <div class="code-frame">
+    <p class="code-filename">counter.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">counter</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="kw">static</span> <span class="ty">int</span> n;</span>
+<span class="code-line">    <span class="kw">return</span> ++n;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">int</span> sum = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; i++)</span>
+<span class="code-line">        sum += <span class="fn">counter</span>();</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d %d\n"</span>, sum, <span class="fn">counter</span>());</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>6 4
+</samp></pre>
+      </div>
+      <p>
+        <code>counter</code> の中の <code>static int n;</code> は、関数の中で宣言していても静的記憶域期間を持つ変数です。プログラムの開始前に一度だけ0で初期化され、呼び出しが終わっても値が残るので、<code>counter()</code> は呼ばれるたびに前回の続きから <code>n</code> を1増やして返します。ループの3回の呼び出しは順に1、2、3を返し、<code>sum</code> は6になります。<code>printf</code> の引数の <code>counter()</code> は4回目の呼び出しなので、4を返します。
+      </p>
+      <p>
+        <code>counter</code> は引数を取らないのに、呼ぶたびに違う値を返します。結果が引数だけで決まらず、関数の外から見えない <code>n</code> の状態にも左右されるからです。<code>static</code> を読み落として、呼び出しのたびに <code>n</code> が0から数え直されると考えると、どの呼び出しも1を返すことになり、<code>3 1</code> と答えてしまいます。<code>printf</code> の引数の評価順は決まっていませんが、ここでは問題になりません。<code>sum</code> はループが終わった時点で6に決まっていて、<code>counter()</code> の呼び出しでは変わらないからです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

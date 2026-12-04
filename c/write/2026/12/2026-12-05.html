@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="配列の最小値と最大値を、呼び出し側の2つの変数へポインタ経由で書き込む関数を書く。値渡しの C で、戻り値の代わりに引数の指す先を書き換える副作用の使い方。">
+<title>結果をポインタで返す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-05">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-05" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-05",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-05",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "結果をポインタで返す" },
+      "keywords": "side-effect, pointer, function-parameter, output-parameter",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "配列の最小値と最大値を、呼び出し側の2つの変数へポインタ経由で書き込む関数を書く。値渡しの C で、戻り値の代わりに引数の指す先を書き換える副作用の使い方。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-05" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-05">C++26</a>
+  <a href="/rust/write/2026-12-05">Rust 2024</a>
+  <a href="/haskell/write/2026-12-05">Haskell 2010</a>
+  <a href="/zig/write/2026-12-05">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-05">READ</a>
+  <a href="/c/write/2026-12-05" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-05">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="結果をポインタで返す"
+  data-tags="side-effect pointer function-parameter output-parameter"
+  data-concepts="出力引数, ポインタ経由の書き込み, 値渡し, 最小値と最大値, output parameter, out parameter, pass by pointer, minmax"
+  data-level="hedgehog"
+>
+  <h2>2026-12-05</h2>
+  <div class="code-frame">
+    <p class="code-filename">minmax.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stddef.h&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">minmax</span>(<span class="kw">const</span> <span class="ty">int</span>* a,</span>
+<span class="code-line">            <span class="ty">size_t</span> n,</span>
+<span class="code-line">            <span class="ty">int</span>* lo,</span>
+<span class="code-line">            <span class="ty">int</span>* hi) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    長さ <code>n</code> の配列 <code>a</code> の最小値を <code>*lo</code> に、最大値を <code>*hi</code> に書き込む <code>minmax</code> を書いてください。<code>n</code> は1以上で、<code>a</code> の要素は書き換えません。要素が1つなら、<code>*lo</code> と <code>*hi</code> はどちらもその値になります。例の出力は、呼び出したあとの <code>lo</code> と <code>hi</code> を <code>lo hi</code> の順に並べたものです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>int a[] = {3, 9, 1};
+minmax(a, 3, &amp;lo, &amp;hi);</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>1 9</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>int b[] = {-5};
+minmax(b, 1, &amp;lo, &amp;hi);</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>-5 -5</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>int c[] = {4, 4, 2, 7};
+minmax(c, 4, &amp;lo, &amp;hi);</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>2 7</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は配列 <code>a</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stddef.h&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">minmax</span>(<span class="kw">const</span> <span class="ty">int</span>* a,</span>
+<span class="code-line">            <span class="ty">size_t</span> n,</span>
+<span class="code-line">            <span class="ty">int</span>* lo,</span>
+<span class="code-line">            <span class="ty">int</span>* hi) {</span>
+<span class="code-line ins">    *lo = *hi = a[<span class="nu">0</span>];</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">size_t</span> i = <span class="nu">1</span>; i &lt; n; i++) {</span>
+<span class="code-line ins">        <span class="kw">if</span> (a[i] &lt; *lo)</span>
+<span class="code-line ins">            *lo = a[i];</span>
+<span class="code-line ins">        <span class="kw">if</span> (a[i] &gt; *hi)</span>
+<span class="code-line ins">            *hi = a[i];</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        C の引数は値渡しなので、関数の中で引数の変数に代入しても、呼び出し側の変数は変わりません。呼び出し側の <code>lo</code> と <code>hi</code> を書き換えるには、そのアドレスを受け取り、<code>*lo = …</code> のように指す先へ書き込みます。戻り値は1つしか返せないので、2つの結果をこうして返すのが C の定番の形です。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        最初に <code>*lo</code> と <code>*hi</code> を <code>a[0]</code> にしておくと、ループのどの時点でも、2つはそれまでに見た要素の最小値と最大値になっています。<code>*hi</code> を0から始めると、入力例 2 のように負の値しかない配列で0が残ります。<code>INT_MIN</code> と <code>INT_MAX</code> から始める書き方もありますが、<code>n</code> が1以上なので、最初の要素から始めれば足ります。要素が1つならループに入らず、入力例 2 は <code>-5 -5</code> になります。入力例 3 のように同じ値が並んでも、比較は <code>&lt;</code> と <code>&gt;</code> なので書き込みが増えるだけで結果は変わりません。<code>a</code> は <code>const int*</code> で受けているので、要素を書き換えるコードはコンパイルエラーになり、読むだけの関数であることが型に表れます。比較だけで足し算をしないので、<code>n</code> がどれほど大きくても値があふれることはありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="重みの列を、先頭からの和を全体の和で割った累積確率の列に変える関数を書く。最後の要素をちょうど1にするために、割る順序と浮動小数点数の丸めを考える。">
+<title>重みを累積確率にする</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-05">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-05" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-05",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-05",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "重みを累積確率にする" },
+      "keywords": "prefix-sum, sampling, floating-point",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "重みの列を、先頭からの和を全体の和で割った累積確率の列に変える関数を書く。最後の要素をちょうど1にするために、割る順序と浮動小数点数の丸めを考える。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-05">C23</a>
+  <a href="/cpp/write/2026-12-05" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-05">Rust 2024</a>
+  <a href="/haskell/write/2026-12-05">Haskell 2010</a>
+  <a href="/zig/write/2026-12-05">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-05">READ</a>
+  <a href="/cpp/write/2026-12-05" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-05">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="重みを累積確率にする"
+  data-tags="prefix-sum sampling floating-point"
+  data-concepts="累積確率, 累積和, 重み付き抽選, 正規化, cumulative probability, prefix sum, weighted random selection, normalization"
+  data-level="hedgehog"
+>
+  <h2>2026-12-05</h2>
+  <div class="code-frame">
+    <p class="code-filename">cumulative.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">vector</span>&lt;<span class="ty">double</span>&gt;</span>
+<span class="code-line"><span class="fn">cumulative</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">double</span>&gt;&amp; w) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    重みの列 <code>w</code> を受け取り、<code>i</code> 番目の要素が「<code>w[0]</code> から <code>w[i]</code> までの和を、<code>w</code> 全体の和で割った値」である <code>std::vector&lt;double&gt;</code> を返す <code>cumulative</code> を書いてください。<code>w</code> は空でなく、要素はすべて0以上で、全体の和は正とします。最後の要素は必ずちょうど <code>1</code> にしてください。例では、返す <code>std::vector</code> の要素を <code>{…}</code> の形で並べて書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>cumulative({1, 1, 2})</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>{0.25, 0.5, 1}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>cumulative({3})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>{1}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>cumulative({0, 5, 0, 3})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>{0, 0.625, 0.625, 1}</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>w</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">vector</span>&lt;<span class="ty">double</span>&gt;</span>
+<span class="code-line"><span class="fn">cumulative</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">double</span>&gt;&amp; w) {</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;<span class="ty">double</span>&gt; cum;</span>
+<span class="code-line ins">    <span class="ty">double</span> total = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">double</span> x : w) {</span>
+<span class="code-line ins">        total += x;</span>
+<span class="code-line ins">        cum.<span class="fn">push_back</span>(total);</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">double</span>&amp; c : cum)</span>
+<span class="code-line ins">        c /= total;</span>
+<span class="code-line ins">    <span class="kw">return</span> cum;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        1つ目のループで、先頭からの和 <code>total</code> を順に <code>cum</code> へ積んでいきます。ループを抜けた時点で <code>total</code> は全体の和になっているので、2つ目のループで各要素をそれで割れば、求める割合が並びます。こうしてできる列は、<code>[0, 1)</code> の一様な乱数 <code>u</code> を引き、<code>u</code> より大きい最初の要素の添字を選ぶ、という重み付き抽選の表として使えます。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        最後の要素がちょうど <code>1</code> になるのは、最後に積んだ値が <code>total</code> そのもので、同じ <code>double</code> を自分自身で割っているからです。先に各重みを全体の和で割り、その割合を足し合わせる書き方では、こうはなりません。たとえば重み1が10個なら、<code>0.1</code> を10回足すことになり、2進数で表せない <code>0.1</code> の丸め誤差が積もって <code>0.9999999999999999</code> で終わります。この表で抽選すると、<code>u</code> がそれ以上のときにどの要素も選べません。入力例 3 のように重みが0の要素では和が増えないので、直前と同じ値が並び、その添字が選ばれることはありません。和を <code>double</code> で取るので、要素がいくら多くても整数のようにあふれることはありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

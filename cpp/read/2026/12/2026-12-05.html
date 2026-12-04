@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="重みの累積和を std::partial_sum で作り、0から合計未満までの整数を std::ranges::lower_bound で添字に割り当てる。整数が累積和の値と等しいときにどの添字へ入るかで、選ばれる回数がずれる。">
+<title>累積和と下限探索のずれ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-05">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-05" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-05",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-05",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "累積和と下限探索のずれ" },
+      "keywords": "prefix-sum, binary-search, sampling, half-open-interval, boundary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "重みの累積和を std::partial_sum で作り、0から合計未満までの整数を std::ranges::lower_bound で添字に割り当てる。整数が累積和の値と等しいときにどの添字へ入るかで、選ばれる回数がずれる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-05">C23</a>
+  <a href="/cpp/read/2026-12-05" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-05">Rust 2024</a>
+  <a href="/haskell/read/2026-12-05">Haskell 2010</a>
+  <a href="/zig/read/2026-12-05">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-05" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-05">WRITE</a>
+  <a href="/cpp/debug/2026-12-05">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="累積和と下限探索のずれ"
+  data-tags="prefix-sum binary-search sampling half-open-interval boundary"
+  data-concepts="重み付き抽選, 累積和, lower_bound, upper_bound, 境界の扱い, weighted random selection, cumulative distribution, partial_sum"
+  data-level="bison"
+>
+  <h2>2026-12-05</h2>
+  <div class="code-frame">
+    <p class="code-filename">pick.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;algorithm&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;numeric&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; w{<span class="nu">2</span>, <span class="nu">0</span>, <span class="nu">3</span>, <span class="nu">1</span>};</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; <span class="fn">cum</span>(w.<span class="fn">size</span>());</span>
+<span class="code-line">    std::<span class="fn">partial_sum</span>(</span>
+<span class="code-line">        w.<span class="fn">begin</span>(), w.<span class="fn">end</span>(), cum.<span class="fn">begin</span>());</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> r = <span class="nu">0</span>; r &lt; cum.<span class="fn">back</span>(); ++r) {</span>
+<span class="code-line">        <span class="kw">auto</span> it =</span>
+<span class="code-line">            std::ranges::<span class="fn">lower_bound</span>(cum, r);</span>
+<span class="code-line">        std::cout &lt;&lt; it - cum.<span class="fn">begin</span>();</span>
+<span class="code-line">    }</span>
+<span class="code-line">    std::cout &lt;&lt; <span class="st">'\n'</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>000222
+</samp></pre>
+      </div>
+      <p>
+        <code>std::partial_sum</code> は先頭からの和を順に書き出すので、<code>cum</code> は <code>{2, 2, 5, 6}</code> になります。重みが0の要素 <code>w[1]</code> のところでは和が増えず、同じ <code>2</code> が2つ並びます。ループの <code>r</code> は <code>0</code> から <code>cum.back() - 1</code>、つまり <code>0</code> から <code>5</code> までの6通りです。
+      </p>
+      <p>
+        <code>std::ranges::lower_bound(cum, r)</code> は、<code>r</code> 以上の要素のうち最初のものを指します。<code>r</code> が <code>0</code>、<code>1</code>、<code>2</code> のときは <code>cum[0]</code> の <code>2</code> が最初の「<code>r</code> 以上」なので添字は <code>0</code>、<code>3</code> から <code>5</code> では <code>cum[2]</code> の <code>5</code> なので添字は <code>2</code> です。<code>r</code> が <code>cum</code> の値と等しいとき、その値を持つ要素自身が「以上」に当たる点がずれの元で、<code>r = 2</code> は <code>cum[0]</code> に、<code>r = 5</code> は <code>cum[2]</code> に吸い込まれます。添字 <code>0</code> は重み2なのに3回、添字 <code>3</code> は重み1なのに1回も選ばれず、出力は <code>000222</code> です。
+      </p>
+      <p>
+        重み付き抽選として読むと、各添字が重みの回数だけ現れて <code>002223</code> になると考えがちです。そうなるのは、<code>r</code> を <code>0</code> から数えるなら <code>r</code> より大きい最初の要素を探す <code>std::ranges::upper_bound</code> を使うか、<code>lower_bound</code> のまま <code>r</code> を <code>1</code> から <code>cum.back()</code> まで動かしたときです。また、<code>r = 2</code> のとき同じ値の2つ目、つまり重み0の <code>cum[1]</code> が選ばれると読むと <code>001222</code> になりますが、<code>lower_bound</code> は条件を満たす要素のうち最初のものを返すので、重み0の添字が選ばれることはありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

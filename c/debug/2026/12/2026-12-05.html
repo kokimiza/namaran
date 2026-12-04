@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="関数形式マクロ MAX に、呼ぶたびに状態を進める関数の呼び出しを渡したバグを直す。マクロの引数は展開先に書き写され、比較と代入で別々に評価される。">
+<title>マクロで二度呼ばれる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-05">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-05" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-05",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-05",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "マクロで二度呼ばれる" },
+      "keywords": "macro, side-effect, evaluation-order",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "関数形式マクロ MAX に、呼ぶたびに状態を進める関数の呼び出しを渡したバグを直す。マクロの引数は展開先に書き写され、比較と代入で別々に評価される。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-05" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-05">C++26</a>
+  <a href="/rust/debug/2026-12-05">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-05">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-05">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-05">READ</a>
+  <a href="/c/write/2026-12-05">WRITE</a>
+  <a href="/c/debug/2026-12-05" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="マクロで二度呼ばれる"
+  data-tags="macro side-effect evaluation-order"
+  data-concepts="関数形式マクロ, 引数の二重評価, 副作用のある関数, MAXマクロ, function-like macro, double evaluation, macro side effect"
+  data-level="hedgehog"
+>
+  <h2>2026-12-05</h2>
+  <div class="code-frame">
+    <p class="code-filename">best.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="pp">#define</span> <span class="fn">MAX</span>(a, b) ((a) &gt; (b) ? (a) : (b))</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">static</span> <span class="ty">int</span> scores[] = {<span class="nu">5</span>, <span class="nu">3</span>, <span class="nu">8</span>, <span class="nu">2</span>};</span>
+<span class="code-line"><span class="kw">static</span> <span class="ty">int</span> pos;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">next</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="kw">return</span> scores[pos++];</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">int</span> best = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (pos &lt; <span class="nu">4</span>)</span>
+<span class="code-line">        best = <span class="fn">MAX</span>(best, <span class="fn">next</span>());</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d\n"</span>, best);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    このプログラムは、<code>next</code> で <code>scores</code> の得点を先頭から1つずつ取り出し、その最大値を表示するつもりのものです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>2</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>8</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">while</span> (pos &lt; <span class="nu">4</span>)</span>
+<span class="code-line del">    best = <span class="fn">MAX</span>(best, <span class="chg"><span class="fn">next</span>()</span>);</span>
+</code></pre>
+      <p>
+        <code>MAX</code> は関数ではなくマクロなので、引数の式は評価されずにそのまま本体へ書き写されます。<code>MAX(best, next())</code> は <code>((best) &gt; (next()) ? (best) : (next()))</code> に展開され、比較で負けた側の <code>next()</code> がもう一度呼ばれます。<code>next</code> は呼ぶたびに <code>pos</code> を進める関数なので、2回目の呼び出しは次の得点を返します。
+      </p>
+      <p>
+        1周目は <code>0 &gt; 5</code> が偽になり、2回目の <code>next()</code> が返す <code>3</code> が <code>best</code> に入ります。2周目も <code>3 &gt; 8</code> が偽なので、<code>8</code> は比較に使われただけで捨てられ、次の <code>2</code> が入ります。ここで <code>pos</code> が4になってループを抜け、<code>2</code> が表示されます。比べた値と代入した値が別の得点になり、最大値の <code>8</code> は <code>best</code> に一度も入りません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>scores</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">while</span> (pos &lt; <span class="nu">4</span>) <span class="chg">{</span></span>
+<span class="code-line ins">    <span class="ty">int</span> s = <span class="fn">next</span>();</span>
+<span class="code-line ins">    best = <span class="fn">MAX</span>(best, <span class="chg">s</span>);</span>
+<span class="code-line ins">}</span>
+</code></pre>
+      <p>
+        <code>next()</code> を1回だけ呼んで変数 <code>s</code> に受けてから <code>MAX</code> に渡すと、展開後に <code>s</code> が2回現れても、変数を読むだけなので何も起きません。比べた値と代入する値が同じ得点になり、1周に1つずつ得点が進んで、<code>8</code> が表示されます。<code>MAX</code> のようなマクロが安全に使えるのは、引数が何度評価されても結果の変わらない式のときだけです。呼ぶたびに状態を変える関数の呼び出しは、マクロの引数に直接書かないようにします<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>標準ライブラリの <code>getc</code> もマクロとして実装してよいと規格が認めていて、引数を2回以上評価することがあります。そのため <code>getc</code> の引数には副作用のある式を書かないように、と規格自身が注意しています。ほかの標準ライブラリ関数は、マクロで実装されていても引数をちょうど1回だけ評価すると決められており、<code>getc</code> と <code>putc</code> はその例外です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="気温の列から最小値を探すループが、0から始めたために入力に無い値を返すバグを直す。ループで保つ性質は、ループに入る前から成り立っていなければならない。">
+<title>最小値の初期値</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-05">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-05" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-05",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-05",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "最小値の初期値" },
+      "keywords": "invariant, initialization, loop, boundary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "気温の列から最小値を探すループが、0から始めたために入力に無い値を返すバグを直す。ループで保つ性質は、ループに入る前から成り立っていなければならない。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-05">C23</a>
+  <a href="/cpp/debug/2026-12-05">C++26</a>
+  <a href="/rust/debug/2026-12-05" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-05">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-05">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-05">READ</a>
+  <a href="/rust/write/2026-12-05">WRITE</a>
+  <a href="/rust/debug/2026-12-05" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="最小値の初期値"
+  data-tags="invariant initialization loop boundary"
+  data-concepts="ループ不変条件の初期化, 最小値の初期値, 最小値を探すループ, loop invariant initialization, minimum, initial value"
+  data-level="hedgehog"
+>
+  <h2>2026-12-05</h2>
+  <div class="code-frame">
+    <p class="code-filename">coldest.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">coldest</span>(temps: &amp;[<span class="ty">i32</span>]) -&gt; <span class="ty">i32</span> {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> min = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> &amp;t <span class="kw">in</span> temps {</span>
+<span class="code-line">        <span class="kw">if</span> t &lt; min {</span>
+<span class="code-line">            min = t;</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">    min</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{}"</span>, <span class="fn">coldest</span>(&amp;[<span class="nu">3</span>, <span class="nu">5</span>, <span class="nu">2</span>]));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>coldest</code> は、気温の列 <code>temps</code> のうち最も低い値を返すつもりの関数です。<code>temps</code> は空でないものとします。<code>main</code> は <code>[3, 5, 2]</code> の最低気温を表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>0</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">let</span> <span class="kw">mut</span> min = <span class="nu">0</span>;</span>
+<span class="code-line"><span class="kw">for</span> &amp;t <span class="kw">in</span> temps {</span>
+<span class="code-line">    <span class="kw">if</span> t &lt; min {</span>
+<span class="code-line">        min = t;</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        ループの中の比較と代入は、「<code>min</code> はここまでに見た気温の最小値である」という性質を、1つ読むたびに保つように書かれています。ただしこの性質は、ループに入る前から成り立っていなければ意味を持ちません。<code>min</code> の初期値 <code>0</code> は <code>temps</code> のどの要素でもないので、最初から「ここまでに見た値」になっていません。<code>[3, 5, 2]</code> はどれも <code>0</code> より大きく、<code>t &lt; min</code> が一度も成り立たないまま、入力に無い <code>0</code> が返ります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>temps</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">let</span> <span class="kw">mut</span> min = <span class="chg">temps[<span class="nu">0</span>]</span>;</span>
+<span class="code-line"><span class="kw">for</span> &amp;t <span class="kw">in</span> temps {</span>
+<span class="code-line">    <span class="kw">if</span> t &lt; min {</span>
+<span class="code-line">        min = t;</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>temps[0]</code> から始めると、ループの前の時点で <code>min</code> は「先頭1つの最小値」になり、性質が初めから成り立ちます。あとは各周回が性質を保つので、ループを抜けたときの <code>min</code> は全要素の最小値 <code>2</code> です。<code>temps</code> が空でないことは問題の前提なので、<code>temps[0]</code> でパニックすることはありません。<code>i32::MAX</code> から始めても結果は同じですが、その場合は「ここまでに見た値の最小値、ただし1つも見ていなければ <code>i32::MAX</code>」という性質を保つことになります。標準の <code>temps.iter().min()</code> は、空の入力に <code>None</code> を返すことで、この初期値の問題を型で表しています。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

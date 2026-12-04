@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="文字列の写しを並べて返す関数で、途中の確保が失敗するとそれまでの写しが解放されずに残るバグを直す。ループ本体に書いた errdefer は1周ごとに消えるので、関数のブロックで、できた写しの数だけ解放する。">
+<title>ループの中のerrdefer</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-05">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-05" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-05",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-05",
+      "datePublished": "2026-12-05",
+      "dateModified": "2026-12-05",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "ループの中のerrdefer" },
+      "keywords": "errdefer, memory-management, allocator, scope, resource-management",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "文字列の写しを並べて返す関数で、途中の確保が失敗するとそれまでの写しが解放されずに残るバグを直す。ループ本体に書いた errdefer は1周ごとに消えるので、関数のブロックで、できた写しの数だけ解放する。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-05">C23</a>
+  <a href="/cpp/debug/2026-12-05">C++26</a>
+  <a href="/rust/debug/2026-12-05">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-05">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-05" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-05">READ</a>
+  <a href="/zig/write/2026-12-05">WRITE</a>
+  <a href="/zig/debug/2026-12-05" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="ループの中のerrdefer"
+  data-tags="errdefer memory-management allocator scope resource-management"
+  data-concepts="errdefer の有効範囲, ループの中の errdefer, 確保失敗時のメモリリーク, 部分的に作った配列の後始末, errdefer in loop, partial initialization cleanup, memory leak on error"
+  data-level="whale"
+>
+  <h2>2026-12-05</h2>
+  <div class="code-frame">
+    <p class="code-filename">copies.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Allocator</span> = std.mem.<span class="ty">Allocator</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">copyAll</span>(</span>
+<span class="code-line">    gpa: <span class="ty">Allocator</span>,</span>
+<span class="code-line">    names: []<span class="kw">const</span> []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) ![][]<span class="ty">u8</span> {</span>
+<span class="code-line">    <span class="kw">const</span> out = <span class="kw">try</span> gpa.<span class="fn">alloc</span>(</span>
+<span class="code-line">        []<span class="ty">u8</span>,</span>
+<span class="code-line">        names.len,</span>
+<span class="code-line">    );</span>
+<span class="code-line">    <span class="kw">errdefer</span> gpa.<span class="fn">free</span>(out);</span>
+<span class="code-line">    <span class="kw">for</span> (out, names) |*copy, name| {</span>
+<span class="code-line">        copy.* = <span class="kw">try</span> gpa.<span class="fn">dupe</span>(<span class="ty">u8</span>, name);</span>
+<span class="code-line">        <span class="kw">errdefer</span> gpa.<span class="fn">free</span>(copy.*);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> out;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>copyAll</code> は、<code>names</code> の各文字列の写しを <code>gpa</code> から確保し、写しを並べたスライスを返すつもりの関数です。確保に失敗したら <code>error.OutOfMemory</code> を返し、その前に、関数の中で確保した領域をすべて解放します。例は、4回目の確保が失敗する <code>gpa</code> を渡して呼び出し、そのあと <code>gpa</code> に返されずに残ったバイト数を表示したものです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>copyAll(gpa, &amp;.{ "ab", "cd", "ef" })</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>4</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">errdefer</span> gpa.<span class="fn">free</span>(out);</span>
+<span class="code-line"><span class="kw">for</span> (out, names) |*copy, name| {</span>
+<span class="code-line">    copy.* = <span class="kw">try</span> gpa.<span class="fn">dupe</span>(<span class="ty">u8</span>, name);</span>
+<span class="code-line del">    <span class="kw">errdefer</span> gpa.<span class="fn">free</span>(copy.*);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        確保は <code>out</code>、<code>"ab"</code> の写し、<code>"cd"</code> の写し、<code>"ef"</code> の写しの順に起き、4回目の <code>"ef"</code> で失敗します。失敗した <code>try</code> の時点でまだ有効な <code>errdefer</code> がどれかを数えると、答えが出ます。<code>errdefer</code> は、それを書いたブロックがエラーで抜けるときに実行され、ブロックが普通に終われば実行されずに消えます。ループの中の <code>errdefer gpa.free(copy.*);</code> が属するのはループ本体のブロックで、それは1周ごとに終わります。<code>"ab"</code> と <code>"cd"</code> の周は普通に終わったので、そこで登録した <code>errdefer</code> はもう残っていません。<code>"ef"</code> の周では <code>dupe</code> そのものが失敗し、その行より後ろの <code>errdefer</code> はまだ登録されていません。
+      </p>
+      <p>
+        結局、失敗の時点で生きているのは関数の先頭の <code>errdefer gpa.free(out);</code> だけで、<code>out</code> は解放されても、その中に入っていた2つの写しは誰も解放しません。2バイトの写しが2つ残り、<code>4</code> が表示されます。ループの中の <code>errdefer</code> は、その後ろに失敗しうる処理が無いので、どの失敗の時点でも有効になっておらず、一度も実行されることがない行です。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> + <var>m</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var> + <var>m</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>names</code> の要素数、<var>m</var> は <code>names</code> の文字列の長さの合計</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">errdefer</span> gpa.<span class="fn">free</span>(out);</span>
+<span class="code-line ins"><span class="kw">var</span> done: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins"><span class="kw">errdefer</span> <span class="kw">for</span> (out[<span class="nu">0</span>..done]) |s| gpa.<span class="fn">free</span>(s);</span>
+<span class="code-line"><span class="kw">for</span> (out, names) |*copy, name| {</span>
+<span class="code-line">    copy.* = <span class="kw">try</span> gpa.<span class="fn">dupe</span>(<span class="ty">u8</span>, name);</span>
+<span class="code-line ins">    done += <span class="nu">1</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        写しの後始末は、失敗がどの周で起きても有効でなければならないので、ループの外の関数のブロックに置きます。ただし失敗した時点で、<code>out</code> の中で写しが入っているのは先頭の何個かだけで、残りは <code>undefined</code> のままです。そこで、できた写しの数を <code>done</code> に数えておきます。<code>errdefer</code> の式は登録したときではなく実行するときに評価されるので、<code>out[0..done]</code> は失敗した時点の <code>done</code> を使い、確保できた写しだけを解放します。例では <code>done</code> が2で、<code>"ab"</code> と <code>"cd"</code> の写しが解放されます。
+      </p>
+      <p>
+        2つの <code>errdefer</code> の順序にも意味があります。後始末は登録と逆の順に実行されるので、写しを解放する <code>errdefer</code> が先に動き、<code>out</code> 自体の解放は最後になります。登録の順を逆にすると、解放済みの <code>out</code> から写しのスライスを読むことになります。成功したときはどちらの <code>errdefer</code> も実行されず、<code>out</code> と写しはすべて呼び出し側に渡ります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
