@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「タイムアウト」を扱ったNamaranのコーディングドリル6問。試行ごとのタイムアウト、全体の期限、残り時間、再試行の予算、per-attempt timeout、overall deadline。">
+<meta name="description" content="「タイムアウト」を扱ったNamaranのコーディングドリル9問。期限切れの削除、配列の詰め直し、読む添字と書く添字、TTL、in-place compaction、remove expired entries。">
 <title>タイムアウト</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/timeout">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>タイムアウト</h2>
 
   <p class="lede">
-    「タイムアウト」を扱った6問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「タイムアウト」を扱った9問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/c/write/2026-12-06">C / WRITE · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">期限切れを詰めて消す</span> <span class="past-concepts">期限切れの削除, 配列の詰め直し, 読む添字と書く添字, TTL, in-place compaction, remove expired entries, two pointers</span></li>
+    <li><a href="/c/read/2026-12-06">C / READ · 2026-12-06</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">期限の足し算が一周する</span> <span class="past-concepts">符号なし整数の折り返し, 期限の計算, 経過時間で比べる, TTL, unsigned wraparound, timer wraparound, tick overflow</span></li>
+    <li><a href="/c/debug/2026-12-06">C / DEBUG · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">解放してもNULLにならない</span> <span class="past-concepts">free後のポインタ, ダングリングポインタ, 二重解放, 期限切れの値, dangling pointer, double free, use after free, TTL cache</span></li>
     <li><a href="/haskell/write/2026-10-10">Haskell / WRITE · 2026-10-10</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">残り時間で区切る</span> <span class="past-concepts">試行ごとのタイムアウト, 全体の期限, 残り時間, 再試行の予算, per-attempt timeout, overall deadline, retry budget</span></li>
     <li><a href="/haskell/read/2026-10-10">Haskell / READ · 2026-10-10</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">期限の外で解析する</span> <span class="past-concepts">System.Timeout, timeout と遅延評価, return は評価しない, 期限の外での計算, evaluate, timeout and laziness, thunk</span></li>
     <li><a href="/haskell/debug/2026-10-10">Haskell / DEBUG · 2026-10-10</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">1件ずつ守る期限</span> <span class="past-concepts">全体の期限, 1件ごとのタイムアウト, timeout の範囲, mapM, overall deadline, per-request timeout, System.Timeout</span></li>

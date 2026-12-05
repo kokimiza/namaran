@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="64ビット符号なし整数が double へ変換しても値を変えないかを判定する関数を書く。double は53ビットの仮数に2の冪を掛けた形なので、最上位の1から最下位の1までの幅で決まる。">
+<title>doubleで正確な整数か</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-06">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-06" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-06",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-06",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "doubleで正確な整数か" },
+      "keywords": "floating-point, bit-operation, type-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "64ビット符号なし整数が double へ変換しても値を変えないかを判定する関数を書く。double は53ビットの仮数に2の冪を掛けた形なので、最上位の1から最下位の1までの幅で決まる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-06">C23</a>
+  <a href="/cpp/write/2026-12-06" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-06">Rust 2024</a>
+  <a href="/haskell/write/2026-12-06">Haskell 2010</a>
+  <a href="/zig/write/2026-12-06">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-06">READ</a>
+  <a href="/cpp/write/2026-12-06" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-06">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="doubleで正確な整数か"
+  data-tags="floating-point bit-operation type-conversion"
+  data-concepts="倍精度で表せる整数, 仮数53ビット, bit_width, countr_zero, exactly representable integer, double significand, 2^53"
+  data-level="hedgehog"
+>
+  <h2>2026-12-06</h2>
+  <div class="code-frame">
+    <p class="code-filename">exact.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;bit&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">bool</span> <span class="fn">exact</span>(std::<span class="ty">uint64_t</span> x) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>x</code> を <code>double</code> に変換したとき、値が変わらずに表せるなら <code>true</code> を、丸められて別の値になるなら <code>false</code> を返す <code>exact</code> を書いてください。<code>x</code> は <code>std::uint64_t</code> のどの値でもよく、0 なら <code>true</code> です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>exact(9007199254740993)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>false</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>exact(18014398509481988)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>true</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>exact(0)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>true</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;bit&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">bool</span> <span class="fn">exact</span>(std::<span class="ty">uint64_t</span> x) {</span>
+<span class="code-line ins">    <span class="kw">if</span> (x == <span class="nu">0</span>)</span>
+<span class="code-line ins">        <span class="kw">return</span> <span class="nu">true</span>;</span>
+<span class="code-line ins">    <span class="ty">int</span> width = std::<span class="fn">bit_width</span>(x) -</span>
+<span class="code-line ins">        std::<span class="fn">countr_zero</span>(x);</span>
+<span class="code-line ins">    <span class="kw">return</span> width &lt;= <span class="nu">53</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>double</code> は、53ビットの整数（仮数）に2の冪を掛けた値を表します。<code>x</code> を2進で書いたとき、最上位の1から最下位の1までが53ビットに収まれば、その部分を仮数にし、下に続く0は2の冪で表せます。<code>std::bit_width(x)</code> は最上位の1までの桁数、<code>std::countr_zero(x)</code> は下に続く0の個数なので、その差が仮数に要るビット数です。0は1を1つも持たないので、先に <code>true</code> を返します。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        入力例 1 の 9007199254740993 は 2<sup>53</sup> + 1 で、2進では54桁あり、最下位のビットも1です。仮数に54ビット要るので <code>false</code> です。入力例 2 の 18014398509481988 は 2<sup>54</sup> + 4 で、2進の55桁のうち下の2桁が0なので、要るのは53ビットで <code>true</code> になります。2<sup>53</sup> を超えても、下に0が続く整数は正確に表せます。どの <code>x</code> でもビット操作だけで答えが出るので、2<sup>64</sup> 近くの値でも浮動小数点数の計算を通らずに判定できます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

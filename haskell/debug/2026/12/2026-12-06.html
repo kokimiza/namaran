@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="最初の負の数の位置を探す継続渡し形式の関数が、無限リストで答えを返さずに走り続けるバグを直す。遅延評価で比較が後ろを読まなくても、継続を呼ぶのはリストの終わりに着いてからになっている。">
+<title>無限リストで返らない探索</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-06">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-06" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-06",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-06",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "無限リストで返らない探索" },
+      "keywords": "continuation-passing-style, laziness, infinite-list, recursion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "最初の負の数の位置を探す継続渡し形式の関数が、無限リストで答えを返さずに走り続けるバグを直す。遅延評価で比較が後ろを読まなくても、継続を呼ぶのはリストの終わりに着いてからになっている。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-06">C23</a>
+  <a href="/cpp/debug/2026-12-06">C++26</a>
+  <a href="/rust/debug/2026-12-06">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-06" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-06">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-06">READ</a>
+  <a href="/haskell/write/2026-12-06">WRITE</a>
+  <a href="/haskell/debug/2026-12-06" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="無限リストで返らない探索"
+  data-tags="continuation-passing-style laziness infinite-list recursion"
+  data-concepts="継続渡し形式, 遅延評価, 無限リスト, 早期脱出, CPS, early exit, lazy evaluation, infinite list"
+  data-level="bison"
+>
+  <h2>2026-12-06</h2>
+  <div class="code-frame">
+    <p class="code-filename">IndexNeg.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">indexNeg</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> <span class="ty">Maybe</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">indexNeg</span> xs = go xs id</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  go [] k = k <span class="ty">Nothing</span></span>
+<span class="code-line">  go (x : ys) k = go ys (k . step x)</span>
+<span class="code-line">  step x r</span>
+<span class="code-line">    | x &lt; <span class="nu">0</span> = <span class="ty">Just</span> <span class="nu">0</span></span>
+<span class="code-line">    | otherwise = fmap (+ <span class="nu">1</span>) r</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (indexNeg (<span class="nu">3</span> : (-<span class="nu">1</span>) : [<span class="nu">4</span> ..]))</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>indexNeg</code> は、リストで最初に現れる負の数の位置（先頭を0とする）を <code>Just</code> で返し、負の数が無ければ <code>Nothing</code> を返すつもりの関数です。無限リストでも、負の数を含んでいれば答えを返すはずです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>indexNeg (3 : (-1) : [4 ..])</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せず、メモリを使い続けて止まらない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>Just 1</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">  go [] k = k <span class="ty">Nothing</span></span>
+<span class="code-line del">  go (x : ys) k <span class="chg">= go ys (k . step x)</span></span>
+</code></pre>
+      <p>
+        <code>step x r</code> は、<code>x</code> が負なら <code>r</code> を使わずに <code>Just 0</code> を返します。遅延評価なので <code>r</code> は評価されず、後ろの要素を調べずに済むように見えます。ところが <code>step</code> が呼ばれるのは <code>k</code> が呼ばれたときで、<code>k</code> を呼ぶのは <code>go []</code> の行だけです。<code>go (x : ys)</code> は <code>x</code> が何であっても <code>go ys</code> へ進み、継続を <code>k . step x</code> と1段延ばすだけなので、<code>-1</code> を通り過ぎても止まりません。
+      </p>
+      <p>
+        入力例のリストは <code>[4 ..]</code> で終わりが無いので、<code>go</code> は <code>[]</code> に着かず、<code>k</code> は一度も呼ばれません。そのあいだ合成した継続がヒープに積もり続けるので、何も出力されないままメモリが増え続けます。有限のリストなら最後に <code>k Nothing</code> が呼ばれ、<code>step</code> が前から順に評価されて正しい位置が出るので、この欠陥は無限リストでしか表に出ません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は最初の負の数までの要素数（負の数が無ければリストの長さ）</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">  go [] k = k <span class="ty">Nothing</span></span>
+<span class="code-line ins">  go (x : ys) k</span>
+<span class="code-line ins">    | x &lt; <span class="nu">0</span> = k (<span class="ty">Just</span> <span class="nu">0</span>)</span>
+<span class="code-line ins">    | otherwise = go ys (k . fmap (+ <span class="nu">1</span>))</span>
+</code></pre>
+      <p>
+        負の数を見た時点で、<code>go</code> を再帰せずに <code>k (Just 0)</code> を呼びます。読み飛ばした要素ごとに継続へ <code>fmap (+ 1)</code> を合成しておくので、<code>Just 0</code> を当てると、それまでに飛ばした個数だけ1が足されて位置になります。入力例では、<code>3</code> で <code>k</code> が <code>id . fmap (+ 1)</code> になり、<code>-1</code> でそれを <code>Just 0</code> に当てて <code>Just 1</code> を返します。
+      </p>
+      <p>
+        継続は「ここまでに読んだ分を答えに反映する、残りの計算」を表しており、残りのリストを読むかどうかは <code>go</code> 自身が決めます。<code>go</code> が負の数のところで再帰をやめるので、その先が無限に続いていても答えが返ります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

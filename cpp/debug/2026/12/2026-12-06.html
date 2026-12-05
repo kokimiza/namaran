@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="64ビット整数を double に変換しても値が変わらないかを判定する関数が、常に true を返すバグを直す。整数と double の比較では整数の側も double に変換され、整数へ戻す変換では範囲外の値に気を付ける必要がある。">
+<title>doubleとの比較は常に真</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-06">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-06" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-06",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-06",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "doubleとの比較は常に真" },
+      "keywords": "floating-point, implicit-conversion, comparison, undefined-behavior, type-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "64ビット整数を double に変換しても値が変わらないかを判定する関数が、常に true を返すバグを直す。整数と double の比較では整数の側も double に変換され、整数へ戻す変換では範囲外の値に気を付ける必要がある。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-06">C23</a>
+  <a href="/cpp/debug/2026-12-06" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-06">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-06">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-06">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-06">READ</a>
+  <a href="/cpp/write/2026-12-06">WRITE</a>
+  <a href="/cpp/debug/2026-12-06" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="doubleとの比較は常に真"
+  data-tags="floating-point implicit-conversion comparison undefined-behavior type-conversion"
+  data-concepts="通常の算術変換, 整数とdoubleの比較, 浮動小数点数から整数への変換, 範囲外の変換, usual arithmetic conversions, mixed comparison, float to int conversion"
+  data-level="bison"
+>
+  <h2>2026-12-06</h2>
+  <div class="code-frame">
+    <p class="code-filename">exact.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">bool</span> <span class="fn">exact</span>(std::<span class="ty">int64_t</span> x) {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="kw">static_cast</span>&lt;<span class="ty">double</span>&gt;(x) == x;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>exact</code> は、64ビット整数 <code>x</code> を <code>double</code> に変換しても値が変わらないかを返すつもりの関数です。<code>x</code> は <code>std::int64_t</code> のどの値でもかまいません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>exact(9007199254740993)</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>true</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>false</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="chg"><span class="kw">return</span></span> <span class="kw">static_cast</span>&lt;<span class="ty">double</span>&gt;(x) <span class="chg">== x</span>;</span>
+</code></pre>
+      <p>
+        <code>==</code> の左辺は <code>double</code>、右辺は <code>std::int64_t</code> です。型の違う算術型どうしを比べるときは共通の型に揃えてから比べる決まりで、整数と <code>double</code> なら整数の側が <code>double</code> に変換されます。入力例の 2<sup>53</sup> + 1 は <code>double</code> で表せず 2<sup>53</sup> に丸められますが、右辺の <code>x</code> も同じ変換で 2<sup>53</sup> になるので、比べているのは 2<sup>53</sup> どうしです。どんな <code>x</code> でも、同じ変換を施した値を両辺に並べることになり、<code>exact</code> は常に <code>true</code> を返します。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">    <span class="chg"><span class="ty">double</span> d =</span> <span class="kw">static_cast</span>&lt;<span class="ty">double</span>&gt;(x);</span>
+<span class="code-line ins">    <span class="kw">return</span> d &lt; <span class="nu">0x1</span>p63 &amp;&amp;</span>
+<span class="code-line ins">        <span class="kw">static_cast</span>&lt;std::<span class="ty">int64_t</span>&gt;(d) == x;</span>
+</code></pre>
+      <p>
+        比べるのを整数の側に移すには、<code>d</code> を <code>std::int64_t</code> に戻してから <code>x</code> と比べます。ただし <code>double</code> から整数への変換は、値が変換先の範囲に収まらないと未定義動作です。<code>x</code> が 2<sup>63</sup> − 512 以上だと <code>d</code> は 2<sup>63</sup> に丸められ<sup class="fn-ref">1</sup>、<code>std::int64_t</code> の最大値 2<sup>63</sup> − 1 を超えます。そこで、<code>0x1p63</code>（2<sup>63</sup> を表す16進の浮動小数点リテラル）より小さいことを先に確かめます。<code>&amp;&amp;</code> は左が偽なら右を評価しないので、範囲外の変換は行われません。負の側の最小値 −2<sup>63</sup> は <code>double</code> でそのまま表せるので、範囲を外れることはありません。
+      </p>
+      <p>
+        入力例では <code>d</code> が 2<sup>53</sup> で範囲内に収まり、戻した 2<sup>53</sup> と元の 2<sup>53</sup> + 1 が整数として比べられて <code>false</code> になります。
+      </p>
+      <ol class="footnotes">
+        <li>2<sup>62</sup> から 2<sup>63</sup> までの <code>double</code> は1024おきなので、2<sup>63</sup> − 1024 と 2<sup>63</sup> のちょうど中間の 2<sup>63</sup> − 512 より上は 2<sup>63</sup> のほうが近くなります。中間の 2<sup>63</sup> − 512 そのものは、仮数の最下位ビットが0になる側の 2<sup>63</sup> に丸められます。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

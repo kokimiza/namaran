@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="構造体が持つ配列に、別のスライスの値を要素ごとに足す関数が、呼び出し元の配列を変えないバグを直す。Zig の配列は値なので、変数に代入するとコピーされる。">
+<title>コピーした配列に足していた</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-06">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-06" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-06",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-06",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "コピーした配列に足していた" },
+      "keywords": "array, struct, pass-by-value, loop, pointer",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "構造体が持つ配列に、別のスライスの値を要素ごとに足す関数が、呼び出し元の配列を変えないバグを直す。Zig の配列は値なので、変数に代入するとコピーされる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-06">C23</a>
+  <a href="/cpp/debug/2026-12-06">C++26</a>
+  <a href="/rust/debug/2026-12-06">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-06">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-06" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-06">READ</a>
+  <a href="/zig/write/2026-12-06">WRITE</a>
+  <a href="/zig/debug/2026-12-06" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="コピーした配列に足していた"
+  data-tags="array struct pass-by-value loop pointer"
+  data-concepts="配列は値型, 配列のコピー, ポインタでのキャプチャ, forの複数オブジェクト, array value semantics, pointer capture, array copy"
+  data-level="hedgehog"
+>
+  <h2>2026-12-06</h2>
+  <div class="code-frame">
+    <p class="code-filename">cart.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="ty">Cart</span> = <span class="kw">struct</span> { qty: [<span class="nu">3</span>]<span class="ty">u32</span> };</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">addAll</span>(</span>
+<span class="code-line">    cart: *<span class="ty">Cart</span>,</span>
+<span class="code-line">    more: []<span class="kw">const</span> <span class="ty">u32</span>,</span>
+<span class="code-line">) <span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> qty = cart.qty;</span>
+<span class="code-line">    <span class="kw">for</span> (&amp;qty, more) |*q, m| q.* += m;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>addAll</code> は、カート <code>cart</code> の各商品の個数 <code>qty</code> に、<code>more</code> の同じ位置の値を足すつもりの関数です。<code>more</code> の長さは <code>qty</code> と同じで、足した結果は <code>u32</code> に収まるものとします。例では、呼ぶ前の <code>cart.qty</code> と呼び出し式を入力例に、呼んだあとの <code>cart.qty</code> を出力に書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>cart.qty: { 1, 2, 3 }
+addAll(&amp;cart, &amp;.{ 10, 20, 30 })</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>{ 1, 2, 3 }</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>{ 11, 22, 33 }</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del">    <span class="kw">var</span> qty = cart.qty;</span>
+<span class="code-line del">    <span class="kw">for</span> (&amp;qty, more) |*q, m| q.* += m;</span>
+</code></pre>
+      <p>
+        Zig の配列は値なので、<code>var qty = cart.qty;</code> は3つの要素をまるごと新しい変数 <code>qty</code> にコピーします。<code>for (&amp;qty, more)</code> の <code>|*q|</code> はそのコピーの要素へのポインタなので、足し算はすべてコピーに入り、関数を抜けると捨てられます。<code>cart.qty</code> は一度も書き換えられず、<code>{ 1, 2, 3 }</code> のままです。<code>qty</code> はポインタ経由で書き換えられているので、変更しない <code>var</code> としてコンパイルエラーになることもありません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>qty</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">    <span class="kw">for</span> (&amp;<span class="chg">cart.</span>qty, more) |*q, m| q.* += m;</span>
+</code></pre>
+      <p>
+        <code>cart</code> は呼び出し元の <code>Cart</code> を指すポインタなので、<code>cart.qty</code> はコピーではなく呼び出し元の配列そのものを指す式です。<code>&amp;cart.qty</code> でその配列へのポインタを <code>for</code> に渡すと、<code>|*q|</code> は呼び出し元の配列の要素を指し、<code>q.* += m</code> がそこへ直接足し込みます。入力例では各要素に10、20、30が足され、<code>{ 11, 22, 33 }</code> になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

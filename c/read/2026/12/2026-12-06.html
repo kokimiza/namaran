@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="符号なし整数の時刻で、TTL付きキャッシュの期限切れを判定する2通りの式を比べる。期限の時刻を足し算で求めると値が0に戻り、経過時間を引き算で求めると0に戻っても正しく比べられる。">
+<title>期限の足し算が一周する</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-06">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-06" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-06",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-06",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "期限の足し算が一周する" },
+      "keywords": "cache, timeout, modular-arithmetic, comparison",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "符号なし整数の時刻で、TTL付きキャッシュの期限切れを判定する2通りの式を比べる。期限の時刻を足し算で求めると値が0に戻り、経過時間を引き算で求めると0に戻っても正しく比べられる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-06" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-06">C++26</a>
+  <a href="/rust/read/2026-12-06">Rust 2024</a>
+  <a href="/haskell/read/2026-12-06">Haskell 2010</a>
+  <a href="/zig/read/2026-12-06">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-06" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-06">WRITE</a>
+  <a href="/c/debug/2026-12-06">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="期限の足し算が一周する"
+  data-tags="cache timeout modular-arithmetic comparison"
+  data-concepts="符号なし整数の折り返し, 期限の計算, 経過時間で比べる, TTL, unsigned wraparound, timer wraparound, tick overflow"
+  data-level="peacock"
+>
+  <h2>2026-12-06</h2>
+  <div class="code-frame">
+    <p class="code-filename">ttl_wrap.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;limits.h&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">unsigned</span> ttl = <span class="nu">5</span>;</span>
+<span class="code-line">    <span class="ty">unsigned</span> at = <span class="nu">UINT_MAX</span> - <span class="nu">1</span>;</span>
+<span class="code-line">    <span class="ty">unsigned</span> now = at + <span class="nu">1</span>;</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d "</span>, now &lt; at + ttl);</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d\n"</span>, now - at &lt; ttl);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>0 1
+</samp></pre>
+      </div>
+      <p>
+        <code>unsigned</code> の演算は、結果が表せる範囲を超えると <code>UINT_MAX + 1</code> で割った余りになります。値は最大の <code>UINT_MAX</code> の次で0に戻り、そこから数え直します。<code>at</code> は <code>UINT_MAX - 1</code> なので、<code>now</code> は1だけ進んだ <code>UINT_MAX</code> で、まだ0には戻っていません。1つ目の式の <code>at + ttl</code> は <code>UINT_MAX - 1 + 5</code> を計算しますが、<code>UINT_MAX</code> を超えた分だけ0から数え直して3になります。<code>now &lt; 3</code> は偽なので、1つ目は <code>0</code> を出力します。値を入れてから1しか経っていないのに、期限の時刻を足し算で求める式は期限切れと判定してしまいます。
+      </p>
+      <p>
+        2つ目の式は、入れてからの経過時間 <code>now - at</code> を求めて <code>ttl</code> と比べます。この引き算は1で、<code>1 &lt; 5</code> は真なので <code>1</code> を出力します。引き算も余りの規則で計算されるので、<code>now</code> が0に戻ったあとでも差は経過時間に一致します。たとえば <code>now</code> が2まで進んでいれば、<code>2 - (UINT_MAX - 1)</code> は余りを取って4になり、<code>UINT_MAX - 1</code> から2までに進んだ4と同じです。<code>at + ttl</code> も数学の足し算どおり <code>UINT_MAX + 4</code> になると読むと、どちらの式も真になり、<code>1 1</code> と答えてしまいます。<code>unsigned</code> の時刻で期限を判定するなら、期限の時刻ではなく経過時間を比べます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

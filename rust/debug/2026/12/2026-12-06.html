@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ポート番号の文字列を検査して Result で返す関数が、数でない文字列で unwrap してパニックするバグを直す。呼び出し側が処理できる失敗は、? で Err として返す。">
+<title>unwrapで落ちるパーサ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-06">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-06" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-06",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-06",
+      "datePublished": "2026-12-06",
+      "dateModified": "2026-12-06",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "unwrapで落ちるパーサ" },
+      "keywords": "panic, error-handling, question-mark-operator, parsing",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ポート番号の文字列を検査して Result で返す関数が、数でない文字列で unwrap してパニックするバグを直す。呼び出し側が処理できる失敗は、? で Err として返す。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-06">C23</a>
+  <a href="/cpp/debug/2026-12-06">C++26</a>
+  <a href="/rust/debug/2026-12-06" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-06">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-06">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-06">READ</a>
+  <a href="/rust/write/2026-12-06">WRITE</a>
+  <a href="/rust/debug/2026-12-06" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="unwrapで落ちるパーサ"
+  data-tags="panic error-handling question-mark-operator parsing"
+  data-concepts="unwrapのパニック, Resultを返す関数, ?演算子, map_err, エラーの伝播, unwrap panic, error propagation, recoverable error"
+  data-level="hedgehog"
+>
+  <h2>2026-12-06</h2>
+  <div class="code-frame">
+    <p class="code-filename">port.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">port</span>(s: &amp;<span class="ty">str</span>) -&gt; <span class="ty">Result</span>&lt;<span class="ty">u16</span>, <span class="ty">String</span>&gt; {</span>
+<span class="code-line">    <span class="kw">let</span> n = s.<span class="fn">parse</span>::&lt;<span class="ty">u16</span>&gt;().<span class="fn">unwrap</span>();</span>
+<span class="code-line">    <span class="kw">if</span> n &lt; <span class="nu">1024</span> {</span>
+<span class="code-line">        <span class="kw">return</span> <span class="fn">Err</span>(<span class="st">"reserved"</span>.<span class="fn">into</span>());</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="fn">Ok</span>(n)</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">for</span> s <span class="kw">in</span> [<span class="st">"8080"</span>, <span class="st">"80"</span>, <span class="st">"http"</span>] {</span>
+<span class="code-line">        <span class="kw">match</span> <span class="fn">port</span>(s) {</span>
+<span class="code-line">            <span class="fn">Ok</span>(n) =&gt; <span class="mc">println!</span>(<span class="st">"ok {n}"</span>),</span>
+<span class="code-line">            <span class="fn">Err</span>(e) =&gt; <span class="mc">println!</span>(<span class="st">"error: {e}"</span>),</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>port</code> は、文字列をポート番号として読み、1024未満なら <code>Err</code> を返す関数です。数として読めない文字列も、プログラムを止めずに <code>Err</code> にして呼び出し側へ返すつもりです。<code>main</code> は3つの文字列を順に <code>port</code> に渡し、結果を1行ずつ表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>ok 8080
+error: reserved
+（3行目を出さずにパニックで止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>ok 8080
+error: reserved
+error: invalid digit found in string</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="chg"><span class="kw">let</span> n = s</span>.<span class="fn">parse</span>::&lt;<span class="ty">u16</span>&gt;()<span class="chg">.<span class="fn">unwrap</span>();</span></span>
+</code></pre>
+      <p>
+        <code>"http"</code> は数として読めないので、<code>parse</code> は <code>Err</code> を返します。<code>unwrap</code> は <code>Err</code> を受け取るとパニックするので、<code>port</code> はそこで止まり、値を返しません。<code>main</code> の <code>match</code> には <code>Err</code> の腕がありますが、<code>port</code> から値が戻ってこないので使われません。パニックはメインスレッドを終わらせるので、プログラムは3行目を出さずに止まります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>m</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>m</var> は <code>s</code> の長さ</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">    <span class="kw">let</span> n = s</span>
+<span class="code-line ins">        .<span class="fn">parse</span>::&lt;<span class="ty">u16</span>&gt;()</span>
+<span class="code-line ins">        .<span class="fn">map_err</span>(|e| e.<span class="fn">to_string</span>())?;</span>
+</code></pre>
+      <p>
+        <code>map_err</code> は <code>Err</code> の中身だけを変換する関数で、ここでは <code>parse</code> のエラーを <code>to_string</code> でメッセージの <code>String</code> に変えます。そのあとの <code>?</code> は、<code>Ok</code> なら中身を取り出し、<code>Err</code> ならその場で <code>port</code> から返します。<code>"http"</code> では <code>Err("invalid digit found in string")</code> が呼び出し側に戻り、<code>main</code> の <code>Err</code> の腕が3行目を表示します<sup class="fn-ref">1</sup>。
+      </p>
+      <p>
+        利用者の入力が数でないことは、プログラムの誤りではなく、起こると分かっている失敗です。そうした失敗は <code>Result</code> で返して呼び出し側に処理を任せ、<code>unwrap</code> は <code>Err</code> になるとしたらプログラムの誤りだ、という場所に限って使います。
+      </p>
+      <ol class="footnotes">
+        <li><code>"70000"</code> のように <code>u16</code> に収まらない数も <code>parse</code> の <code>Err</code> になり、メッセージは <code>number too large to fit in target type</code> です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

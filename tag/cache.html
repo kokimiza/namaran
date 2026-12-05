@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「キャッシュ」を扱ったNamaranのコーディングドリル8問。キャッシュの一斉失効、再計算の権利を1人に渡す、atomic_exchange、compare and swap、cache stampede、single flight。">
+<meta name="description" content="「キャッシュ」を扱ったNamaranのコーディングドリル11問。期限切れの削除、配列の詰め直し、読む添字と書く添字、TTL、in-place compaction、remove expired entries。">
 <title>キャッシュ</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/cache">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>キャッシュ</h2>
 
   <p class="lede">
-    「キャッシュ」を扱った8問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「キャッシュ」を扱った11問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/c/write/2026-12-06">C / WRITE · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">期限切れを詰めて消す</span> <span class="past-concepts">期限切れの削除, 配列の詰め直し, 読む添字と書く添字, TTL, in-place compaction, remove expired entries, two pointers</span></li>
+    <li><a href="/c/read/2026-12-06">C / READ · 2026-12-06</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">期限の足し算が一周する</span> <span class="past-concepts">符号なし整数の折り返し, 期限の計算, 経過時間で比べる, TTL, unsigned wraparound, timer wraparound, tick overflow</span></li>
+    <li><a href="/c/debug/2026-12-06">C / DEBUG · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">解放してもNULLにならない</span> <span class="past-concepts">free後のポインタ, ダングリングポインタ, 二重解放, 期限切れの値, dangling pointer, double free, use after free, TTL cache</span></li>
     <li><a href="/c/write/2026-10-25">C / WRITE · 2026-10-25</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">再計算する1人を選ぶ</span> <span class="past-concepts">キャッシュの一斉失効, 再計算の権利を1人に渡す, atomic_exchange, compare and swap, cache stampede, single flight</span></li>
     <li><a href="/c/read/2026-10-25">C / READ · 2026-10-25</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">取ったまま返さない鍵</span> <span class="past-concepts">キャッシュの一斉失効, 再計算を1つに絞る, atomic_flag_test_and_set, 短絡評価, cache stampede, single flight, lock leak</span></li>
     <li><a href="/c/debug/2026-10-25">C / DEBUG · 2026-10-25</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">消えたばらつき</span> <span class="past-concepts">キャッシュの一斉失効, 有効期限のばらつき, 整数除算の切り捨て, 演算の順序, cache stampede, TTL jitter, integer division</span></li>

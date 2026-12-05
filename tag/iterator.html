@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「イテレータ」を扱ったNamaranのコーディングドリル67問。#[expect]、unused_must_use、Iterator::map は遅延評価、消費されないイテレータ、lazy iterator、must_use。">
+<meta name="description" content="「イテレータ」を扱ったNamaranのコーディングドリル68問。collectでResultにまとめる、最初のErrで打ち切り、イテレータの遅延評価、collect into Result、short-circuit、FromIterator for Result。">
 <title>イテレータ</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/iterator">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>イテレータ</h2>
 
   <p class="lede">
-    「イテレータ」を扱った67問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「イテレータ」を扱った68問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/read/2026-12-06">Rust / READ · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">Errで止まるcollect</span> <span class="past-concepts">collectでResultにまとめる, 最初のErrで打ち切り, イテレータの遅延評価, collect into Result, short-circuit, FromIterator for Result</span></li>
     <li><a href="/rust/debug/2026-12-01">Rust / DEBUG · 2026-12-01</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">expectで黙らせたmap</span> <span class="past-concepts">#[expect], unused_must_use, Iterator::map は遅延評価, 消費されないイテレータ, lazy iterator, must_use, side effect in map</span></li>
     <li><a href="/rust/write/2026-11-30">Rust / WRITE · 2026-11-30</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">2つの実装が食い違う入力</span> <span class="past-concepts">差分テスト, クロージャ, impl Fn, filter, collect, differential testing, closure parameter, iterator filter</span></li>
     <li><a href="/rust/read/2026-11-30">Rust / READ · 2026-11-30</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">和の公式と照らす範囲</span> <span class="past-concepts">差分テスト, 範囲, 半開区間, find, Option, exclusive range, differential testing, off-by-one</span></li>
