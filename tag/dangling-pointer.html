@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「ダングリング参照」を扱ったNamaranのコーディングドリル16問。free後のポインタ、ダングリングポインタ、二重解放、期限切れの値、dangling pointer、double free。">
+<meta name="description" content="「ダングリング参照」を扱ったNamaranのコーディングドリル17問。スライスは所有しない、スタック上の配列へのスライス、ぶら下がったスライス、呼び出し側のバッファ、dangling slice、stack buffer。">
 <title>ダングリング参照</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/dangling-pointer">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>ダングリング参照</h2>
 
   <p class="lede">
-    「ダングリング参照」を扱った16問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「ダングリング参照」を扱った17問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/debug/2026-12-07">Zig / DEBUG · 2026-12-07</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">消えたバッファの文字列</span> <span class="past-concepts">スライスは所有しない, スタック上の配列へのスライス, ぶら下がったスライス, 呼び出し側のバッファ, dangling slice, stack buffer, std.mem.print</span></li>
     <li><a href="/c/debug/2026-12-06">C / DEBUG · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">解放してもNULLにならない</span> <span class="past-concepts">free後のポインタ, ダングリングポインタ, 二重解放, 期限切れの値, dangling pointer, double free, use after free, TTL cache</span></li>
     <li><a href="/zig/debug/2026-12-04">Zig / DEBUG · 2026-12-04</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">先頭の要素へのポインタ</span> <span class="past-concepts">ArrayList, 要素へのポインタ, 再確保, 無効になったポインタ, 解放後の書き込み, pointer invalidation, reallocation, write after free</span></li>
     <li><a href="/cpp/debug/2026-12-04">C++ / DEBUG · 2026-12-04</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">次の一歩が持つ参照</span> <span class="past-concepts">トランポリン, ラムダのキャプチャ, 参照キャプチャ, ダングリング参照, 引数の寿命, dangling reference, capture by reference, lambda outlives scope</span></li>

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="基底クラスの仮想デストラクタの中から仮想関数 flush を呼び、派生クラスの上書きで書き出すつもりのクラス。破棄の途中では派生クラスの関数が呼ばれず、何も書き出されないC++26のDEBUGドリル。">
+<title>破棄中の仮想呼び出し</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-07">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-07" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-07",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-07",
+      "datePublished": "2026-12-07",
+      "dateModified": "2026-12-07",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "破棄中の仮想呼び出し" },
+      "keywords": "destructor, virtual-function, dynamic-dispatch, inheritance",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "基底クラスの仮想デストラクタの中から仮想関数 flush を呼び、派生クラスの上書きで書き出すつもりのクラス。破棄の途中では派生クラスの関数が呼ばれず、何も書き出されないC++26のDEBUGドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-07">C23</a>
+  <a href="/cpp/debug/2026-12-07" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-07">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-07">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-07">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-07">READ</a>
+  <a href="/cpp/write/2026-12-07">WRITE</a>
+  <a href="/cpp/debug/2026-12-07" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="破棄中の仮想呼び出し"
+  data-tags="destructor virtual-function dynamic-dispatch inheritance"
+  data-concepts="デストラクタ内の仮想関数呼び出し, 破棄の順序, 動的型, 仮想デストラクタ, virtual call in destructor, destruction order, dynamic type"
+  data-level="bison"
+>
+  <h2>2026-12-07</h2>
+  <div class="code-frame">
+    <p class="code-filename">writer.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdio&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Writer</span> {</span>
+<span class="code-line">    <span class="kw">virtual</span> ~<span class="fn">Writer</span>() {</span>
+<span class="code-line">        <span class="fn">flush</span>();</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">virtual</span> <span class="ty">void</span> <span class="fn">flush</span>() {}</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">FileWriter</span> : <span class="ty">Writer</span> {</span>
+<span class="code-line">    <span class="ty">void</span> <span class="fn">flush</span>() <span class="kw">override</span> {</span>
+<span class="code-line">        std::<span class="fn">puts</span>(<span class="st">"flushed"</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="ty">FileWriter</span> f;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Writer</code> は、破棄されるときにバッファを <code>flush</code> で書き出す基底クラスで、基底クラスのポインタ経由でも破棄できるようにデストラクタを仮想にしてあります。派生クラスの <code>FileWriter</code> は <code>flush</code> を上書きし、破棄されるときに自分の <code>flush</code> で <code>flushed</code> と書き出すつもりです。<code>main</code> は <code>FileWriter</code> を1つ作って破棄するだけです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code></code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>flushed</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">struct</span> <span class="ty">Writer</span> {</span>
+<span class="code-line del">    <span class="kw">virtual</span> ~<span class="fn">Writer</span>() {</span>
+<span class="code-line">        <span class="fn">flush</span>();</span>
+<span class="code-line">    }</span>
+<span class="code-line del">    <span class="kw">virtual</span> <span class="ty">void</span> <span class="fn">flush</span>() {}</span>
+<span class="code-line del">};</span>
+<span class="code-line del"></span>
+<span class="code-line del"><span class="kw">struct</span> <span class="ty">FileWriter</span> : <span class="ty">Writer</span> {</span>
+<span class="code-line">    <span class="ty">void</span> <span class="fn">flush</span>() <span class="kw">override</span> {</span>
+<span class="code-line">        std::<span class="fn">puts</span>(<span class="st">"flushed"</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line del"></span>
+</code></pre>
+      <p>
+        <code>f</code> の破棄は、派生クラスから基底クラスへ向かって進みます。まず暗黙に作られた <code>~FileWriter</code> が <code>FileWriter</code> の部分を片付け、そのあとで <code>~Writer</code> が呼ばれます。<code>~Writer</code> が動いている間、オブジェクトはもう <code>FileWriter</code> ではなく <code>Writer</code> として扱われるので、仮想関数の <code>flush()</code> を呼んでも <code>FileWriter::flush</code> には届かず、空の <code>Writer::flush</code> が選ばれます。そのため何も出力されません。
+      </p>
+      <p>
+        デストラクタが仮想であることは、<code>Writer*</code> 経由で <code>delete</code> したときに <code>~FileWriter</code> から破棄を始めるための仕組みで、破棄の途中の仮想呼び出しには効きません。<code>flush</code> が仮想であることも同じで、上書きした関数が呼ばれるのは、オブジェクトがまだ <code>FileWriter</code> として残っている間だけです。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">struct</span> <span class="chg"><span class="ty">FileWriter</span> :</span> <span class="ty">Writer</span> {</span>
+<span class="code-line ins">    ~<span class="fn">FileWriter</span>() <span class="kw">override</span> {</span>
+<span class="code-line">        <span class="fn">flush</span>();</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="ty">void</span> <span class="fn">flush</span>() <span class="kw">override</span> {</span>
+<span class="code-line">        std::<span class="fn">puts</span>(<span class="st">"flushed"</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+</code></pre>
+      <p>
+        <code>~FileWriter</code> の本体が動いている間は、<code>FileWriter</code> のメンバも型もまだそろっています。ここで <code>flush()</code> を呼べば <code>FileWriter::flush</code> が選ばれ、<code>flushed</code> が出力されます。そのあとの <code>~Writer</code> は、これまでどおり空の <code>Writer::flush</code> を呼ぶだけです。派生クラスの後片付けは、派生クラスのデストラクタに書くしかありません<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>規格は、構築中と破棄中のオブジェクトに対する仮想呼び出しを、そのとき動いているコンストラクタやデストラクタのクラスの関数に解決すると決めています。<code>flush</code> を純粋仮想関数にすると、<code>~Writer</code> からの呼び出しは未定義動作になります。ほかのメンバ関数を経由して呼んだ場合、多くの処理系は「pure virtual method called」と表示して異常終了します。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

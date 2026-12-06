@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="大文字と小文字を区別しない Eq を手で書き、Ord は deriving で導いた newtype を Data.Map のキーにして数を数えるコード。Map がキーを比べるときにどちらを使うかを問うHaskell 2010のDEBUGドリル。">
+<title>大文字小文字を無視する鍵</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-07">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-07" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-07",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-07",
+      "datePublished": "2026-12-07",
+      "dateModified": "2026-12-07",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "大文字小文字を無視する鍵" },
+      "keywords": "ordered-map, typeclass, deriving, newtype, case-mapping",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "大文字と小文字を区別しない Eq を手で書き、Ord は deriving で導いた newtype を Data.Map のキーにして数を数えるコード。Map がキーを比べるときにどちらを使うかを問うHaskell 2010のDEBUGドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-07">C23</a>
+  <a href="/cpp/debug/2026-12-07">C++26</a>
+  <a href="/rust/debug/2026-12-07">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-07" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-07">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-07">READ</a>
+  <a href="/haskell/write/2026-12-07">WRITE</a>
+  <a href="/haskell/debug/2026-12-07" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="大文字小文字を無視する鍵"
+  data-tags="ordered-map typeclass deriving newtype case-mapping"
+  data-concepts="Data.Mapのキー比較, EqとOrdの不一致, deriving Ord, 大文字小文字を区別しない比較, case-insensitive key, Ord instance, compare"
+  data-level="bison"
+>
+  <h2>2026-12-07</h2>
+  <div class="code-frame">
+    <p class="code-filename">Tags.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.Char</span> (toLower)</span>
+<span class="code-line"><span class="kw">import</span> <span class="kw">qualified</span> <span class="ty">Data.Map</span> <span class="kw">as</span> <span class="ty">M</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">newtype</span> <span class="ty">Tag</span> = <span class="ty">Tag</span> <span class="ty">String</span></span>
+<span class="code-line">  <span class="kw">deriving</span> (<span class="ty">Ord</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">instance</span> <span class="ty">Eq</span> <span class="ty">Tag</span> <span class="kw">where</span></span>
+<span class="code-line">  <span class="ty">Tag</span> a == <span class="ty">Tag</span> b =</span>
+<span class="code-line">    map toLower a == map toLower b</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">count</span> <span class="op">::</span> [<span class="ty">Tag</span>] <span class="op">-&gt;</span> <span class="ty">M.Map</span> <span class="ty">Tag</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">count</span> ts =</span>
+<span class="code-line">  <span class="ty">M</span>.fromListWith (+) [(t, <span class="nu">1</span>) | t <span class="op">&lt;-</span> ts]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (<span class="ty">M</span>.elems (count tags))</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  tags = map <span class="ty">Tag</span> [<span class="st">"Go"</span>, <span class="st">"go"</span>, <span class="st">"GO"</span>]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    このプログラムは、タグの名前を大文字と小文字を区別せずに数えるつもりです。<code>Tag</code> の <code>==</code> は、名前を小文字にそろえてから比べます。<code>count</code> はタグごとの出現回数の表を作り、<code>main</code> は3つのタグを数えて、表の回数だけをキーの順に表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>[1,1,1]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[3]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">newtype</span> <span class="ty">Tag</span> = <span class="ty">Tag</span> <span class="ty">String</span></span>
+<span class="code-line del">  <span class="kw">deriving</span> (<span class="ty">Ord</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">instance</span> <span class="ty">Eq</span> <span class="ty">Tag</span> <span class="kw">where</span></span>
+<span class="code-line">  <span class="ty">Tag</span> a == <span class="ty">Tag</span> b =</span>
+<span class="code-line">    map toLower a == map toLower b</span>
+</code></pre>
+      <p>
+        <code>Data.Map</code> はキーを木に並べて持つ表で、キーを探すのも同じキーかを決めるのも <code>compare</code> の結果だけで行い、<code>==</code> は一度も呼びません。<code>deriving (Ord)</code> で導いた <code>compare</code> は、包んだ <code>String</code> をそのまま比べます。文字の符号では大文字が小文字より前なので、<code>"GO" &lt; "Go" &lt; "go"</code> となり、どの2つも <code>EQ</code> になりません。3つのタグは別々のキーとして入り、それぞれの回数が1のまま、キーの順に <code>[1,1,1]</code> と表示されます。
+      </p>
+      <p>
+        <code>==</code> を手で書いたので同じタグにまとまる、と読むと <code>[3]</code> になります。<code>deriving (Ord)</code> は <code>Eq</code> のインスタンスがあることを求めるだけで、その <code>==</code> と食い違わないかは確かめません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> <var>m</var> log <var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> はタグの数、<var>m</var> は最も長いタグの文字数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">newtype</span> <span class="ty">Tag</span> = <span class="ty">Tag</span> <span class="ty">String</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">instance</span> <span class="ty">Eq</span> <span class="ty">Tag</span> <span class="kw">where</span></span>
+<span class="code-line">  <span class="ty">Tag</span> a == <span class="ty">Tag</span> b =</span>
+<span class="code-line">    map toLower a == map toLower b</span>
+<span class="code-line ins"></span>
+<span class="code-line ins"><span class="kw">instance</span> <span class="ty">Ord</span> <span class="ty">Tag</span> <span class="kw">where</span></span>
+<span class="code-line ins">  compare (<span class="ty">Tag</span> a) (<span class="ty">Tag</span> b) =</span>
+<span class="code-line ins">    compare (map toLower a) (map toLower b)</span>
+</code></pre>
+      <p>
+        <code>compare</code> も小文字にそろえてから比べるように手で書くと、<code>"Go"</code>、<code>"go"</code>、<code>"GO"</code> はどれも <code>EQ</code> になり、表の同じキーに入って回数が足されます。表には1つのキーだけが残り、<code>[3]</code> が表示されます。<code>==</code> と <code>compare</code> が同じ規則で比べるので、<code>a == b</code> が <code>True</code> になるのは <code>compare a b</code> が <code>EQ</code> のときだけで、<code>Data.Map</code> でもリストの <code>elem</code> でも同じタグは同じに扱われます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

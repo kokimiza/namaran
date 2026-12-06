@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「記憶域期間」を扱ったNamaranのコーディングドリル9問。副作用のある関数、関数内のstatic変数、静的記憶域期間、呼び出しをまたぐ状態、static local variable、side effect。">
+<meta name="description" content="「記憶域期間」を扱ったNamaranのコーディングドリル10問。スライスは所有しない、スタック上の配列へのスライス、ぶら下がったスライス、呼び出し側のバッファ、dangling slice、stack buffer。">
 <title>記憶域期間</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/storage-duration">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>記憶域期間</h2>
 
   <p class="lede">
-    「記憶域期間」を扱った9問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「記憶域期間」を扱った10問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/debug/2026-12-07">Zig / DEBUG · 2026-12-07</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">消えたバッファの文字列</span> <span class="past-concepts">スライスは所有しない, スタック上の配列へのスライス, ぶら下がったスライス, 呼び出し側のバッファ, dangling slice, stack buffer, std.mem.print</span></li>
     <li><a href="/c/read/2026-12-05">C / READ · 2026-12-05</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">呼ぶたびに変わる関数</span> <span class="past-concepts">副作用のある関数, 関数内のstatic変数, 静的記憶域期間, 呼び出しをまたぐ状態, static local variable, side effect, hidden state</span></li>
     <li><a href="/c/debug/2026-11-24">C / DEBUG · 2026-11-24</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">呼ぶたびに作り直す表</span> <span class="past-concepts">メモ化, 自動記憶域期間, 静的記憶域期間, static ローカル変数, 指数時間, memoization, automatic storage duration, static local variable</span></li>
     <li><a href="/c/debug/2026-11-20">C / DEBUG · 2026-11-20</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">全段で一つの桁</span> <span class="past-concepts">static局所変数, 再帰, 自動変数, コールスタック, static local variable, recursion, automatic storage</span></li>

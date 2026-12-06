@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="for x in &amp;v で Vec を走査しながら、同じ Vec に push しようとするコード。走査のための共有の借用がいつまで続くかを問うRust 2024のREADドリル。">
+<title>回しながらpush</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-07">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-07" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-07",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-07",
+      "datePublished": "2026-12-07",
+      "dateModified": "2026-12-07",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "回しながらpush" },
+      "keywords": "borrow, iterator, loop, vector",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "for x in &v で Vec を走査しながら、同じ Vec に push しようとするコード。走査のための共有の借用がいつまで続くかを問うRust 2024のREADドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-07">C23</a>
+  <a href="/cpp/read/2026-12-07">C++26</a>
+  <a href="/rust/read/2026-12-07" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-07">Haskell 2010</a>
+  <a href="/zig/read/2026-12-07">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-07" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-07">WRITE</a>
+  <a href="/rust/debug/2026-12-07">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="回しながらpush"
+  data-tags="borrow iterator loop vector"
+  data-concepts="共有参照と可変参照, 借用規則, forループ中のpush, E0502, shared borrow, mutable borrow, iterator invalidation"
+  data-level="hedgehog"
+>
+  <h2>2026-12-07</h2>
+  <div class="code-frame">
+    <p class="code-filename">tens.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> v = <span class="mc">vec!</span>[<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>];</span>
+<span class="code-line">    <span class="kw">for</span> x <span class="kw">in</span> &amp;v {</span>
+<span class="code-line">        <span class="kw">if</span> x % <span class="nu">2</span> == <span class="nu">1</span> {</span>
+<span class="code-line">            v.<span class="fn">push</span>(x * <span class="nu">10</span>);</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{v:?}"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>コンパイルエラー</samp></pre>
+      </div>
+      <p>
+        <code>for x in &amp;v</code> は、<code>v</code> の共有の借用 <code>&amp;v</code> からイテレータを作り、ループが終わるまでそれを使い続けます。<code>v.push</code> は <code>&amp;mut self</code> を受け取るので、ループ本体で <code>v</code> を可変に借用しようとします。共有の借用が生きている間、同じ値を可変に借用することはできないので、コンパイラは <code>v.push(x * 10)</code> の行で「cannot borrow `v` as mutable because it is also borrowed as immutable」(E0502)を報告します。
+      </p>
+      <p>
+        <code>[1, 2, 3, 10, 30]</code> と答えるのは、走査の途中で要素を足しても、走査が初めの3要素で止まると読んだ場合です。この制限には理由があります。<code>push</code> で容量が足りなくなると、<code>Vec</code> は要素をもっと大きな領域へ移し、元の領域を解放します。イテレータがまだ元の領域を指していれば、次の要素を読むのは解放済みのメモリです。Rust はこの組み合わせを、実行する前の借用の検査で止めます。足したい値をいったん別の <code>Vec</code> に集め、ループのあとで <code>v.extend</code> すれば、借用は重なりません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

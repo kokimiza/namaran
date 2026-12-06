@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="&amp;mut Vec&lt;String&gt; から一番長い文字列を取り除き、複製せずにその所有権を Option&lt;String&gt; で返す関数を書くRust 2024のWRITEドリル。">
+<title>一番長い語を取り出す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-07">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-07" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-07",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-07",
+      "datePublished": "2026-12-07",
+      "dateModified": "2026-12-07",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "一番長い語を取り出す" },
+      "keywords": "ownership, borrow, vector, string",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "&mut Vec<String> から一番長い文字列を取り除き、複製せずにその所有権を Option<String> で返す関数を書くRust 2024のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-07">C23</a>
+  <a href="/cpp/write/2026-12-07">C++26</a>
+  <a href="/rust/write/2026-12-07" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-07">Haskell 2010</a>
+  <a href="/zig/write/2026-12-07">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-07">READ</a>
+  <a href="/rust/write/2026-12-07" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-07">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="一番長い語を取り出す"
+  data-tags="ownership borrow vector string"
+  data-concepts="所有権の移動, 可変参照からの取り出し, Vec::remove, 添字では値を移せない, move out of borrow, ownership, Vec remove"
+  data-level="peacock"
+>
+  <h2>2026-12-07</h2>
+  <div class="code-frame">
+    <p class="code-filename">longest.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">take_longest</span>(</span>
+<span class="code-line">    words: &amp;<span class="kw">mut</span> <span class="ty">Vec</span>&lt;<span class="ty">String</span>&gt;,</span>
+<span class="code-line">) -&gt; <span class="ty">Option</span>&lt;<span class="ty">String</span>&gt; {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>words</code> の中で一番長い文字列を <code>words</code> から取り除き、その <code>String</code> を複製せずに <code>Some</code> で返す <code>take_longest</code> を書いてください。残りの要素の順序は変えません。一番長いものが複数あれば、そのうち最も前にあるものを取り除きます。<code>words</code> が空なら、何もせずに <code>None</code> を返します。文字列は英小文字だけでできています。入力例は呼ぶ前の <code>words</code> の中身で、出力例は、返り値と、呼んだあとの <code>words</code> を <code>{:?}</code> で並べたものです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>["ab", "cde", "fg", "hij"]</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Some("cde") ["ab", "fg", "hij"]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>[]</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>None []</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>["solo"]</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Some("solo") []</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>words</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">take_longest</span>(</span>
+<span class="code-line">    words: &amp;<span class="kw">mut</span> <span class="ty">Vec</span>&lt;<span class="ty">String</span>&gt;,</span>
+<span class="code-line">) -&gt; <span class="ty">Option</span>&lt;<span class="ty">String</span>&gt; {</span>
+<span class="code-line ins">    <span class="kw">let</span> max = words</span>
+<span class="code-line ins">        .<span class="fn">iter</span>()</span>
+<span class="code-line ins">        .<span class="fn">map</span>(<span class="ty">String</span>::len)</span>
+<span class="code-line ins">        .<span class="fn">max</span>()?;</span>
+<span class="code-line ins">    <span class="kw">let</span> i = words</span>
+<span class="code-line ins">        .<span class="fn">iter</span>()</span>
+<span class="code-line ins">        .<span class="fn">position</span>(|w| w.<span class="fn">len</span>() == max)?;</span>
+<span class="code-line ins">    <span class="fn">Some</span>(words.<span class="fn">remove</span>(i))</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>words</code> は借りているだけなので、<code>Some(words[i])</code> のように添字で読んだ <code>String</code> を外へ移すことはできません。移せば <code>Vec</code> の中にその要素の持ち主がいない穴が残るので、コンパイラは「cannot move out of index of `Vec&lt;String&gt;`」で止めます。<code>Vec::remove(i)</code> は、要素を <code>Vec</code> から外して後ろの要素を詰め、外した値の所有権を返すので、複製せずに取り出せます。参考実装は、まず最大の長さを求め、その長さを持つ最初の位置を <code>position</code> で探してから <code>remove</code> します。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>max</code> と <code>position</code> が返すのは <code>usize</code> の値なので、それらを求めるための共有の借用はその文で終わり、続く <code>remove</code> の可変の借用とは重なりません。入力例1では最大の長さが3で、最初に長さ3を持つのは位置1の <code>"cde"</code> です。入力例2では <code>max()</code> が <code>None</code> を返し、<code>?</code> がそのまま <code>None</code> を返すので、<code>words</code> には触れません。入力例3は唯一の要素を取り出し、空の <code>Vec</code> が残ります。<code>iter().max_by_key</code> で要素を直接探すと、長さが同じものが複数あるとき最後のものを返すので、この問題の「最も前」には合いません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

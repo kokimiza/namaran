@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="仮想デストラクタを持たない基底クラスのポインタで派生クラスのオブジェクトを持ち、破棄するときには作ったときのクラスのデストラクタを呼ぶ、所有クラスを書くC++26のWRITEドリル。">
+<title>作った型で消す持ち主</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-07">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-07" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-07",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-07",
+      "datePublished": "2026-12-07",
+      "dateModified": "2026-12-07",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "作った型で消す持ち主" },
+      "keywords": "destructor, type-erasure, function-pointer, template, lambda",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "仮想デストラクタを持たない基底クラスのポインタで派生クラスのオブジェクトを持ち、破棄するときには作ったときのクラスのデストラクタを呼ぶ、所有クラスを書くC++26のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-07">C23</a>
+  <a href="/cpp/write/2026-12-07" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-07">Rust 2024</a>
+  <a href="/haskell/write/2026-12-07">Haskell 2010</a>
+  <a href="/zig/write/2026-12-07">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-07">READ</a>
+  <a href="/cpp/write/2026-12-07" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-07">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="作った型で消す持ち主"
+  data-tags="destructor type-erasure function-pointer template lambda"
+  data-concepts="型消去, 削除関数の記録, 仮想デストラクタなしの破棄, 関数ポインタ, type erasure, custom deleter, delete through base pointer"
+  data-level="whale"
+>
+  <h2>2026-12-07</h2>
+  <div class="code-frame">
+    <p class="code-filename">owner.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">B</span>&gt; <span class="kw">class</span> <span class="ty">Owner</span> {</span>
+<span class="code-line"><span class="kw">public</span>:</span>
+<span class="code-line">    <span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">D</span>&gt; <span class="kw">explicit</span> <span class="fn">Owner</span>(<span class="ty">D</span>* p);</span>
+<span class="code-line">    ~<span class="fn">Owner</span>();</span>
+<span class="code-line">    <span class="fn">Owner</span>(<span class="kw">const</span> <span class="ty">Owner</span>&amp;) = <span class="kw">delete</span>;</span>
+<span class="code-line">    <span class="ty">Owner</span>&amp; <span class="kw">operator</span>=(<span class="kw">const</span> <span class="ty">Owner</span>&amp;) = <span class="kw">delete</span>;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">B</span>&gt;</span>
+<span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">D</span>&gt;</span>
+<span class="code-line"><span class="ty">Owner</span>&lt;<span class="ty">B</span>&gt;::<span class="fn">Owner</span>(<span class="ty">D</span>* p) {</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">B</span>&gt; <span class="ty">Owner</span>&lt;<span class="ty">B</span>&gt;::~<span class="fn">Owner</span>() {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Owner&lt;B&gt;</code> は、<code>new D</code> で作ったオブジェクトへのポインタを1つ受け取って持ち、自分が破棄されるときにそのオブジェクトを <code>delete</code> するクラスです。<code>D</code> は <code>B</code> 自身か、<code>B</code> を public で継承したクラスで、仮想継承は使いません。<code>B</code> のデストラクタは仮想とは限りませんが、それでも <code>D</code> のデストラクタから破棄が始まるように、コンストラクタとデストラクタを書いてください。メンバ変数やメンバ関数は自由に足してかまいません。例の <code>Shape</code> と <code>Circle</code> は、どちらもデストラクタで自分の名前の前に <code>~</code> を付けて1行表示するだけのクラスで、<code>Circle</code> は <code>Shape</code> を public で継承し、どちらにも仮想関数はありません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>Owner&lt;Shape&gt;(new Circle);</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>~Circle
+~Shape</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>Owner&lt;Shape&gt;(new Shape);</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>~Shape</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">B</span>&gt; <span class="kw">class</span> <span class="ty">Owner</span> {</span>
+<span class="code-line ins">    <span class="ty">B</span>* ptr;</span>
+<span class="code-line ins">    <span class="ty">void</span> (*del)(<span class="ty">B</span>*);</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">public</span>:</span>
+<span class="code-line">    <span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">D</span>&gt; <span class="kw">explicit</span> <span class="fn">Owner</span>(<span class="ty">D</span>* p);</span>
+<span class="code-line">    ~<span class="fn">Owner</span>();</span>
+<span class="code-line">    <span class="fn">Owner</span>(<span class="kw">const</span> <span class="ty">Owner</span>&amp;) = <span class="kw">delete</span>;</span>
+<span class="code-line">    <span class="ty">Owner</span>&amp; <span class="kw">operator</span>=(<span class="kw">const</span> <span class="ty">Owner</span>&amp;) = <span class="kw">delete</span>;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">B</span>&gt;</span>
+<span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">D</span>&gt;</span>
+<span class="code-line"><span class="ty">Owner</span>&lt;<span class="ty">B</span>&gt;::<span class="fn">Owner</span>(<span class="ty">D</span>* p) {</span>
+<span class="code-line ins">    ptr = p;</span>
+<span class="code-line ins">    del = [](<span class="ty">B</span>* b) {</span>
+<span class="code-line ins">        <span class="kw">delete</span> <span class="kw">static_cast</span>&lt;<span class="ty">D</span>*&gt;(b);</span>
+<span class="code-line ins">    };</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">template</span> &lt;<span class="kw">class</span> <span class="ty">B</span>&gt; <span class="ty">Owner</span>&lt;<span class="ty">B</span>&gt;::~<span class="fn">Owner</span>() {</span>
+<span class="code-line ins">    <span class="fn">del</span>(ptr);</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        デストラクタで <code>delete ptr</code> と書くと、<code>ptr</code> の型は <code>B*</code> なので、<code>B</code> のデストラクタが仮想でなければ、どの <code>D</code> から作ったかは実行時に分かりません。<code>Circle</code> を <code>Shape*</code> 経由で <code>delete</code> するのは未定義動作で、<code>~Circle</code> は呼ばれないのが普通です。<code>D</code> という型が分かっているのは、テンプレートになっているコンストラクタの中だけです。そこで、コンストラクタの中で「<code>B*</code> を <code>D*</code> に戻してから <code>delete</code> する」関数を作り、その関数へのポインタを <code>del</code> に入れておきます。デストラクタは <code>D</code> を知らなくても、<code>del(ptr)</code> と呼ぶだけで、作ったときの型で破棄できます。
+      </p>
+      <p>
+        何もキャプチャしないラムダ式は、同じ引数と戻り値の型を持つ関数ポインタに変換できます。ラムダ式の本体はコンストラクタのテンプレートの中にあるので、<code>Owner&lt;Shape&gt;(new Circle)</code> では <code>D</code> が <code>Circle</code> に決まり、<code>static_cast&lt;Circle*&gt;</code> で戻してから <code>delete</code> する関数が作られます。入力例1は、一時オブジェクトの <code>Owner</code> が文の終わりで破棄されて <code>del</code> を呼び、<code>~Circle</code>、<code>~Shape</code> の順に表示します。入力例2は <code>D</code> が <code>Shape</code> なので、キャストは何も変えず、<code>~Shape</code> だけが表示されます。<code>D</code> が <code>B</code> の孫に当たるクラスでも、<code>static_cast</code> は継承の道をたどってポインタを戻します。
+      </p>
+      <p>
+        コピーを禁止したままにしているのは、2つの <code>Owner</code> が同じポインタを持つと、両方のデストラクタが同じオブジェクトを <code>delete</code> してしまうからです。<code>std::shared_ptr&lt;Shape&gt;(new Circle)</code> も、コンストラクタで受け取った型の削除関数を覚える同じ仕組みで、仮想デストラクタなしに <code>~Circle</code> を呼びます。掲載したのは参考実装で、唯一の正解ではありません。ラムダ式の代わりに <code>D</code> を受け取る静的メンバ関数のテンプレートを用意し、そのアドレスを入れても同じです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
