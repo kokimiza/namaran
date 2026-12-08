@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Vec::drainで要素を取り出すループをbreakで途中でやめたとき、まだ取り出していなかった要素がVecに残るかを追うRust 2024のREADドリル。">
+<title>途中でやめたdrain</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-08">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-08" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-08",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-08",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "途中でやめたdrain" },
+      "keywords": "iterator, drop-scope, vector",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Vec::drainで要素を取り出すループをbreakで途中でやめたとき、まだ取り出していなかった要素がVecに残るかを追うRust 2024のREADドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-08">C23</a>
+  <a href="/cpp/read/2026-12-08">C++26</a>
+  <a href="/rust/read/2026-12-08" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-08">Haskell 2010</a>
+  <a href="/zig/read/2026-12-08">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-08" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-08">WRITE</a>
+  <a href="/rust/debug/2026-12-08">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="途中でやめたdrain"
+  data-tags="iterator drop-scope vector"
+  data-concepts="Vec::drain, イテレータを途中で捨てる, breakとDrop, 取り出さなかった要素, drain iterator, early break, dropped elements"
+  data-level="peacock"
+>
+  <h2>2026-12-08</h2>
+  <div class="code-frame">
+    <p class="code-filename">drain_queue.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> queue = <span class="mc">vec!</span>[<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">5</span>];</span>
+<span class="code-line">    <span class="kw">for</span> job <span class="kw">in</span> queue.<span class="fn">drain</span>(..) {</span>
+<span class="code-line">        <span class="kw">if</span> job == <span class="nu">3</span> {</span>
+<span class="code-line">            <span class="kw">break</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        <span class="mc">print!</span>(<span class="st">"{job} "</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{queue:?}"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>1 2 []
+</samp></pre>
+      </div>
+      <p>
+        <code>queue.drain(..)</code> は、範囲 <code>..</code> が指す全部の要素を先頭から1つずつ取り出すイテレータ <code>Drain</code> を返します。ループは1と2を表示し、3を取り出したところで <code>break</code> します。3はもう取り出されているので、表示されないまま捨てられます。
+      </p>
+      <p>
+        <code>break</code> でループを抜けると、<code>for</code> が持っていた <code>Drain</code> が捨てられ、その <code>Drop</code> が動きます。<code>drain</code> は、イテレータを最後まで回したかどうかに関係なく、指定した範囲の要素をすべて <code>Vec</code> から取り除くと決められており、まだ取り出していなかった4と5もこの <code>Drop</code> で捨てられます<sup class="fn-ref">1</sup>。<code>queue</code> は空になり、最後の <code>println!</code> は <code>[]</code> を表示します。
+      </p>
+      <p>
+        途中でやめた分は <code>Vec</code> に残ると読むと、最後の表示は <code>[4, 5]</code> か、3も戻ると考えて <code>[3, 4, 5]</code> になります。<code>drain</code> の範囲は呼んだ時点で <code>queue</code> から切り離され、途中でやめても戻りません。処理しなかった要素を残したいなら、<code>drain</code> に渡す範囲を、実際に処理する分だけに絞ります。
+      </p>
+      <ol class="footnotes">
+        <li><code>Drain</code> を <code>std::mem::forget</code> に渡して <code>Drop</code> を動かさなかった場合、<code>Vec</code> にどの要素が残るかは決められていません。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="C標準ライブラリのqsortに、std::sortと同じ書き方で小なりの真偽を返す比較関数を渡したときの誤りを直すC++26のDEBUGドリル。">
+<title>qsortに渡した比較関数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-08">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-08" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-08",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-08",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "qsortに渡した比較関数" },
+      "keywords": "sorting, comparison, function-pointer, foreign-function-interface, three-way-comparison",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "C標準ライブラリのqsortに、std::sortと同じ書き方で小なりの真偽を返す比較関数を渡したときの誤りを直すC++26のDEBUGドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-08">C23</a>
+  <a href="/cpp/debug/2026-12-08" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-08">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-08">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-08">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-08">READ</a>
+  <a href="/cpp/write/2026-12-08">WRITE</a>
+  <a href="/cpp/debug/2026-12-08" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="qsortに渡した比較関数"
+  data-tags="sorting comparison function-pointer foreign-function-interface three-way-comparison"
+  data-concepts="qsort, 比較関数の約束, 三方比較, boolからintへの変換, comparison function, three-way comparison, C callback"
+  data-level="bison"
+>
+  <h2>2026-12-08</h2>
+  <div class="code-frame">
+    <p class="code-filename">sort_ids.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdio&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdlib&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">extern</span> <span class="st">"C"</span> <span class="ty">int</span> <span class="fn">by_id</span>(<span class="kw">const</span> <span class="ty">void</span>* a,</span>
+<span class="code-line">                     <span class="kw">const</span> <span class="ty">void</span>* b) {</span>
+<span class="code-line">    <span class="ty">int</span> x = *<span class="kw">static_cast</span>&lt;<span class="kw">const</span> <span class="ty">int</span>*&gt;(a);</span>
+<span class="code-line">    <span class="ty">int</span> y = *<span class="kw">static_cast</span>&lt;<span class="kw">const</span> <span class="ty">int</span>*&gt;(b);</span>
+<span class="code-line">    <span class="kw">return</span> x &lt; y;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="ty">int</span> ids[] = {<span class="nu">30</span>, <span class="nu">10</span>, <span class="nu">40</span>, <span class="nu">20</span>};</span>
+<span class="code-line">    std::<span class="fn">qsort</span>(ids, <span class="nu">4</span>, <span class="kw">sizeof</span> ids[<span class="nu">0</span>], by_id);</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> id : ids)</span>
+<span class="code-line">        std::<span class="fn">printf</span>(<span class="st">"%d "</span>, id);</span>
+<span class="code-line">    std::<span class="fn">puts</span>(<span class="st">""</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>by_id</code> は、C 標準ライブラリの <code>std::qsort</code> に渡して <code>int</code> の配列を小さい順に並べるつもりの比較関数です。<code>main</code> は <code>ids</code> を並べ替えて、空白区切りで1行に表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（このglibc 2.39では 40 30 20 10 。並びは処理系によって変わる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>10 20 30 40 </code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">extern</span> <span class="st">"C"</span> <span class="ty">int</span> <span class="fn">by_id</span>(<span class="kw">const</span> <span class="ty">void</span>* a,</span>
+<span class="code-line">                     <span class="kw">const</span> <span class="ty">void</span>* b) {</span>
+<span class="code-line">    <span class="ty">int</span> x = *<span class="kw">static_cast</span>&lt;<span class="kw">const</span> <span class="ty">int</span>*&gt;(a);</span>
+<span class="code-line">    <span class="ty">int</span> y = *<span class="kw">static_cast</span>&lt;<span class="kw">const</span> <span class="ty">int</span>*&gt;(b);</span>
+<span class="code-line del">    <span class="kw">return</span> x &lt; y;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>qsort</code> は比較関数の返り値の符号だけを見て、負なら第1引数が前、正なら後ろ、0なら等しいと受け取ります。<code>x &lt; y</code> の値は <code>bool</code> で、<code>int</code> の返り値に変換されると1か0になるので、<code>by_id</code> は負の値を一度も返しません。<code>qsort</code> から見ると、<code>x</code> が小さいときには「<code>x</code> のほうが大きい」、大きいときには「等しい」と答えていることになります。
+      </p>
+      <p>
+        この答えは、同じ2つを順番を入れ替えて渡したときの答えと食い違い、並べるべき順序が1つに定まりません。C の規格はこのときの <code>qsort</code> の結果を決めておらず、このglibcでは逆順の <code>40 30 20 10</code> になりました。小なりの真偽を返すのは <code>std::sort</code> に渡す比較の約束で、それを C の <code>qsort</code> にそのまま持ち込んだことが原因です。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> log <var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>ids</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">extern</span> <span class="st">"C"</span> <span class="ty">int</span> <span class="fn">by_id</span>(<span class="kw">const</span> <span class="ty">void</span>* a,</span>
+<span class="code-line">                     <span class="kw">const</span> <span class="ty">void</span>* b) {</span>
+<span class="code-line">    <span class="ty">int</span> x = *<span class="kw">static_cast</span>&lt;<span class="kw">const</span> <span class="ty">int</span>*&gt;(a);</span>
+<span class="code-line">    <span class="ty">int</span> y = *<span class="kw">static_cast</span>&lt;<span class="kw">const</span> <span class="ty">int</span>*&gt;(b);</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="chg">(x &gt; y) - (</span>x &lt; y<span class="chg">)</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>(x &gt; y) - (x &lt; y)</code> は、<code>x</code> が小さければ <code>0 - 1</code> で -1、等しければ0、大きければ <code>1 - 0</code> で1になり、<code>qsort</code> の約束どおり大小を符号で伝えます。<code>x - y</code> と書くと、<code>x</code> が大きな負の値で <code>y</code> が大きな正の値のときに引き算が <code>int</code> の範囲を超えるので、比較の結果どうしを引くこの形にします。計算量は、規格が定めていないので、glibc の実装での値を書きました<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>C の規格は <code>qsort</code> の計算量も作業領域の量も定めていません。glibc の <code>qsort</code> は版によって実装が変わっており、作業用に要素数に比例する領域を確保する版があります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「副作用」を扱ったNamaranのコーディングドリル21問。出力引数、ポインタ経由の書き込み、値渡し、最小値と最大値、output parameter、out parameter。">
+<meta name="description" content="「副作用」を扱ったNamaranのコーディングドリル23問。共有バッファ、再入、再帰呼び出しと可変状態、IORef、reentrant function、shared mutable buffer。">
 <title>副作用</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/side-effect">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,12 @@
   <h2>副作用</h2>
 
   <p class="lede">
-    「副作用」を扱った21問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「副作用」を扱った23問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/haskell/read/2026-12-08">Haskell / READ · 2026-12-08</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">再帰が上書きするIORef</span> <span class="past-concepts">共有バッファ, 再入, 再帰呼び出しと可変状態, IORef, reentrant function, shared mutable buffer, recursion overwrites state</span></li>
+    <li><a href="/haskell/debug/2026-12-08">Haskell / DEBUG · 2026-12-08</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">毎回作り直されるカウンタ</span> <span class="past-concepts">IORef, IOアクションの実行, 静的局所変数, newIORefの実行回数, counter closure, IO action, static local variable</span></li>
     <li><a href="/c/write/2026-12-05">C / WRITE · 2026-12-05</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">結果をポインタで返す</span> <span class="past-concepts">出力引数, ポインタ経由の書き込み, 値渡し, 最小値と最大値, output parameter, out parameter, pass by pointer, minmax</span></li>
     <li><a href="/c/read/2026-12-05">C / READ · 2026-12-05</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">呼ぶたびに変わる関数</span> <span class="past-concepts">副作用のある関数, 関数内のstatic変数, 静的記憶域期間, 呼び出しをまたぐ状態, static local variable, side effect, hidden state</span></li>
     <li><a href="/c/debug/2026-12-05">C / DEBUG · 2026-12-05</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">マクロで二度呼ばれる</span> <span class="past-concepts">関数形式マクロ, 引数の二重評価, 副作用のある関数, MAXマクロ, function-like macro, double evaluation, macro side effect</span></li>

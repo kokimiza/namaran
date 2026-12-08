@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「エラー処理」を扱ったNamaranのコーディングドリル43問。0除算のパニック、i32::MIN / -1、checked_div、ResultとErr、division by zero panic、integer overflow。">
+<meta name="description" content="「エラー処理」を扱ったNamaranのコーディングドリル45問。全部成功か何もしないか、?演算子の早期リターン、作業用の写し、checked_sub、all-or-nothing update、rollback。">
 <title>エラー処理</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/error-handling">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,12 @@
   <h2>エラー処理</h2>
 
   <p class="lede">
-    「エラー処理」を扱った43問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「エラー処理」を扱った45問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/write/2026-12-08">Rust / WRITE · 2026-12-08</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">失敗したら在庫は元のまま</span> <span class="past-concepts">全部成功か何もしないか, ?演算子の早期リターン, 作業用の写し, checked_sub, all-or-nothing update, rollback, early return</span></li>
+    <li><a href="/cpp/write/2026-12-08">C++ / WRITE · 2026-12-08</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">Cから呼ばれる関数と例外</span> <span class="past-concepts">extern C, 言語の境界と例外, エラーコードへの変換, catch(...), exception boundary, C interop, error code</span></li>
     <li><a href="/rust/write/2026-12-06">Rust / WRITE · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">パニックしない割り算</span> <span class="past-concepts">0除算のパニック, i32::MIN / -1, checked_div, ResultとErr, division by zero panic, integer overflow, recoverable error</span></li>
     <li><a href="/rust/read/2026-12-06">Rust / READ · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">Errで止まるcollect</span> <span class="past-concepts">collectでResultにまとめる, 最初のErrで打ち切り, イテレータの遅延評価, collect into Result, short-circuit, FromIterator for Result</span></li>
     <li><a href="/rust/debug/2026-12-06">Rust / DEBUG · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">unwrapで落ちるパーサ</span> <span class="past-concepts">unwrapのパニック, Resultを返す関数, ?演算子, map_err, エラーの伝播, unwrap panic, error propagation, recoverable error</span></li>

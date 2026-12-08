@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="在庫の配列から指定の品を1つずつ減らし、どれか1つでも在庫が足りなければ配列を呼び出し前のまま残す関数を書くRust 2024のWRITEドリル。">
+<title>失敗したら在庫は元のまま</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-08">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-08" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-08",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-08",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "失敗したら在庫は元のまま" },
+      "keywords": "error-handling, question-mark-operator, transaction, slice",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "在庫の配列から指定の品を1つずつ減らし、どれか1つでも在庫が足りなければ配列を呼び出し前のまま残す関数を書くRust 2024のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-08">C23</a>
+  <a href="/cpp/write/2026-12-08">C++26</a>
+  <a href="/rust/write/2026-12-08" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-08">Haskell 2010</a>
+  <a href="/zig/write/2026-12-08">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-08">READ</a>
+  <a href="/rust/write/2026-12-08" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-08">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="失敗したら在庫は元のまま"
+  data-tags="error-handling question-mark-operator transaction slice"
+  data-concepts="全部成功か何もしないか, ?演算子の早期リターン, 作業用の写し, checked_sub, all-or-nothing update, rollback, early return"
+  data-level="hedgehog"
+>
+  <h2>2026-12-08</h2>
+  <div class="code-frame">
+    <p class="code-filename">take_all.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">take_all</span>(</span>
+<span class="code-line">    stock: &amp;<span class="kw">mut</span> [<span class="ty">u32</span>],</span>
+<span class="code-line">    picks: &amp;[<span class="ty">usize</span>],</span>
+<span class="code-line">) -&gt; <span class="ty">Result</span>&lt;(), <span class="ty">usize</span>&gt; {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>stock[i]</code> は品 <code>i</code> の在庫の数です。<code>picks</code> に並んだ品の番号の順に、在庫を1つずつ減らす <code>take_all</code> を書いてください。番号はどれも <code>stock</code> の添字として有効で、同じ番号が何度出てもかまいません。減らそうとした品の在庫が0なら、その番号 <code>i</code> を <code>Err(i)</code> で返し、<code>stock</code> は呼び出し前のまま変えません。すべて減らせたら <code>Ok(())</code> を返します。<code>picks</code> が空なら、何も変えずに <code>Ok(())</code> を返します。例では、呼び出し前の <code>stock</code> と呼び出し式を入力例に、返り値と呼び出し後の <code>stock</code> を出力例に書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>stock = [2, 1]
+take_all(&amp;mut stock, &amp;[0, 1])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Ok(())
+stock = [1, 0]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>stock = [2, 1]
+take_all(&amp;mut stock, &amp;[1, 0, 1])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Err(1)
+stock = [2, 1]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>stock = [0]
+take_all(&amp;mut stock, &amp;[])</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Ok(())
+stock = [0]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> + <var>m</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>stock</code> の要素数、<var>m</var> は <code>picks</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">take_all</span>(</span>
+<span class="code-line">    stock: &amp;<span class="kw">mut</span> [<span class="ty">u32</span>],</span>
+<span class="code-line">    picks: &amp;[<span class="ty">usize</span>],</span>
+<span class="code-line">) -&gt; <span class="ty">Result</span>&lt;(), <span class="ty">usize</span>&gt; {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> next = stock.<span class="fn">to_vec</span>();</span>
+<span class="code-line ins">    <span class="kw">for</span> &amp;i <span class="kw">in</span> picks {</span>
+<span class="code-line ins">        next[i] = next[i]</span>
+<span class="code-line ins">            .<span class="fn">checked_sub</span>(<span class="nu">1</span>)</span>
+<span class="code-line ins">            .<span class="fn">ok_or</span>(i)?;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    stock.<span class="fn">copy_from_slice</span>(&amp;next);</span>
+<span class="code-line ins">    <span class="fn">Ok</span>(())</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>?</code> は <code>Err</code> を受け取ると、その場で関数から戻ります。<code>stock</code> を直接減らしながら途中で <code>?</code> や <code>return</code> で抜けると、それまでに減らした分が <code>stock</code> に残ってしまいます。参考実装は <code>stock.to_vec()</code> で作業用の写し <code>next</code> を作ってそちらを減らし、全部減らせたときだけ <code>copy_from_slice</code> で <code>stock</code> に書き戻します。途中で抜けたときに捨てられるのは <code>next</code> だけで、<code>stock</code> にはまだ一度も書き込んでいません。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>checked_sub(1)</code> は、0から1を引こうとすると <code>None</code> を返します。それを <code>ok_or(i)</code> で <code>Err(i)</code> に変えて <code>?</code> に渡せば、在庫の尽きた品の番号を返して抜けられます。入力例2では、<code>picks</code> の1つ目で品1の在庫が0になり、3つ目で品1をもう一度減らそうとして <code>Err(1)</code> で戻ります。2つ目で品0を減らした変更も <code>next</code> の中にしかないので、<code>stock</code> は <code>[2, 1]</code> のままです。
+      </p>
+      <p>
+        同じ番号が何度も出るので、番号ごとに在庫が1以上あるかを先に確かめるだけでは足りず、番号ごとの出現回数と在庫を比べなければなりません。写しを減らす書き方なら、その数え上げは要りません。代わりに <code>stock</code> と同じ大きさの領域を1つ使い、<code>stock</code> と <code>picks</code> をそれぞれ1回ずつたどります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

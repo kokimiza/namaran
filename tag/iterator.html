@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「イテレータ」を扱ったNamaranのコーディングドリル69問。共有参照と可変参照、借用規則、forループ中のpush、E0502、shared borrow、mutable borrow。">
+<meta name="description" content="「イテレータ」を扱ったNamaranのコーディングドリル71問。Vec::drain、イテレータを途中で捨てる、breakとDrop、取り出さなかった要素、drain iterator、early break。">
 <title>イテレータ</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/iterator">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,12 @@
   <h2>イテレータ</h2>
 
   <p class="lede">
-    「イテレータ」を扱った69問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「イテレータ」を扱った71問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/read/2026-12-08">Rust / READ · 2026-12-08</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">途中でやめたdrain</span> <span class="past-concepts">Vec::drain, イテレータを途中で捨てる, breakとDrop, 取り出さなかった要素, drain iterator, early break, dropped elements</span></li>
+    <li><a href="/rust/debug/2026-12-08">Rust / DEBUG · 2026-12-08</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">take_whileが消した値</span> <span class="past-concepts">take_while, by_ref, Peekable::next_if, 止まった位置の値が消える, take_while consumes element, peekable iterator, split iterator</span></li>
     <li><a href="/rust/read/2026-12-07">Rust / READ · 2026-12-07</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">回しながらpush</span> <span class="past-concepts">共有参照と可変参照, 借用規則, forループ中のpush, E0502, shared borrow, mutable borrow, iterator invalidation</span></li>
     <li><a href="/rust/read/2026-12-06">Rust / READ · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">Errで止まるcollect</span> <span class="past-concepts">collectでResultにまとめる, 最初のErrで打ち切り, イテレータの遅延評価, collect into Result, short-circuit, FromIterator for Result</span></li>
     <li><a href="/rust/debug/2026-12-01">Rust / DEBUG · 2026-12-01</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">expectで黙らせたmap</span> <span class="past-concepts">#[expect], unused_must_use, Iterator::map は遅延評価, 消費されないイテレータ, lazy iterator, must_use, side effect in map</span></li>

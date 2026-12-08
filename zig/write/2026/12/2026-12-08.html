@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="親の番号の配列で表した木の各頂点から根までの道を連結リストで返す関数を、アリーナから確保する量を頂点数に比例させて書くZig 0.17のWRITEドリル。">
+<title>根までの道を全頂点ぶん</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-08">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-08" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-08",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-08",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "根までの道を全頂点ぶん" },
+      "keywords": "arena-allocator, linked-list, tree, persistent-data-structure",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "親の番号の配列で表した木の各頂点から根までの道を連結リストで返す関数を、アリーナから確保する量を頂点数に比例させて書くZig 0.17のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-08">C23</a>
+  <a href="/cpp/write/2026-12-08">C++26</a>
+  <a href="/rust/write/2026-12-08">Rust 2024</a>
+  <a href="/haskell/write/2026-12-08">Haskell 2010</a>
+  <a href="/zig/write/2026-12-08" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-08">READ</a>
+  <a href="/zig/write/2026-12-08" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-08">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="根までの道を全頂点ぶん"
+  data-tags="arena-allocator linked-list tree persistent-data-structure"
+  data-concepts="アリーナでまとめて解放, リストの末尾の共有, 根までの道, 親を指す木, arena allocator, structural sharing, parent pointer tree"
+  data-level="whale"
+>
+  <h2>2026-12-08</h2>
+  <div class="code-frame">
+    <p class="code-filename">paths.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Allocator</span> = std.mem.<span class="ty">Allocator</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Path</span> = <span class="kw">struct</span> {</span>
+<span class="code-line">    node: <span class="ty">usize</span>,</span>
+<span class="code-line">    up: ?*<span class="kw">const</span> <span class="ty">Path</span>,</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">paths</span>(</span>
+<span class="code-line">    a: <span class="ty">Allocator</span>,</span>
+<span class="code-line">    parent: []<span class="kw">const</span> ?<span class="ty">usize</span>,</span>
+<span class="code-line">) ![]*<span class="kw">const</span> <span class="ty">Path</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    頂点の数を n とすると、各頂点には0から n-1 までの番号が付いていて、<code>parent[i]</code> は頂点 <code>i</code> の親の番号です。親のない頂点(根と呼びます)では <code>null</code> で、根はいくつあってもかまいません。親の番号はいつも自分の番号より小さくなっています。各頂点 <code>i</code> について、<code>i</code> から根までの頂点を順にたどる連結リストを作り、その先頭の <code>Path</code> へのポインタを <code>i</code> 番目に並べたスライスを返す <code>paths</code> を書いてください。リストの <code>Path</code> は <code>node</code> に頂点の番号を持ち、<code>up</code> で親の頂点の <code>Path</code> を指し、根の <code>Path</code> の <code>up</code> は <code>null</code> です。<code>a</code> はアリーナのアロケータで、呼び出し側は使い終えたあと <code>a</code> から確保したものをまとめて解放します。<code>a</code> から確保する量は n に比例する量に収めてください。<code>parent</code> が空なら空のスライスを返します。例では、返したスライスの各リストを、たどった頂点の番号の並びで書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>paths(a, &amp;.{ null, 0, 1 })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>[[0], [1, 0], [2, 1, 0]]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>paths(a, &amp;.{ null, 0, 0, 2 })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>[[0], [1, 0], [2, 0], [3, 2, 0]]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>paths(a, &amp;.{})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>[]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>parent</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Allocator</span> = std.mem.<span class="ty">Allocator</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">Path</span> = <span class="kw">struct</span> {</span>
+<span class="code-line">    node: <span class="ty">usize</span>,</span>
+<span class="code-line">    up: ?*<span class="kw">const</span> <span class="ty">Path</span>,</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">paths</span>(</span>
+<span class="code-line">    a: <span class="ty">Allocator</span>,</span>
+<span class="code-line">    parent: []<span class="kw">const</span> ?<span class="ty">usize</span>,</span>
+<span class="code-line">) ![]*<span class="kw">const</span> <span class="ty">Path</span> {</span>
+<span class="code-line ins">    <span class="kw">const</span> out = <span class="kw">try</span> a.<span class="fn">alloc</span>(</span>
+<span class="code-line ins">        *<span class="kw">const</span> <span class="ty">Path</span>,</span>
+<span class="code-line ins">        parent.len,</span>
+<span class="code-line ins">    );</span>
+<span class="code-line ins">    <span class="kw">for</span> (parent, out, <span class="nu">0</span>..) |p, *o, i| {</span>
+<span class="code-line ins">        <span class="kw">const</span> path = <span class="kw">try</span> a.<span class="fn">create</span>(<span class="ty">Path</span>);</span>
+<span class="code-line ins">        path.* = .{ .node = i, .up = <span class="nu">null</span> };</span>
+<span class="code-line ins">        <span class="kw">if</span> (p) |j| path.up = out[j];</span>
+<span class="code-line ins">        o.* = path;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> out;</span>
+</code></pre>
+      </div>
+      <p>
+        頂点が一列につながっていると、各頂点のリストの長さは1、2、…、n になり、リストを別々に作ると合わせて n(n+1)/2 個の <code>Path</code> が要ります。n に比例する量に収めるには、リストどうしで <code>Path</code> を共有するしかありません。頂点 <code>i</code> のリストは、<code>i</code> の <code>Path</code> のあとに親 <code>j</code> のリストがそのまま続いたものです。親の番号は自分より小さいので、番号の小さい順に作れば <code>j</code> のリストはもうできていて、<code>i</code> のために新しく作るのは、<code>up</code> が <code>out[j]</code> を指す <code>Path</code> 1つだけで済みます。
+      </p>
+      <p>
+        共有しても後始末に困らないのは、<code>a</code> がアリーナだからです。1つずつ解放する作りだと、親のリストの <code>Path</code> は子のリストからも指されているので、あるリストを解放するときにどの <code>Path</code> を返してよいかを、指している数を数えて管理しなければなりません。アリーナでは個々の <code>Path</code> を解放せず、呼び出し側が最後にまとめて捨てるので、いくつのリストから指されていても扱いは同じです。確保に失敗したときも、それまでに作った <code>Path</code> はアリーナと一緒に捨てられるので、<code>errdefer</code> で戻す処理が要りません。
+      </p>
+      <p>
+        入力例2では、<code>out[2]</code> の <code>Path</code> が <code>up</code> で <code>out[0]</code> を指し、<code>out[3]</code> が <code>out[2]</code> を指すので、<code>[3, 2, 0]</code> のリストは新しい <code>Path</code> 1つと頂点2のリストでできています。確保するのは結果のスライス1つと <code>Path</code> n 個で、どちらも n に比例します。<code>parent</code> が空なら長さ0のスライスを確保し、ループを1回も回さずに返します。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

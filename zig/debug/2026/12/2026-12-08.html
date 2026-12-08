@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ループの各回でリセットするアリーナに、ループのあとまで使ういちばん長い語を置いてしまった誤りを直すZig 0.17のDEBUGドリル。">
+<title>リセットで消えた最長の語</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-08">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-08" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-08",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-08",
+      "datePublished": "2026-12-08",
+      "dateModified": "2026-12-08",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "リセットで消えた最長の語" },
+      "keywords": "arena-allocator, lifetime, use-after-free",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ループの各回でリセットするアリーナに、ループのあとまで使ういちばん長い語を置いてしまった誤りを直すZig 0.17のDEBUGドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-08">C23</a>
+  <a href="/cpp/debug/2026-12-08">C++26</a>
+  <a href="/rust/debug/2026-12-08">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-08">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-08" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-08">READ</a>
+  <a href="/zig/write/2026-12-08">WRITE</a>
+  <a href="/zig/debug/2026-12-08" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="リセットで消えた最長の語"
+  data-tags="arena-allocator lifetime use-after-free"
+  data-concepts="ArenaAllocator.reset, retain_capacity, ループごとのアリーナ, 寿命の違うデータ, arena reset, use after reset, per-iteration arena"
+  data-level="peacock"
+>
+  <h2>2026-12-08</h2>
+  <div class="code-frame">
+    <p class="code-filename">longest.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"><span class="kw">const</span> words = [_][]<span class="kw">const</span> <span class="ty">u8</span>{ <span class="st">"abc"</span>, <span class="st">"x"</span> };</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> arena: std.heap.<span class="ty">ArenaAllocator</span> =</span>
+<span class="code-line">        .<span class="fn">init</span>(init.gpa);</span>
+<span class="code-line">    <span class="kw">defer</span> arena.<span class="fn">deinit</span>();</span>
+<span class="code-line">    <span class="kw">const</span> a = arena.<span class="fn">allocator</span>();</span>
+<span class="code-line">    <span class="kw">var</span> best: []<span class="kw">const</span> <span class="ty">u8</span> = <span class="st">""</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (words) |w| {</span>
+<span class="code-line">        _ = arena.<span class="fn">reset</span>(.retain_capacity);</span>
+<span class="code-line">        <span class="kw">const</span> up = <span class="kw">try</span> a.<span class="fn">alloc</span>(<span class="ty">u8</span>, w.len);</span>
+<span class="code-line">        _ = std.ascii.<span class="fn">upperString</span>(up, w);</span>
+<span class="code-line">        <span class="kw">if</span> (up.len &gt; best.len) best = up;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    std.debug.<span class="fn">print</span>(<span class="st">"{s}\n"</span>, .{best});</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    このプログラムは、<code>words</code> の語をそれぞれ大文字にして、そのうちいちばん長いものを標準エラーに表示するつもりです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（この環境では XBC と表示された。中身は定まらない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>ABC</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">for</span> (words) |w| {</span>
+<span class="code-line">    _ = arena.<span class="fn">reset</span>(.retain_capacity);</span>
+<span class="code-line">    <span class="kw">const</span> up = <span class="kw">try</span> a.<span class="fn">alloc</span>(<span class="ty">u8</span>, w.len);</span>
+<span class="code-line">    _ = std.ascii.<span class="fn">upperString</span>(up, w);</span>
+<span class="code-line del">    <span class="kw">if</span> (up.len &gt; best.len) <span class="chg">best = up;</span></span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>reset</code> は、それまでアリーナから確保したものをすべて解放します。<code>.retain_capacity</code> を渡すと、親のアロケータから借りた領域は返さずに持ち続け、次の確保はその先頭から使い直します。1回目の <code>up</code> には <code>ABC</code> が入り、<code>best</code> はこの領域を指します。2回目の始めの <code>reset</code> でこの領域は解放済みになり、<code>"x"</code> を大文字にする <code>up</code> が同じ先頭に置かれるので、<code>best</code> の1文字目が <code>X</code> で上書きされます。
+      </p>
+      <p>
+        <code>best</code> はループのあとまで使う値なのに、ループの1回分しか生きない領域を指しているのが誤りです。解放済みの領域を読むのは illegal behavior<sup class="fn-ref">1</sup> で、Debug ビルドの安全検査でも検出されないため、表示される中身は定まりません。この環境では <code>XBC</code> と表示されました。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>words</code> の語の文字数の合計</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> keep = init.arena.<span class="fn">allocator</span>();</span>
+<span class="code-line ins"><span class="kw">var</span> best: []<span class="kw">const</span> <span class="ty">u8</span> = <span class="st">""</span>;</span>
+<span class="code-line"><span class="kw">for</span> (words) |w| {</span>
+<span class="code-line">    _ = arena.<span class="fn">reset</span>(.retain_capacity);</span>
+<span class="code-line">    <span class="kw">const</span> up = <span class="kw">try</span> a.<span class="fn">alloc</span>(<span class="ty">u8</span>, w.len);</span>
+<span class="code-line">    _ = std.ascii.<span class="fn">upperString</span>(up, w);</span>
+<span class="code-line ins">    <span class="kw">if</span> (up.len &gt; best.len)</span>
+<span class="code-line ins">        best = <span class="kw">try</span> keep.<span class="fn">dupe</span>(<span class="ty">u8</span>, up);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        ループの1回分しか使わない <code>up</code> と、ループのあとまで使う <code>best</code> は寿命が違うので、置き場所を分けます。<code>init.arena</code> はプロセスが終わるまで解放されないアリーナで、<code>best</code> を更新するときだけ <code>up</code> をそこへ <code>dupe</code> で写します。作業用のアリーナを次の回でリセットしても、写した <code>ABC</code> は別の領域にあるので上書きされません。写すのは最長の語が更新されたときだけで、その長さはそのたびに増えるので、写す文字数の合計は語の文字数の合計を超えません。
+      </p>
+      <ol class="footnotes">
+        <li>illegal behavior は Zig の言語リファレンスの用語で、起きたときの動作が決まっていない操作を指します。整数のオーバーフローのように Debug ビルドの安全検査で止まるものと、解放済みの領域を読むように検出されないものがあります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
