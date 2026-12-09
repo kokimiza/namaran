@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="C風のソースコードで、文字列リテラルの外にあるセミコロンを、バックスラッシュによる文字の表し方も踏まえて数える関数を、状態を移りながら書くZig 0.17のWRITEドリル。">
+<title>文字列の外のセミコロン</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "文字列の外のセミコロン" },
+      "keywords": "state-machine, switch, lexical-analysis, string-escaping",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "C風のソースコードで、文字列リテラルの外にあるセミコロンを、バックスラッシュによる文字の表し方も踏まえて数える関数を、状態を移りながら書くZig 0.17のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-09">C23</a>
+  <a href="/cpp/write/2026-12-09">C++26</a>
+  <a href="/rust/write/2026-12-09">Rust 2024</a>
+  <a href="/haskell/write/2026-12-09">Haskell 2010</a>
+  <a href="/zig/write/2026-12-09" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-09">READ</a>
+  <a href="/zig/write/2026-12-09" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-09">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="文字列の外のセミコロン"
+  data-tags="state-machine switch lexical-analysis string-escaping"
+  data-concepts="状態遷移, ラベル付きswitch, エスケープ, 字句解析, state machine, labeled switch, escape sequence"
+  data-level="peacock"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">count_semis.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">countSemis</span>(src: []<span class="kw">const</span> <span class="ty">u8</span>) <span class="ty">usize</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>src</code> はC風のソースコードの文字列です。<code>"</code> で囲まれた文字列リテラルの外にある <code>;</code> の個数を返す <code>countSemis</code> を書いてください。文字列リテラルの中では、<code>\</code> とその次の1文字の2文字で1つの文字を表します。たとえば <code>\"</code> は <code>"</code> という1文字を表し、文字列リテラルを終わらせません。<code>src</code> の中の文字列リテラルはどれも閉じています。<code>src</code> が空なら <code>0</code> を返します。例では、入力例に <code>src</code> の中身をそのまま書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>a; b; c</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>x = "a;\"b;"; y;</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>p("\\");</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>src</code> の長さ</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> <span class="ty">State</span> = <span class="kw">enum</span> { code, string, escape };</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">countSemis</span>(src: []<span class="kw">const</span> <span class="ty">u8</span>) <span class="ty">usize</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> n: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">var</span> i: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="lt">st</span>: <span class="kw">switch</span> (<span class="ty">State</span>.code) {</span>
+<span class="code-line ins">        .code =&gt; <span class="kw">while</span> (i &lt; src.len) {</span>
+<span class="code-line ins">            i += <span class="nu">1</span>;</span>
+<span class="code-line ins">            <span class="kw">switch</span> (src[i - <span class="nu">1</span>]) {</span>
+<span class="code-line ins">                <span class="st">';'</span> =&gt; n += <span class="nu">1</span>,</span>
+<span class="code-line ins">                <span class="st">'"'</span> =&gt; <span class="kw">continue</span> <span class="lt">:st</span> .string,</span>
+<span class="code-line ins">                <span class="kw">else</span> =&gt; {},</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">        },</span>
+<span class="code-line ins">        .string =&gt; <span class="kw">while</span> (i &lt; src.len) {</span>
+<span class="code-line ins">            i += <span class="nu">1</span>;</span>
+<span class="code-line ins">            <span class="kw">switch</span> (src[i - <span class="nu">1</span>]) {</span>
+<span class="code-line ins">                <span class="st">'"'</span> =&gt; <span class="kw">continue</span> <span class="lt">:st</span> .code,</span>
+<span class="code-line ins">                <span class="st">'\\'</span> =&gt; <span class="kw">continue</span> <span class="lt">:st</span> .escape,</span>
+<span class="code-line ins">                <span class="kw">else</span> =&gt; {},</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">        },</span>
+<span class="code-line ins">        .escape =&gt; <span class="kw">if</span> (i &lt; src.len) {</span>
+<span class="code-line ins">            i += <span class="nu">1</span>;</span>
+<span class="code-line ins">            <span class="kw">continue</span> <span class="lt">:st</span> .string;</span>
+<span class="code-line ins">        },</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> n;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        同じ <code>;</code> や <code>"</code> でも、数えるか、文字列リテラルを開くか閉じるかは、その文字までに何を読んだかで決まります。参考実装はその「何を読んだか」を3つの状態で持ちます。<code>.code</code> は文字列リテラルの外、<code>.string</code> はその中、<code>.escape</code> は中で <code>\</code> を読んだ直後です。ラベル付きの <code>switch</code> の各腕が1つの状態で、腕の中の <code>while</code> が文字を読み進め、状態が変わる文字に出会うと <code>continue :st</code> で行き先の腕へ移ります。<code>.escape</code> の腕は次の1文字を中身を見ずに読み飛ばして <code>.string</code> に戻るので、<code>\"</code> の <code>"</code> は文字列リテラルを閉じません。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>"</code> を読んだときに直前の1文字が <code>\</code> かどうかで判断すると、入力例3で間違えます。<code>"\\"</code> の閉じる <code>"</code> の直前は <code>\</code> ですが、その <code>\</code> は1つ前の <code>\</code> と組になって <code>\</code> という1文字を表しており、<code>"</code> とは組になりません。直前の文字だけで判断すると文字列リテラルが閉じないまま最後の <code>;</code> を読み、<code>0</code> を返してしまいます。状態で持てば、2つ目の <code>\</code> は <code>.escape</code> の腕で読み飛ばされ、<code>"</code> は <code>.string</code> の腕で読まれて文字列リテラルを閉じます。
+      </p>
+      <p>
+        <code>src</code> を読み終えると、いまの腕の <code>while</code> の条件が偽になり、<code>continue</code> を通らずに腕が終わるので、<code>switch</code> を抜けて <code>n</code> を返します。<code>src</code> が空なら <code>.code</code> の腕の <code>while</code> が1回も回らず、<code>0</code> が返ります。<code>n</code> は <code>src</code> の長さを超えないので、<code>usize</code> はあふれません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

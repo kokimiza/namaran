@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="signed charの値をunsigned charに変換して添字にした計数ソートで、負の値が正の値の後ろに並ぶ誤りを、最小値からのずれを添字にして直すC23のDEBUGドリル。">
+<title>負の値が後ろに並ぶ計数ソート</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "負の値が後ろに並ぶ計数ソート" },
+      "keywords": "counting-sort, signed-unsigned, type-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "signed charの値をunsigned charに変換して添字にした計数ソートで、負の値が正の値の後ろに並ぶ誤りを、最小値からのずれを添字にして直すC23のDEBUGドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-09" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-09">C++26</a>
+  <a href="/rust/debug/2026-12-09">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-09">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-09">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-09">READ</a>
+  <a href="/c/write/2026-12-09">WRITE</a>
+  <a href="/c/debug/2026-12-09" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="負の値が後ろに並ぶ計数ソート"
+  data-tags="counting-sort signed-unsigned type-conversion"
+  data-concepts="計数ソート, 符号なしへの変換, 添字のずらし, counting sort, negative values, unsigned char conversion"
+  data-level="bison"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">sort_bytes.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">sort_bytes</span>(<span class="ty">signed</span> <span class="ty">char</span>* a, <span class="ty">int</span> n) {</span>
+<span class="code-line">    <span class="ty">int</span> count[<span class="nu">256</span>] = {<span class="nu">0</span>};</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; i++)</span>
+<span class="code-line">        count[(<span class="ty">unsigned</span> <span class="ty">char</span>)a[i]]++;</span>
+<span class="code-line">    <span class="ty">int</span> k = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> v = <span class="nu">0</span>; v &lt; <span class="nu">256</span>; v++)</span>
+<span class="code-line">        <span class="kw">for</span> (<span class="ty">int</span> c = <span class="nu">0</span>; c &lt; count[v]; c++)</span>
+<span class="code-line">            a[k++] = (<span class="ty">signed</span> <span class="ty">char</span>)v;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">signed</span> <span class="ty">char</span> a[] = {<span class="nu">3</span>, -<span class="nu">1</span>, <span class="nu">2</span>, -<span class="nu">5</span>};</span>
+<span class="code-line">    <span class="fn">sort_bytes</span>(a, <span class="nu">4</span>);</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">4</span>; i++)</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">"%d\n"</span>, a[i]);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>sort_bytes</code> は、<code>signed char</code> の配列 <code>a</code> の先頭 <code>n</code> 個を、値ごとの個数を数えて小さい順に並べ替えるつもりの関数です。<code>main</code> は4つの値を並べ替え、1行に1つずつ表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>2
+3
+-5
+-1</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>-5
+-1
+2
+3</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="ty">int</span> count[<span class="nu">256</span>] = {<span class="nu">0</span>};</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; i++)</span>
+<span class="code-line del">        count[<span class="chg">(<span class="ty">unsigned</span> <span class="ty">char</span>)</span>a[i]]++;</span>
+<span class="code-line">    <span class="ty">int</span> k = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> v = <span class="nu">0</span>; v &lt; <span class="nu">256</span>; v++)</span>
+<span class="code-line">        <span class="kw">for</span> (<span class="ty">int</span> c = <span class="nu">0</span>; c &lt; count[v]; c++)</span>
+<span class="code-line del">            a[k++] = (<span class="ty">signed</span> <span class="ty">char</span>)v;</span>
+</code></pre>
+      <p>
+        <code>(unsigned char)a[i]</code> は、負の値に256を足した値になります。符号なしの型への変換は、元の値を256で割った余りを取る決まりだからです。<code>-1</code> は <code>255</code>、<code>-5</code> は <code>251</code> の欄で数えられ、<code>2</code> と <code>3</code> はそのまま <code>2</code> と <code>3</code> の欄に入ります。書き戻すループは添字 <code>v</code> を0から255へ進めるので、出てくる順は <code>2</code>、<code>3</code>、<code>251</code>、<code>255</code> です。
+      </p>
+      <p>
+        書き戻すときの <code>(signed char)v</code> で、<code>251</code> と <code>255</code> は <code>-5</code> と <code>-1</code> に戻ります。値そのものは失われないので、数え漏れも重複もなく、並び順だけがおかしくなります。負の値は正の値より後ろに回り、負の値どうしは小さい順のまま残るため、いまの出力は <code>2 3 -5 -1</code> の順になります。<code>signed char</code> の値を添字にするために符号なしへ変換したことで、欄の順が値の大小と一致しなくなったのが原因です。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は並べ替える要素の個数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="ty">int</span> count[<span class="nu">256</span>] = {<span class="nu">0</span>};</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; i++)</span>
+<span class="code-line ins">        count[a[i] <span class="chg">+ <span class="nu">128</span></span>]++;</span>
+<span class="code-line">    <span class="ty">int</span> k = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> v = <span class="nu">0</span>; v &lt; <span class="nu">256</span>; v++)</span>
+<span class="code-line">        <span class="kw">for</span> (<span class="ty">int</span> c = <span class="nu">0</span>; c &lt; count[v]; c++)</span>
+<span class="code-line ins">            a[k++] = (<span class="ty">signed</span> <span class="ty">char</span>)<span class="chg">(v - <span class="nu">128</span>)</span>;</span>
+</code></pre>
+      <p>
+        <code>signed char</code> の最小値は <code>-128</code> なので、値に128を足すと <code>-128</code> から <code>127</code> が添字の <code>0</code> から <code>255</code> に、大小の順を保ったまま移ります。書き戻すときに128を引けば、添字の小さい欄から順に、もとの値の小さい順に出てきます。<code>v - 128</code> はいつも <code>-128</code> から <code>127</code> の範囲にあり、<code>signed char</code> にそのまま収まります。
+      </p>
+      <p>
+        値の範囲を利用する並べ替えでは、欄の添字は「最小値からいくつ離れているか」にします。符号なしへの変換は値をずらすのではなく、負の側を範囲の上の端へ折り返すので、大小の順を保ちません。数える領域は値の範囲で決まる256個で、要素の個数 <var>n</var> によらず一定です<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>修正前の <code>(signed char)v</code> は、<code>v</code> が128以上だと <code>signed char</code> の範囲を超えます。範囲を超える値を符号つきの型へ変換した結果は処理系定義で、C23で2の補数表現が必須になったあとも変わっていません。GCC は256を引いた値を返すので、いまの出力では元の値に戻っています。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="累積和で位置を決める計数ソートを、入力を前から読んで後ろから埋めたとき、十の位が同じ要素がどの順に並ぶかを追うC23のREADドリル。">
+<title>前から読む計数ソート</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "前から読む計数ソート" },
+      "keywords": "counting-sort, stability, prefix-sum",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "累積和で位置を決める計数ソートを、入力を前から読んで後ろから埋めたとき、十の位が同じ要素がどの順に並ぶかを追うC23のREADドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-09" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-09">C++26</a>
+  <a href="/rust/read/2026-12-09">Rust 2024</a>
+  <a href="/haskell/read/2026-12-09">Haskell 2010</a>
+  <a href="/zig/read/2026-12-09">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-09" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-09">WRITE</a>
+  <a href="/c/debug/2026-12-09">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="前から読む計数ソート"
+  data-tags="counting-sort stability prefix-sum"
+  data-concepts="計数ソート, 安定性, 累積和, 安定ソート, counting sort, stable sort, prefix sum"
+  data-level="peacock"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">bucket_by_tens.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">int</span> a[] = {<span class="nu">21</span>, <span class="nu">10</span>, <span class="nu">23</span>, <span class="nu">12</span>, <span class="nu">20</span>};</span>
+<span class="code-line">    <span class="ty">int</span> cnt[<span class="nu">3</span>] = {<span class="nu">0</span>}, out[<span class="nu">5</span>];</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">5</span>; i++)</span>
+<span class="code-line">        cnt[a[i] / <span class="nu">10</span>]++;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> k = <span class="nu">1</span>; k &lt; <span class="nu">3</span>; k++)</span>
+<span class="code-line">        cnt[k] += cnt[k - <span class="nu">1</span>];</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">5</span>; i++)</span>
+<span class="code-line">        out[--cnt[a[i] / <span class="nu">10</span>]] = a[i];</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">5</span>; i++)</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">"%d "</span>, out[i]);</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"\n"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>12 10 20 23 21 </samp></pre>
+      </div>
+      <p>
+        十の位で並べ替える計数ソートなので、十の位の小さい順になる点は見たとおりです。答えを決めるのは、十の位が同じ要素どうしの順で、それは <code>cnt</code> の値が何を指しているかで決まります。1つ目のループで十の位ごとの個数を数えると <code>cnt</code> は <code>{0, 2, 3}</code>、2つ目のループで前から足し込むと <code>{0, 2, 5}</code> になります。足し込んだあとの <code>cnt[k]</code> は十の位が <code>k</code> 以下の要素の個数で、十の位が <code>k</code> の要素を置く区間のすぐ後ろの位置を指しています。十の位1の区間は <code>out[0]</code> から <code>out[1]</code>、十の位2の区間は <code>out[2]</code> から <code>out[4]</code> です。
+      </p>
+      <p>
+        3つ目のループは <code>--cnt[...]</code> で位置を1つ減らしてから置くので、各区間を後ろから埋めていきます。<code>a</code> を前から読むと、<code>21</code> が <code>out[4]</code>、<code>10</code> が <code>out[1]</code>、<code>23</code> が <code>out[3]</code>、<code>12</code> が <code>out[0]</code>、<code>20</code> が <code>out[2]</code> に入ります。先に読んだ要素ほど区間の後ろに置かれるため、十の位が同じ要素は <code>a</code> での順と逆に並び、<code>12 10 20 23 21</code> になります。
+      </p>
+      <p>
+        見慣れた計数ソートの形から、同じ十の位の要素は元の順を保つと読むと <code>10 12 21 23 20</code> と答えてしまいます。元の順が保たれるのは、区間を後ろから埋めるときに <code>a</code> も後ろから読む場合です。教科書の計数ソートの最後のループが <code>for (int i = n - 1; i &gt;= 0; i--)</code> と逆向きに回っているのはこのためで、このコードはそこだけを前向きに書き換えています。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

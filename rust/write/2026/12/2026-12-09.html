@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="同じRcから複製した要素が混ざるVecについて、中身が等しいかではなく同じ割り当てを指すかで重複を除き、文字列のバイト数を合計する関数を書くRust 2024のWRITEドリル。">
+<title>割り当てごとに数える長さ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "割り当てごとに数える長さ" },
+      "keywords": "smart-pointer, reference-counting, pointer-equality, deduplication, hash-table",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "同じRcから複製した要素が混ざるVecについて、中身が等しいかではなく同じ割り当てを指すかで重複を除き、文字列のバイト数を合計する関数を書くRust 2024のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-09">C23</a>
+  <a href="/cpp/write/2026-12-09">C++26</a>
+  <a href="/rust/write/2026-12-09" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-09">Haskell 2010</a>
+  <a href="/zig/write/2026-12-09">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-09">READ</a>
+  <a href="/rust/write/2026-12-09" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-09">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="割り当てごとに数える長さ"
+  data-tags="smart-pointer reference-counting pointer-equality deduplication hash-table"
+  data-concepts="Rcの同一性, Rc::as_ptr, 参照の数, 重複の除去, Rc pointer identity, strong_count, deduplicate by address"
+  data-level="bison"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">unique_len.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::rc::<span class="ty">Rc</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">unique_len</span>(v: &amp;[<span class="ty">Rc</span>&lt;<span class="ty">String</span>&gt;]) -&gt; <span class="ty">usize</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>v</code> の要素には、同じ <code>Rc</code> から <code>clone</code> したものが混ざっていることがあります。<code>v</code> の要素が指す <code>String</code> のバイト数(<code>len</code>)を足し合わせて返す <code>unique_len</code> を書いてください。ただし、同じ割り当てを指す要素がいくつあっても、その文字列は1回だけ数えます。中身が等しくても、別々に <code>Rc::new</code> で作った文字列は別々に数えます。<code>v</code> が空なら <code>0</code> を返します。例では、入力例に <code>v</code> を組み立てる文と呼び出し式を書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>let a = Rc::new("ab".to_string());
+let b = Rc::new("ab".to_string());
+unique_len(&amp;[a.clone(), b, a])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>4</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>let c = Rc::new("hey".to_string());
+let keep = c.clone();
+unique_len(&amp;[c.clone(), c])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>3</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>unique_len(&amp;[])</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>v</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">use</span> std::collections::<span class="ty">HashSet</span>;</span>
+<span class="code-line"><span class="kw">use</span> std::rc::<span class="ty">Rc</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">unique_len</span>(v: &amp;[<span class="ty">Rc</span>&lt;<span class="ty">String</span>&gt;]) -&gt; <span class="ty">usize</span> {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> seen = <span class="ty">HashSet</span>::<span class="fn">new</span>();</span>
+<span class="code-line ins">    v.<span class="fn">iter</span>()</span>
+<span class="code-line ins">        .<span class="fn">filter</span>(|s| {</span>
+<span class="code-line ins">            seen.<span class="fn">insert</span>(<span class="ty">Rc</span>::<span class="fn">as_ptr</span>(s))</span>
+<span class="code-line ins">        })</span>
+<span class="code-line ins">        .<span class="fn">map</span>(|s| s.<span class="fn">len</span>())</span>
+<span class="code-line ins">        .<span class="fn">sum</span>()</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        同じ割り当てを指しているかどうかは、<code>Rc</code> が指す先のアドレスで決まります。参考実装は <code>Rc::as_ptr</code> で各要素のアドレスを取り出し、<code>HashSet</code> に入れていきます。<code>insert</code> は初めて見た値なら <code>true</code>、すでに入っていれば <code>false</code> を返すので、<code>filter</code> を通るのは各割り当ての最初の要素だけです。その要素の <code>len</code> を <code>sum</code> で足します。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        使えそうに見えて、ここでは使えないものが2つあります。1つは <code>Rc&lt;String&gt;</code> の <code>==</code> とハッシュで、これらは指す先の中身を比べるため、<code>HashSet&lt;Rc&lt;String&gt;&gt;</code> で重複を除くと入力例1の <code>a</code> と <code>b</code> が1つにまとまり、<code>2</code> を返してしまいます。もう1つは <code>Rc::strong_count</code> で、これは <code>v</code> の外にある <code>Rc</code> も数えます。入力例2では <code>keep</code> があるので、<code>c</code> の2つの要素はどちらも参照の数が3で、<code>len</code> を参照の数で割って足すと <code>3 / 3 + 3 / 3 = 2</code> になります。<code>v</code> の中で重なっているかを知るには、<code>v</code> の要素どうしのアドレスを比べるしかありません。
+      </p>
+      <p>
+        足し合わせる値は、まだ解放されていない別々の文字列のバイト数なので、合計がメモリ上に実際にあるバイト数を超えることはなく、<code>usize</code> はあふれません。<code>v</code> が空なら <code>filter</code> に何も届かず、<code>sum</code> は <code>0</code> を返します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

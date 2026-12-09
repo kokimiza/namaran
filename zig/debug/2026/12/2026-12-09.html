@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="値0のバイトを終わりの印にして数字を読むラベル付きswitchが、[]const u8のスライスの末尾を越えて読みパニックする誤りを、引数の型を直して防ぐZig 0.17のDEBUGドリル。">
+<title>0を待つswitchとスライス</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "0を待つswitchとスライス" },
+      "keywords": "switch, sentinel, slice, state-machine",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "値0のバイトを終わりの印にして数字を読むラベル付きswitchが、[]const u8のスライスの末尾を越えて読みパニックする誤りを、引数の型を直して防ぐZig 0.17のDEBUGドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-09">C23</a>
+  <a href="/cpp/debug/2026-12-09">C++26</a>
+  <a href="/rust/debug/2026-12-09">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-09">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-09" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-09">READ</a>
+  <a href="/zig/write/2026-12-09">WRITE</a>
+  <a href="/zig/debug/2026-12-09" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="0を待つswitchとスライス"
+  data-tags="switch sentinel slice state-machine"
+  data-concepts="番兵, 終端つきスライス, ラベル付きswitch, 範囲外アクセス, sentinel-terminated slice, labeled switch, index out of bounds"
+  data-level="peacock"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">parse_digits.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">parse</span>(s: []<span class="kw">const</span> <span class="ty">u8</span>) <span class="ty">u32</span> {</span>
+<span class="code-line">    <span class="kw">var</span> t: <span class="ty">u32</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">var</span> i: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="lt">st</span>: <span class="kw">switch</span> (s[<span class="nu">0</span>]) {</span>
+<span class="code-line">        <span class="nu">0</span> =&gt; <span class="kw">return</span> t,</span>
+<span class="code-line">        <span class="kw">else</span> =&gt; |c| {</span>
+<span class="code-line">            t = t * <span class="nu">10</span> + (c - <span class="st">'0'</span>);</span>
+<span class="code-line">            i += <span class="nu">1</span>;</span>
+<span class="code-line">            <span class="kw">continue</span> <span class="lt">:st</span> s[i];</span>
+<span class="code-line">        },</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>() <span class="ty">void</span> {</span>
+<span class="code-line">    std.debug.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{<span class="fn">parse</span>(<span class="st">"42"</span>)});</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>parse</code> は、数字だけが並んだ文字列 <code>s</code> を、文字列の後ろに置かれた値0のバイトに着くまで1文字ずつ読み、表す整数を返すつもりの関数です。<code>s</code> が空なら <code>0</code> を返し、表す整数はいつも <code>u32</code> に収まります。<code>main</code> は <code>"42"</code> を変換して表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も表示せず、添字が範囲外だというパニックで止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>42</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">fn</span> <span class="fn">parse</span>(s: []<span class="kw">const</span> <span class="ty">u8</span>) <span class="ty">u32</span> {</span>
+<span class="code-line">    <span class="kw">var</span> t: <span class="ty">u32</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">var</span> i: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="lt">st</span>: <span class="kw">switch</span> (s[<span class="nu">0</span>]) {</span>
+<span class="code-line">        <span class="nu">0</span> =&gt; <span class="kw">return</span> t,</span>
+</code></pre>
+      <p>
+        文字列リテラル <code>"42"</code> の型は <code>*const [2:0]u8</code> で、2文字の後ろに値0のバイトが置かれています。ところが <code>[]const u8</code> に変換された <code>s</code> が知っているのは長さ2だけで、末尾の0は <code>s</code> の一部ではありません。<code>4</code> と <code>2</code> を読んで <code>i</code> が2になったとき、<code>continue :st s[i]</code> は <code>s[2]</code> を読もうとします。添字2は長さ2のスライスの範囲外なので、Debug ビルドの安全検査がそこでパニックを起こし、<code>0 =&gt; return t</code> の腕には着きません。<code>s</code> が空なら、最初の <code>s[0]</code> で同じように止まります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>s</code> の文字数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">fn</span> <span class="fn">parse</span>(s: [<span class="chg">:<span class="nu">0</span></span>]<span class="kw">const</span> <span class="ty">u8</span>) <span class="ty">u32</span> {</span>
+<span class="code-line">    <span class="kw">var</span> t: <span class="ty">u32</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">var</span> i: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="lt">st</span>: <span class="kw">switch</span> (s[<span class="nu">0</span>]) {</span>
+<span class="code-line">        <span class="nu">0</span> =&gt; <span class="kw">return</span> t,</span>
+</code></pre>
+      <p>
+        <code>[:0]const u8</code> は、終わりの印(sentinel)の0が <code>s[s.len]</code> にあることを型で約束するスライスです<sup class="fn-ref">1</sup>。この型では <code>s[s.len]</code> を読んでも範囲外にならず、0が返ります。<code>"42"</code> は印を保ったままこの型に変換され、<code>s[2]</code> の0で <code>0 =&gt; return t</code> の腕に入って <code>42</code> を返します。空の文字列でも <code>s[0]</code> が0なので、すぐに <code>0</code> を返します。
+      </p>
+      <p>
+        ラベル付きの <code>switch</code> には <code>while</code> のような繰り返しの条件が無く、<code>continue :st s[i]</code> は終わりかどうかを確かめずに次の文字を読みます。終わりの判定をここでは値0の腕に任せているので、その0が必ず読める位置にあることを、引数の型で保証する必要があります。<code>t</code> は <code>s</code> の表す整数を上の桁から作るので、途中の値は最後の値以下で、<code>u32</code> に収まる入力ならあふれません。
+      </p>
+      <ol class="footnotes">
+        <li>Zig の言語リファレンスは、この形のスライスを sentinel-terminated slice と呼びます。Zig 自身の字句解析器も、ソースを <code>[:0]const u8</code> で受け取り、<code>0</code> の腕を持つラベル付きの <code>switch</code> で状態を移りながら読んでいます。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

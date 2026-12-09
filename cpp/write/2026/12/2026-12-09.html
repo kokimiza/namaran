@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ビットで表したフラグの集合maskの部分集合を数として小さい順に並べたときのk番目を、集合を1つずつ数え上げずに求める関数を書くC++26のWRITEドリル。">
+<title>k番目の部分集合</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "k番目の部分集合" },
+      "keywords": "bit-operation, bitmask, subset-enumeration",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ビットで表したフラグの集合maskの部分集合を数として小さい順に並べたときのk番目を、集合を1つずつ数え上げずに求める関数を書くC++26のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-09">C23</a>
+  <a href="/cpp/write/2026-12-09" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-09">Rust 2024</a>
+  <a href="/haskell/write/2026-12-09">Haskell 2010</a>
+  <a href="/zig/write/2026-12-09">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-09">READ</a>
+  <a href="/cpp/write/2026-12-09" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-09">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="k番目の部分集合"
+  data-tags="bit-operation bitmask subset-enumeration"
+  data-concepts="部分集合の列挙, ビットマスク, 最下位ビット, k-th subset, submask, lowest set bit"
+  data-level="whale"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">nth_subset.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">uint64_t</span> <span class="fn">nth_subset</span>(std::<span class="ty">uint64_t</span> mask,</span>
+<span class="code-line">                         std::<span class="ty">uint64_t</span> k) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    フラグの集合を <code>std::uint64_t</code> で表し、ビット <var>i</var> が立っていればフラグ <var>i</var> を含むとします。<code>mask</code> に含まれるフラグだけでできた集合を、空の集合 <code>0</code> と <code>mask</code> 自身も含めてすべて集め、数として小さい順に並べます。その中で0から数えて <code>k</code> 番目の集合を返す <code>nth_subset</code> を書いてください。<code>k</code> は集めた集合の個数より小さいものとします。集合を小さい順に1つずつ作っていく方法は、<code>mask</code> の立っているビットが多いと終わらないので、別の方法で求めてください。例では値を2進数のリテラルで書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>nth_subset(0b1011, 5)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>0b1001</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>nth_subset(0b10100, 2)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>0b10000</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>nth_subset(0b110, 0)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0b0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>b</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>b</var> は <code>mask</code> の立っているビットの個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">uint64_t</span> <span class="fn">nth_subset</span>(std::<span class="ty">uint64_t</span> mask,</span>
+<span class="code-line">                         std::<span class="ty">uint64_t</span> k) {</span>
+<span class="code-line ins">    std::<span class="ty">uint64_t</span> r = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (; k != <span class="nu">0</span>; k &gt;&gt;= <span class="nu">1</span>) {</span>
+<span class="code-line ins">        std::<span class="ty">uint64_t</span> low = mask &amp; -mask;</span>
+<span class="code-line ins">        <span class="kw">if</span> (k &amp; <span class="nu">1</span>)</span>
+<span class="code-line ins">            r |= low;</span>
+<span class="code-line ins">        mask ^= low;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> r;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>mask</code> の部分集合を2つ取って数として比べると、大小は2つが食い違う最も上のビットで決まります。どちらも <code>mask</code> の外のビットは0なので、食い違うビットはいつも <code>mask</code> の立っているビットのどれかです。そこで <code>mask</code> の立っているビットだけを下から順に抜き出し、隙間を詰めて1つの2進数として読むと、部分集合の大小はこの詰めた数の大小と一致します。詰めた数は <code>0</code> から 2<sup><var>b</var></sup> − 1 までを1つずつ取るので、<code>k</code> 番目の部分集合を詰めた数はちょうど <code>k</code> です。答えは、<code>k</code> の2進数の各桁を、<code>mask</code> の立っているビットへ下から順に配り直せば得られます。
+      </p>
+      <p>
+        参考実装はその配り直しをそのまま書いています。<code>mask &amp; -mask</code> は <code>mask</code> の立っているビットのうち最も下のものだけを残し<sup class="fn-ref">1</sup>、<code>mask ^= low</code> でそのビットを <code>mask</code> から外します。<code>k</code> の最下位の桁が1ならそのビットを <code>r</code> に立て、<code>k &gt;&gt;= 1</code> で次の桁へ進みます。入力例1では <code>mask</code> の立っているビットが下から0、1、3番目で、<code>k</code> は2進数で <code>101</code> です。<code>k</code> の0桁目を0番目のビットに、2桁目を3番目のビットに置いて <code>0b1001</code> になります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>k</code> は 2<sup><var>b</var></sup> より小さいので、<code>k</code> の桁を使い切る前に <code>mask</code> のビットが尽きることはなく、ループは多くても <var>b</var> 回で、64回を超えません。符号なし整数の演算は 2<sup>64</sup> で割った余りで行われると決まっているので、64個のビットがすべて立った <code>mask</code> でも、<code>-mask</code> や <code>k</code> の最大値であふれて壊れることはありません。
+      </p>
+      <ol class="footnotes">
+        <li>符号なしの <code>-mask</code> は 2<sup>64</sup> − <code>mask</code> で、<code>~mask + 1</code> と同じ値です。<code>~mask</code> は最も下の立っているビットより下を1に、そのビットを0にしており、1を足すと繰り上がりがそのビットで止まります。その結果、<code>mask</code> と共通して立っているのはそのビットだけになります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

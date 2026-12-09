@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="0から9の数字だけからなる文字列を、値の範囲が10通りしかないことを使い、数字ごとの個数を数えて書き戻すことで並べ替える関数を書くC23のWRITEドリル。">
+<title>数字の個数を数えて並べる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "数字の個数を数えて並べる" },
+      "keywords": "counting-sort, sorting, string",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "0から9の数字だけからなる文字列を、値の範囲が10通りしかないことを使い、数字ごとの個数を数えて書き戻すことで並べ替える関数を書くC23のWRITEドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-09" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-09">C++26</a>
+  <a href="/rust/write/2026-12-09">Rust 2024</a>
+  <a href="/haskell/write/2026-12-09">Haskell 2010</a>
+  <a href="/zig/write/2026-12-09">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-09">READ</a>
+  <a href="/c/write/2026-12-09" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-09">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="数字の個数を数えて並べる"
+  data-tags="counting-sort sorting string"
+  data-concepts="計数ソート, 数え上げソート, 数字の並べ替え, counting sort, sort digits"
+  data-level="hedgehog"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">sort_digits.c</p>
+    <pre class="code"><code><span class="code-line"><span class="ty">void</span> <span class="fn">sort_digits</span>(<span class="ty">char</span>* s) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>s</code> は、数字 <code>0</code> から <code>9</code> だけが並んだ、ヌル文字で終わる文字列です。<code>s</code> の数字を小さい順に並べ替えて <code>s</code> そのものを書き換える <code>sort_digits</code> を書いてください。<code>s</code> が空の文字列なら何もしません。例では、呼び出す前と呼び出したあとの <code>s</code> の中身を書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>s = "3141592"</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>s = "1123459"</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>s = "9090"</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>s = "0099"</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>s = ""</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>s = ""</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>s</code> の文字数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="ty">void</span> <span class="fn">sort_digits</span>(<span class="ty">char</span>* s) {</span>
+<span class="code-line ins">    <span class="ty">size_t</span> count[<span class="nu">10</span>] = {<span class="nu">0</span>};</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">char</span>* p = s; *p; p++)</span>
+<span class="code-line ins">        count[*p - <span class="st">'0'</span>]++;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">int</span> d = <span class="nu">0</span>; d &lt; <span class="nu">10</span>; d++)</span>
+<span class="code-line ins">        <span class="kw">for</span> (<span class="ty">size_t</span> k = <span class="nu">0</span>; k &lt; count[d]; k++)</span>
+<span class="code-line ins">            *s++ = (<span class="ty">char</span>)(<span class="st">'0'</span> + d);</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        値が <code>0</code> から <code>9</code> の10通りしかないので、要素どうしを比べる必要はありません。参考実装は1つ目のループで <code>s</code> を1度読み、<code>*p - '0'</code> を添字にして数字ごとの個数を <code>count</code> に数えます。2つ目のループでは <code>0</code> から順に、その数字を数えた個数だけ <code>s</code> の先頭から書き戻します。書き戻す文字の合計はもとの文字数と同じなので、書き戻しは終端のヌル文字の手前でちょうど終わり、ヌル文字は元の位置に残ります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        入力例2の <code>"9090"</code> では <code>count[0]</code> と <code>count[9]</code> が2になり、<code>0</code> を2個、<code>9</code> を2個書いて <code>"0099"</code> になります。空の文字列では1つ目のループが1回も回らず、<code>count</code> がすべて0のままなので、何も書きません。個数を <code>size_t</code> で数えているので、どれほど長い文字列でも個数は文字数を超えず、あふれません。
+      </p>
+      <p>
+        <code>qsort</code> に比較関数を渡しても並べ替えられますが、比較による並べ替えは <var>n</var> log <var>n</var> に比例する時間がかかります。値の範囲が小さいことを使うと、文字列を2回なぞるだけで済み、余分に使う領域も10個の数え上げ用の変数だけです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

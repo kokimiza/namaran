@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="先頭の要素を基準にリストを小さい要素と大きい要素に分けるクイックソートで、基準と等しい要素が消える誤りを、分ける条件を直して防ぐHaskell 2010のDEBUGドリル。">
+<title>基準と等しい要素が消える</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-09">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-09" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-09",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-09",
+      "datePublished": "2026-12-09",
+      "dateModified": "2026-12-09",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "基準と等しい要素が消える" },
+      "keywords": "quicksort, lomuto-partition, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "先頭の要素を基準にリストを小さい要素と大きい要素に分けるクイックソートで、基準と等しい要素が消える誤りを、分ける条件を直して防ぐHaskell 2010のDEBUGドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-09">C23</a>
+  <a href="/cpp/debug/2026-12-09">C++26</a>
+  <a href="/rust/debug/2026-12-09">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-09" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-09">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-09">READ</a>
+  <a href="/haskell/write/2026-12-09">WRITE</a>
+  <a href="/haskell/debug/2026-12-09" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="基準と等しい要素が消える"
+  data-tags="quicksort lomuto-partition list"
+  data-concepts="クイックソート, 分割の条件, 重複する要素, filter, quicksort, duplicate elements, partition"
+  data-level="hedgehog"
+>
+  <h2>2026-12-09</h2>
+  <div class="code-frame">
+    <p class="code-filename">QuickSort.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">qsort</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">qsort</span> [] = []</span>
+<span class="code-line"><span class="fn">qsort</span> (p : xs) =</span>
+<span class="code-line">  qsort small ++ [p] ++ qsort large</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  small = filter (&lt; p) xs</span>
+<span class="code-line">  large = filter (&gt; p) xs</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (qsort [<span class="nu">3</span>, <span class="nu">1</span>, <span class="nu">3</span>, <span class="nu">2</span>])</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>qsort</code> は、先頭の要素を基準にしてリストを2つに分け、それぞれを並べ替えてつなぐことで、整数のリストを小さい順に並べ替えるつもりの関数です。<code>main</code> は <code>[3, 1, 3, 2]</code> を並べ替えて表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>[1,2,3]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[1,2,3,3]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">qsort</span> (p : xs) =</span>
+<span class="code-line">  qsort small ++ [p] ++ qsort large</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  small = filter (&lt; p) xs</span>
+<span class="code-line del">  large = filter (<span class="chg">&gt;</span> p) xs</span>
+</code></pre>
+      <p>
+        <code>small</code> は <code>p</code> より小さい要素、<code>large</code> は <code>p</code> より大きい要素だけを集めるので、<code>p</code> と等しい要素はどちらにも入りません。<code>[3, 1, 3, 2]</code> では <code>p</code> が先頭の <code>3</code> で、残りの <code>[1, 3, 2]</code> のうち2つ目の <code>3</code> は <code>(&lt; 3)</code> にも <code>(&gt; 3)</code> にも当てはまらず、ここで消えます。結果は <code>qsort [1, 2] ++ [3] ++ qsort []</code> の <code>[1,2,3]</code> で、要素が1つ足りません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var><sup>2</sup>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var><sup>2</sup>)</span>
+          <span class="complexity-where"><var>n</var> はリストの長さ</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">qsort</span> (p : xs) =</span>
+<span class="code-line">  qsort small ++ [p] ++ qsort large</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  small = filter (&lt; p) xs</span>
+<span class="code-line ins">  large = filter (<span class="chg">&gt;=</span> p) xs</span>
+</code></pre>
+      <p>
+        分ける条件を <code>(&lt; p)</code> と <code>(&gt;= p)</code> にすると、2つの条件のどちらか一方に、どの要素もちょうど1回だけ当てはまります。<code>p</code> と等しい要素は <code>large</code> に入って、そこで並べ替えられるので、どの要素も消えず、重複して数えられることもありません。分けたリストの長さの和はいつも <code>xs</code> の長さと同じで、基準の <code>p</code> を1つ取り除いているので、再帰は必ず短いリストへ進んで終わります。
+      </p>
+      <p>
+        「小さい」と「それ以外」に分けるこの形は、配列でのクイックソートの Lomuto の分割と同じ分け方です。基準と等しい要素はすべて右側に集まるので、同じ値ばかりのリストでは毎回1つしか減らず、時間は <var>n</var><sup>2</sup> に比例し、途中で作られる <code>filter</code> の結果のリストも合わせて同じ程度の長さになります<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li><code>filter (== p) xs</code> を3つ目のリストとして基準の隣に置けば、等しい要素は再帰に回らず、同じ値ばかりのリストも1回の分割で終わります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
