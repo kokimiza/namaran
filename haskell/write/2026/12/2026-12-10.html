@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2^k×2^k の格子の座標を、x と y の2進数の桁を交互に並べた番号の小さい順(Morton順序)に並べたリストを返す関数を書く、Haskell 2010のWRITEドリル。再帰とリスト内包表記の生成器の順を組み合わせる。">
+<title>格子をZの字の順にたどる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "格子をZの字の順にたどる" },
+      "keywords": "morton-order, list-comprehension, recursion, divide-and-conquer",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2^k×2^k の格子の座標を、x と y の2進数の桁を交互に並べた番号の小さい順(Morton順序)に並べたリストを返す関数を書く、Haskell 2010のWRITEドリル。再帰とリスト内包表記の生成器の順を組み合わせる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-10">C23</a>
+  <a href="/cpp/write/2026-12-10">C++26</a>
+  <a href="/rust/write/2026-12-10">Rust 2024</a>
+  <a href="/haskell/write/2026-12-10" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-10">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-10">READ</a>
+  <a href="/haskell/write/2026-12-10" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-10">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="格子をZの字の順にたどる"
+  data-tags="morton-order list-comprehension recursion divide-and-conquer"
+  data-concepts="Morton順序, Z順序曲線, 4分割の再帰, リスト内包表記の順序, Z-order curve, quadtree order, list comprehension generators"
+  data-level="bison"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">ZOrder.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">zorder</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> [(<span class="ty">Int</span>, <span class="ty">Int</span>)]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    0以上 2<sup><var>k</var></sup> 未満の整数 <code>x</code>、<code>y</code> の組 <code>(x, y)</code> の全部、4<sup><var>k</var></sup> 個を、次の番号の小さい順に並べたリストを返す <code>zorder</code> を書いてください。番号は、<code>x</code> と <code>y</code> を2進数で書き、下の桁から <code>x</code> の桁、<code>y</code> の桁、<code>x</code> の次の桁、<code>y</code> の次の桁、と交互に並べてできる2進数です。たとえば <code>(2, 1)</code> は <code>x</code> が <code>10</code>、<code>y</code> が <code>01</code> なので、上の桁から <code>y</code>、<code>x</code>、<code>y</code>、<code>x</code> の順に <code>0110</code> と並び、番号は6です。<code>k</code> は0以上30以下で、<code>k</code> が0なら <code>[(0, 0)]</code> を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>zorder 1</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>[(0,0),(1,0),(0,1),(1,1)]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>take 6 (zorder 2)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>[(0,0),(1,0),(0,1),(1,1),(2,0),(3,0)]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>zorder 0</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>[(0,0)]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(4<sup><var>k</var></sup>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(4<sup><var>k</var></sup>)</span>
+        <span class="complexity-where"><var>k</var> は引数(格子の1辺は 2<sup><var>k</var></sup>)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">zorder</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> [(<span class="ty">Int</span>, <span class="ty">Int</span>)]</span>
+<span class="code-line ins"><span class="fn">zorder</span> <span class="nu">0</span> = [(<span class="nu">0</span>, <span class="nu">0</span>)]</span>
+<span class="code-line ins"><span class="fn">zorder</span> k =</span>
+<span class="code-line ins">  [ (x + dx * h, y + dy * h)</span>
+<span class="code-line ins">  | (dx, dy) <span class="op">&lt;-</span> quads</span>
+<span class="code-line ins">  , (x, y) <span class="op">&lt;-</span> sub</span>
+<span class="code-line ins">  ]</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  h = <span class="nu">2</span> ^ (k - <span class="nu">1</span>)</span>
+<span class="code-line ins">  sub = zorder (k - <span class="nu">1</span>)</span>
+<span class="code-line ins">  quads = [(<span class="nu">0</span>, <span class="nu">0</span>), (<span class="nu">1</span>, <span class="nu">0</span>), (<span class="nu">0</span>, <span class="nu">1</span>), (<span class="nu">1</span>, <span class="nu">1</span>)]</span>
+</code></pre>
+      </div>
+      <p>
+        番号の大小は、上の桁から比べて決まります。いちばん上の2桁は、<code>y</code> の最上位の桁と <code>x</code> の最上位の桁で、これは点が格子を縦横に2等分した4つの区画のどこにあるかを表します。上が <code>y</code> なので区画の順は、左下 <code>(0, 0)</code>、右下 <code>(1, 0)</code>、左上 <code>(0, 1)</code>、右上 <code>(1, 1)</code> です(<code>(dx, dy)</code> の組で書いています)。同じ区画の点どうしは残りの下の桁で比べることになり、その桁は1辺 2<sup><var>k</var>-1</sup> の格子での番号そのものです。そのため、区画を4つの順に並べ、それぞれの中に <code>zorder (k - 1)</code> の点を区画の左下の座標 <code>(dx * h, dy * h)</code> だけずらして並べれば、全体が番号順になります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        リスト内包表記では、後ろに書いた生成器ほど速く回ります。区画を選ぶ <code>(dx, dy)</code> を先に、区画の中の点 <code>(x, y)</code> を後に書くので、1つの区画の点を全部並べてから次の区画へ進みます。2つの生成器を入れ替えると、各点について4つの区画を順に回ることになり、<code>zorder 1</code> の先頭は <code>(0,0),(2,0),(0,2),(2,2)</code> と区画を飛び回ります。区画の順を <code>(0, 1)</code> と <code>(1, 0)</code> を入れ替えて書いた場合は、<code>x</code> の桁を上に置いた別の順序になり、入力例1から食い違います。
+      </p>
+      <p>
+        入れ替えた形でも、ずらし方を <code>(2 * x + dx, 2 * y + dy)</code> に変えれば正しくなります。こちらは前の格子の各点を4つに分け、番号の下に2桁を足す見方です。また <code>zorder (k - 1)</code> を <code>where</code> の <code>sub</code> に置いているのは、4つの区画で同じリストを使い回すためです。生成器の中に直接書くと区画ごとに作り直し、手間が 4<sup><var>k</var></sup> の <var>k</var> 倍に増えます。<code>k</code> は30以下なので、座標は 2<sup>30</sup> 未満で <code>Int</code> に収まり、再帰の深さも30段です。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

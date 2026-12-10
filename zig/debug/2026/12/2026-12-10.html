@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="anytype で受けた値から百分率を求める汎用関数が、u8 の値を渡されると途中の掛け算を u8 のまま行ってオーバーフローする欠陥を直す、Zig 0.17のDEBUGドリル。anytype の型が呼び出し側で決まることを扱う。">
+<title>u8で受けた百分率の計算</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "u8で受けた百分率の計算" },
+      "keywords": "generic-programming, type-inference, integer-overflow, comptime",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "anytype で受けた値から百分率を求める汎用関数が、u8 の値を渡されると途中の掛け算を u8 のまま行ってオーバーフローする欠陥を直す、Zig 0.17のDEBUGドリル。anytype の型が呼び出し側で決まることを扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-10">C23</a>
+  <a href="/cpp/debug/2026-12-10">C++26</a>
+  <a href="/rust/debug/2026-12-10">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-10">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-10" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-10">READ</a>
+  <a href="/zig/write/2026-12-10">WRITE</a>
+  <a href="/zig/debug/2026-12-10" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="u8で受けた百分率の計算"
+  data-tags="generic-programming type-inference integer-overflow comptime"
+  data-concepts="anytype, 型の推論, 途中の計算のオーバーフロー, 百分率, @TypeOf, integer overflow, generic function, widening"
+  data-level="peacock"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">percent.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">percent</span>(</span>
+<span class="code-line">    part: <span class="kw">anytype</span>,</span>
+<span class="code-line">    whole: <span class="mc">@TypeOf</span>(part),</span>
+<span class="code-line">) <span class="mc">@TypeOf</span>(part) {</span>
+<span class="code-line">    <span class="kw">return</span> part * <span class="nu">100</span> / whole;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> buf: [<span class="nu">64</span>]<span class="ty">u8</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line">    <span class="kw">const</span> stdout = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = stdout.<span class="fn">writer</span>(init.io, &amp;buf);</span>
+<span class="code-line">    <span class="kw">const</span> done: <span class="ty">u8</span> = <span class="nu">3</span>;</span>
+<span class="code-line">    <span class="kw">const</span> p = <span class="fn">percent</span>(done, <span class="nu">4</span>);</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{d}%\n"</span>, .{p});</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">flush</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>percent</code> は、<code>part</code> が <code>whole</code> の何パーセントかを、小数部を切り捨てた整数で返すつもりの汎用関数です。<code>part</code> と <code>whole</code> は8ビット以上64ビット以下の同じ符号なし整数型で、<code>whole</code> は1以上、<code>part</code> は <code>whole</code> 以下です。<code>main</code> は4つの仕事のうち3つが終わったときの進み具合を表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>(何も表示せず、integer overflow の panic で止まる)</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>75%</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">percent</span>(</span>
+<span class="code-line">    part: <span class="kw">anytype</span>,</span>
+<span class="code-line">    whole: <span class="mc">@TypeOf</span>(part),</span>
+<span class="code-line">) <span class="mc">@TypeOf</span>(part) {</span>
+<span class="code-line del">    <span class="kw">return</span> <span class="chg">part * <span class="nu">100</span></span> / whole;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>anytype</code> の仮引数の型は、呼び出しのたびに渡された値の型になります。<code>done</code> は <code>u8</code> なので、<code>percent(done, 4)</code> では <code>part</code> が <code>u8</code>、<code>whole</code> も <code>@TypeOf(part)</code> で <code>u8</code> になり、<code>4</code> は <code>u8</code> へ変換されます。<code>part * 100</code> も <code>u8</code> どうしの掛け算として計算されるので、<code>3 * 100</code> の <code>300</code> は <code>u8</code> の上限 <code>255</code> を超えます。Debugビルドでは、このオーバーフローを安全検査が illegal behavior として捕まえて panic するので、<code>print</code> に着く前にプログラムが止まります。答えの <code>75</code> は <code>u8</code> に収まるのに、途中の値が収まりません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">percent</span>(</span>
+<span class="code-line">    part: <span class="kw">anytype</span>,</span>
+<span class="code-line">    whole: <span class="mc">@TypeOf</span>(part),</span>
+<span class="code-line">) <span class="mc">@TypeOf</span>(part) {</span>
+<span class="code-line ins">    <span class="kw">const</span> wide = <span class="mc">@as</span>(<span class="ty">u128</span>, part) * <span class="nu">100</span>;</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="chg"><span class="mc">@intCast</span>(wide</span> / whole<span class="chg">)</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>@as(u128, part)</code> で先に <code>u128</code> へ広げてから100を掛けます。<code>part</code> は64ビット以下の符号なし整数なので、100倍しても 2<sup>71</sup> 未満で、<code>u128</code> に収まります。<code>whole</code> で割った結果は、<code>part</code> が <code>whole</code> 以下なので100以下になり、8ビット以上の符号なし整数ならどの型にも入ります。<code>@intCast</code> は戻り値の型 <code>@TypeOf(part)</code> を結果の型として受け取り、そこへ縮めます。<code>percent(done, 4)</code> は <code>300 / 4</code> の <code>75</code> を返し、<code>75%</code> が表示されます。
+      </p>
+      <p>
+        <code>anytype</code> で書いた関数は、本体の計算の型まで呼び出し側に任せることになります。<code>u64</code> で試して動いた関数でも、<code>u8</code> で呼ばれた途端に途中の値があふれるので、範囲の広がる計算は関数の中で型を決めておきます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

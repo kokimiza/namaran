@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="clock_gettime などで得た struct timespec の差を、秒とナノ秒を別々に引いて表示したとき何が出るかを追う、C23のREADドリル。ナノ秒の差が負になる場合の繰り下がりを扱う。">
+<title>秒とナノ秒を別々に引く</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "秒とナノ秒を別々に引く" },
+      "keywords": "date-time, monotonic-clock, integer-arithmetic, format-string",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "clock_gettime などで得た struct timespec の差を、秒とナノ秒を別々に引いて表示したとき何が出るかを追う、C23のREADドリル。ナノ秒の差が負になる場合の繰り下がりを扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-10" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-10">C++26</a>
+  <a href="/rust/read/2026-12-10">Rust 2024</a>
+  <a href="/haskell/read/2026-12-10">Haskell 2010</a>
+  <a href="/zig/read/2026-12-10">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-10" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-10">WRITE</a>
+  <a href="/c/debug/2026-12-10">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="秒とナノ秒を別々に引く"
+  data-tags="date-time monotonic-clock integer-arithmetic format-string"
+  data-concepts="timespecの差, 経過時間, 繰り下がり, ナノ秒, struct timespec, elapsed time, borrow"
+  data-level="hedgehog"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">elapsed.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;time.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">show</span>(<span class="kw">struct</span> <span class="ty">timespec</span> s,</span>
+<span class="code-line">          <span class="kw">struct</span> <span class="ty">timespec</span> e) {</span>
+<span class="code-line">    <span class="ty">long</span> <span class="ty">long</span> sec = e.tv_sec - s.tv_sec;</span>
+<span class="code-line">    <span class="ty">long</span> ms =</span>
+<span class="code-line">        (e.tv_nsec - s.tv_nsec) / <span class="nu">1000000</span>;</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%lld.%03ld\n"</span>, sec, ms);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">timespec</span> s = {.tv_sec = <span class="nu">4</span>};</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">timespec</span> e = {.tv_sec = <span class="nu">6</span>};</span>
+<span class="code-line">    s.tv_nsec = <span class="nu">700000000</span>;</span>
+<span class="code-line">    e.tv_nsec = <span class="nu">50000000</span>;</span>
+<span class="code-line">    <span class="fn">show</span>(s, e);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>2.-650</samp></pre>
+      </div>
+      <p>
+        <code>struct timespec</code> は時刻を、秒の <code>tv_sec</code> と、1秒に満たない端数をナノ秒で表す <code>tv_nsec</code> の2つに分けて持ちます。<code>s</code> は4.7秒、<code>e</code> は6.05秒を表しており、本当の経過時間は1.35秒です。<code>show</code> はこの2つの欄を別々に引くので、秒の差 <code>sec</code> は <code>6 - 4</code> で <code>2</code>、ナノ秒の差は <code>50000000 - 700000000</code> で <code>-650000000</code> になります。これを <code>1000000</code> で割った <code>ms</code> は、割り切れるのでそのまま <code>-650</code> です。
+      </p>
+      <p>
+        <code>%03ld</code> は、3桁に満たない値の左を0で埋めて3桁にする指定です。<code>-650</code> は符号を含めてすでに4文字あるので埋める余地がなく、そのまま出ます。<code>%lld</code> の <code>2</code> と <code>.</code> の後ろにこれが続き、出力は <code>2.-650</code> になります。
+      </p>
+      <p>
+        端数の差が負になったときは、10進数の引き算と同じく秒から1つ借りなければなりません。秒を1減らして <code>1</code>、ナノ秒に <code>1000000000</code> を足して <code>350000000</code> とすれば、<code>1.350</code> と表示されます。このコードはその繰り下がりを書いていないため、<code>e</code> の端数が <code>s</code> の端数より小さいときだけ表示が崩れます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

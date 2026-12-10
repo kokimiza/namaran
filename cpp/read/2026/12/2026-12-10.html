@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="noexcept の付いていないムーブコンストラクタを持つ型を std::vector に1000回 push_back したとき、ムーブが何回起きるかを、再確保の回数を知らずに求めるC++26のREADドリル。">
+<title>再確保に左右されない回数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "再確保に左右されない回数" },
+      "keywords": "move-semantics, vector, exception-safety, capacity",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "noexcept の付いていないムーブコンストラクタを持つ型を std::vector に1000回 push_back したとき、ムーブが何回起きるかを、再確保の回数を知らずに求めるC++26のREADドリル。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-10">C23</a>
+  <a href="/cpp/read/2026-12-10" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-10">Rust 2024</a>
+  <a href="/haskell/read/2026-12-10">Haskell 2010</a>
+  <a href="/zig/read/2026-12-10">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-10" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-10">WRITE</a>
+  <a href="/cpp/debug/2026-12-10">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="再確保に左右されない回数"
+  data-tags="move-semantics vector exception-safety capacity"
+  data-concepts="noexceptなムーブ, vectorの再確保, move_if_noexcept, 強い例外保証, noexcept move constructor, vector reallocation, strong exception guarantee"
+  data-level="whale"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">token_moves.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Token</span> {</span>
+<span class="code-line">    <span class="kw">static</span> <span class="kw">inline</span> <span class="ty">int</span> moves = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="fn">Token</span>() = <span class="kw">default</span>;</span>
+<span class="code-line">    <span class="fn">Token</span>(<span class="kw">const</span> <span class="ty">Token</span>&amp;) = <span class="kw">default</span>;</span>
+<span class="code-line">    <span class="fn">Token</span>(<span class="ty">Token</span>&amp;&amp;) {</span>
+<span class="code-line">        ++moves;</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">Token</span>&gt; v;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">1000</span>; ++i)</span>
+<span class="code-line">        v.<span class="fn">push_back</span>(<span class="ty">Token</span>{});</span>
+<span class="code-line">    std::cout &lt;&lt; <span class="ty">Token</span>::moves &lt;&lt; <span class="st">'\n'</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>1000</samp></pre>
+      </div>
+      <p>
+        <code>vector</code> がいつ再確保し、容量をどれだけ増やすかは規格が決めておらず、処理系ごとに違います。それでも答えが1つに決まるのは、このコードでは再確保がムーブを1回も起こさないからです。<code>Token</code> のムーブコンストラクタには <code>noexcept</code> が付いていないので、例外を投げるかもしれない関数として扱われます。再確保の途中でムーブが例外を投げると、古い領域の要素はすでに中身を移されていて、元の状態に戻せません。<code>push_back</code> は例外が出たら何も変えないことを保証しているので、コピーできる型については、古い要素をコピーで新しい領域へ移します。<code>Token</code> はコピーコンストラクタを <code>= default</code> で持っているので、再確保ではコピーが使われ、<code>moves</code> は増えません。
+      </p>
+      <p>
+        残るのは、<code>push_back(Token{})</code> が一時オブジェクトを要素へ移すときのムーブで、1回の呼び出しにつき1回です。ループは1000回なので、<code>moves</code> は再確保が何回起きても <code>1000</code> になります。
+      </p>
+      <p>
+        再確保のたびに既存の要素がムーブされると考えると、容量の増え方を仮定して数えることになります。GCCのように容量を2倍ずつ増やす処理系を仮定すると、要素数1, 2, 4, …, 512 のときの再確保で計1023回が加わり、<code>2023</code> と答えることになります。この数え方が当たるのは、ムーブコンストラクタに <code>noexcept</code> を付けた場合です。そのときの出力は容量の増え方しだいで変わり、GCCでは実際に <code>2023</code> になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

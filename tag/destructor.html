@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「デストラクタ」を扱ったNamaranのコーディングドリル15問。型消去、削除関数の記録、仮想デストラクタなしの破棄、関数ポインタ、type erasure、custom deleter。">
+<meta name="description" content="「デストラクタ」を扱ったNamaranのコーディングドリル16問。ムーブ元の状態、二重解放、std::exchange、ムーブコンストラクタ、moved-from state、double close。">
 <title>デストラクタ</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/destructor">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>デストラクタ</h2>
 
   <p class="lede">
-    「デストラクタ」を扱った15問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「デストラクタ」を扱った16問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/cpp/debug/2026-12-10">C++ / DEBUG · 2026-12-10</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">ムーブ元も閉じるデストラクタ</span> <span class="past-concepts">ムーブ元の状態, 二重解放, std::exchange, ムーブコンストラクタ, moved-from state, double close, move constructor</span></li>
     <li><a href="/cpp/write/2026-12-07">C++ / WRITE · 2026-12-07</a> <span class="level" data-level="whale" role="img" aria-label="クジラ（特級）" title="クジラ（特級）"></span> <span class="past-topic">作った型で消す持ち主</span> <span class="past-concepts">型消去, 削除関数の記録, 仮想デストラクタなしの破棄, 関数ポインタ, type erasure, custom deleter, delete through base pointer</span></li>
     <li><a href="/cpp/read/2026-12-07">C++ / READ · 2026-12-07</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">protectedの~Base</span> <span class="past-concepts">protectedデストラクタ, 非仮想デストラクタ, 基底クラスポインタでのdelete, アクセス制御, protected destructor, non-virtual destructor, delete through base pointer</span></li>
     <li><a href="/cpp/debug/2026-12-07">C++ / DEBUG · 2026-12-07</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">破棄中の仮想呼び出し</span> <span class="past-concepts">デストラクタ内の仮想関数呼び出し, 破棄の順序, 動的型, 仮想デストラクタ, virtual call in destructor, destruction order, dynamic type</span></li>

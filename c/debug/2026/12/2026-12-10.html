@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="経過時間の上限と暦の上の有効期限を、どちらも単調時計の値で判定してしまったトークンの検査を直す、C23のDEBUGドリル。CLOCK_MONOTONIC と壁時計の使い分けを扱う。">
+<title>単調時計で見る有効期限</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "単調時計で見る有効期限" },
+      "keywords": "monotonic-clock, unix-time, timeout, date-time",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "経過時間の上限と暦の上の有効期限を、どちらも単調時計の値で判定してしまったトークンの検査を直す、C23のDEBUGドリル。CLOCK_MONOTONIC と壁時計の使い分けを扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-10" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-10">C++26</a>
+  <a href="/rust/debug/2026-12-10">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-10">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-10">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-10">READ</a>
+  <a href="/c/write/2026-12-10">WRITE</a>
+  <a href="/c/debug/2026-12-10" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="単調時計で見る有効期限"
+  data-tags="monotonic-clock unix-time timeout date-time"
+  data-concepts="単調時計, 壁時計, 有効期限, CLOCK_MONOTONIC, CLOCK_REALTIME, time(), token expiry, wall clock"
+  data-level="bison"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">token.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#define</span> _POSIX_C_SOURCE <span class="nu">200809L</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;time.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">time_t</span> <span class="fn">now</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">timespec</span> ts;</span>
+<span class="code-line">    <span class="fn">clock_gettime</span>(<span class="nu">CLOCK_MONOTONIC</span>, &amp;ts);</span>
+<span class="code-line">    <span class="kw">return</span> ts.tv_sec;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">bool</span> <span class="fn">valid</span>(<span class="ty">time_t</span> start, <span class="ty">time_t</span> end) {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="fn">now</span>() - start &lt;= <span class="nu">30</span> &amp;&amp;</span>
+<span class="code-line">        <span class="fn">now</span>() &lt; end;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d\n"</span>, <span class="fn">valid</span>(<span class="fn">now</span>(), <span class="nu">1700000000</span>));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>valid</code> は、トークンが使えるかを判定するつもりの関数です。発行してから30秒以内で、しかも有効期限 <code>end</code> より前なら使えるとします。<code>start</code> は発行したときの <code>now()</code> の値で、<code>end</code> はPOSIX時刻(1970年1月1日0時UTCからの秒数)です。<code>main</code> は、いま発行したばかりで、有効期限が2023年11月に切れているトークンを判定し、使えるなら <code>1</code>、使えないなら <code>0</code> を表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>1</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="ty">bool</span> <span class="fn">valid</span>(<span class="ty">time_t</span> start, <span class="ty">time_t</span> end) {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="fn">now</span>() - start &lt;= <span class="nu">30</span> &amp;&amp;</span>
+<span class="code-line del">        <span class="chg"><span class="fn">now</span></span>() &lt; end;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>now()</code> が返すのは <code>CLOCK_MONOTONIC</code> の秒です。この時計は合わせ直されることがない代わりに、起点が「過去のある時点」としか決まっておらず、Linuxでは起動した時点から数えています<sup class="fn-ref">1</sup>。起動から数日のマシンなら値は数十万程度で、2023年11月を表す <code>1700000000</code> よりずっと小さいので、<code>now() &lt; end</code> は常に成り立ちます。発行直後の <code>now() - start</code> は <code>0</code> で30以下なので、期限切れのトークンでも <code>valid</code> は <code>true</code> を返し、<code>1</code> が表示されます。
+      </p>
+      <p>
+        <code>now()</code> の中の時計を <code>CLOCK_REALTIME</code> に替えても直ったことにはなりません。期限の判定は正しくなりますが、今度は30秒の判定が壁時計で行われます。壁時計はNTPや管理者が合わせ直すと飛ぶので、発行直後に時計が1分戻されれば <code>now() - start</code> は負になって30秒を過ぎても使い続けられ、1分進められれば発行直後から使えなくなります。1つの関数に2つの判定があり、それぞれ違う時計を必要としています。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="ty">bool</span> <span class="fn">valid</span>(<span class="ty">time_t</span> start, <span class="ty">time_t</span> end) {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="fn">now</span>() - start &lt;= <span class="nu">30</span> &amp;&amp;</span>
+<span class="code-line ins">        <span class="chg"><span class="fn">time</span>(<span class="nu">nullptr</span></span>) &lt; end;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        経過時間の判定は単調時計の <code>now()</code> のまま残し、期限の判定だけを <code>time(nullptr)</code> に替えます。<code>time</code> は壁時計の現在の暦時刻を返し、POSIXの環境ではそれが <code>end</code> と同じ1970年からの秒数なので、2つの値を比べられます。いまの時刻は <code>1700000000</code> を過ぎているので <code>time(nullptr) &lt; end</code> が偽になり、<code>0</code> が表示されます。
+      </p>
+      <p>
+        どちらの時計を使うかは、比べる相手で決まります。同じプロセスの中で2回読んだ値の差を取るなら、合わせ直しで飛ばない単調時計を使います。暦の上の日時と比べるなら、起点が暦に結び付いている壁時計を使います。
+      </p>
+      <ol class="footnotes">
+        <li>POSIXは <code>CLOCK_MONOTONIC</code> の起点を決めていません。起点が起動ごとに変わりうるので、単調時計の値をファイルに保存したり、別のマシンへ送ったりして比べることもできません。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

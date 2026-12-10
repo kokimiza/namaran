@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="comptime T: type で型を受け取る汎用関数 avg に、同じ整数リテラル 3 と 4 を f64 と u32 で渡したとき何が出力されるかを追う、Zig 0.17のREADドリル。引数が T に変換されてから計算されることを扱う。">
+<title>型引数で変わる割り算</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/read/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / READ", "item": "https://namaran.jocarium.productions/zig/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / READ — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/zig/read/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "型引数で変わる割り算" },
+      "keywords": "comptime, generic-programming, type-conversion, integer-literal, division",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "comptime T: type で型を受け取る汎用関数 avg に、同じ整数リテラル 3 と 4 を f64 と u32 で渡したとき何が出力されるかを追う、Zig 0.17のREADドリル。引数が T に変換されてから計算されることを扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-10">C23</a>
+  <a href="/cpp/read/2026-12-10">C++26</a>
+  <a href="/rust/read/2026-12-10">Rust 2024</a>
+  <a href="/haskell/read/2026-12-10">Haskell 2010</a>
+  <a href="/zig/read/2026-12-10" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-10" class="active" aria-current="page">READ</a>
+  <a href="/zig/write/2026-12-10">WRITE</a>
+  <a href="/zig/debug/2026-12-10">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="型引数で変わる割り算"
+  data-tags="comptime generic-programming type-conversion integer-literal division"
+  data-concepts="comptimeの型引数, 汎用関数, 整数リテラルの型変換, comptime T: type, type coercion, comptime_int, generic function"
+  data-level="peacock"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">average.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">avg</span>(<span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>, a: <span class="ty">T</span>, b: <span class="ty">T</span>) <span class="ty">T</span> {</span>
+<span class="code-line">    <span class="kw">return</span> (a + b) / <span class="nu">2</span>;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> buf: [<span class="nu">64</span>]<span class="ty">u8</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line">    <span class="kw">const</span> stdout = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = stdout.<span class="fn">writer</span>(init.io, &amp;buf);</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{d} {d}\n"</span>, .{</span>
+<span class="code-line">        <span class="fn">avg</span>(<span class="ty">f64</span>, <span class="nu">3</span>, <span class="nu">4</span>),</span>
+<span class="code-line">        <span class="fn">avg</span>(<span class="ty">u32</span>, <span class="nu">3</span>, <span class="nu">4</span>),</span>
+<span class="code-line">    });</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">flush</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>3.5 3</samp></pre>
+      </div>
+      <p>
+        <code>avg</code> は最初の引数で型 <code>T</code> を受け取り、<code>a</code> と <code>b</code> の型をその <code>T</code> にしています。整数リテラル <code>3</code> と <code>4</code> は、それ自体は <code>comptime_int</code> という、コンパイル時にだけ存在する整数の型を持ちます。引数として渡すと、この値が仮引数の型 <code>T</code> へ変換されます(type coercion)。<code>avg(f64, 3, 4)</code> では <code>a</code> が <code>3.0</code>、<code>b</code> が <code>4.0</code> の <code>f64</code> になり、本体の <code>2</code> も <code>f64</code> の <code>2.0</code> として扱われるので、<code>(a + b) / 2</code> は浮動小数点数の割り算で <code>3.5</code> です。
+      </p>
+      <p>
+        <code>avg(u32, 3, 4)</code> では同じ <code>3</code> と <code>4</code> が <code>u32</code> になり、<code>7 / 2</code> は整数の割り算なので、小数部を切り捨てた <code>3</code> になります。<code>{d}</code> は <code>f64</code> の <code>3.5</code> を <code>3.5</code>、<code>u32</code> の <code>3</code> を <code>3</code> と表示するので、出力は <code>3.5 3</code> です。
+      </p>
+      <p>
+        呼び出し側に書いてあるのはどちらも整数の <code>3</code> と <code>4</code> なので、両方とも整数の割り算だと読むと <code>3 3</code> と答えることになります。<code>comptime T: type</code> で型を受け取る関数では、計算の型を決めるのは引数の見た目ではなく、呼び出しで渡した <code>T</code> です<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li><code>avg(i32, 3, 4)</code> を足すと、このプログラムはコンパイルできなくなります。Zigでは実行時の符号付き整数に <code>/</code> を使えず、負の数をどちらへ丸めるかを <code>@divTrunc</code> や <code>@divFloor</code> で選んで書く決まりだからです。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/read">Today</a></li>
+    <li><a href="/zig/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

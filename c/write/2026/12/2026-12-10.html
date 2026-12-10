@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="同じ瞬間に読んだ壁時計と単調時計の値の列から、壁時計が合わせ直された回数を数える関数を書く、C23のWRITEドリル。進める向きの合わせ直しも見落とさない見方を探す。">
+<title>時計の合わせ直しを数える</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "時計の合わせ直しを数える" },
+      "keywords": "monotonic-clock, date-time, invariant",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "同じ瞬間に読んだ壁時計と単調時計の値の列から、壁時計が合わせ直された回数を数える関数を書く、C23のWRITEドリル。進める向きの合わせ直しも見落とさない見方を探す。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-10" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-10">C++26</a>
+  <a href="/rust/write/2026-12-10">Rust 2024</a>
+  <a href="/haskell/write/2026-12-10">Haskell 2010</a>
+  <a href="/zig/write/2026-12-10">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-10">READ</a>
+  <a href="/c/write/2026-12-10" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-10">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="時計の合わせ直しを数える"
+  data-tags="monotonic-clock date-time invariant"
+  data-concepts="壁時計, 単調時計, 時計の合わせ直し, CLOCK_REALTIME, CLOCK_MONOTONIC, clock adjustment, wall clock offset"
+  data-level="whale"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">count_jumps.c</p>
+    <pre class="code"><code><span class="code-line"><span class="ty">int</span> <span class="fn">count_jumps</span>(<span class="kw">const</span> <span class="ty">long</span> <span class="ty">long</span>* wall,</span>
+<span class="code-line">                <span class="kw">const</span> <span class="ty">long</span> <span class="ty">long</span>* mono,</span>
+<span class="code-line">                <span class="ty">int</span> n) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    あるプログラムが、壁時計(いまの日時を表す時計)と単調時計(ある時点からの経過を数え、決して戻らない時計)を同じ瞬間に読んだ組を、読んだ順に <code>n</code> 個記録しました。<code>i</code> 番目の組の値が <code>wall[i]</code> と <code>mono[i]</code> で、単位はどちらもナノ秒です。記録している間に、壁時計が何回か合わせ直されました。合わせ直しは壁時計の値だけをその瞬間に0でない量だけ進めるか戻す操作で、隣り合う2つの記録の間に起きるのは多くても1回です。合わせ直しのない間は、2つの時計は同じ速さで進みます。合わせ直しの回数を返す <code>count_jumps</code> を書いてください。<code>n</code> は1以上で、どの値も0以上 4×10<sup>18</sup> 以下です。<code>n</code> が1なら0を返します。例では、配列の中身を <code>{…}</code> で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>wall = {100, 150, 140, 190}
+mono = {10, 60, 70, 120}
+n = 4</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>wall = {500, 900, 1000}
+mono = {0, 100, 200}
+n = 3</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>wall = {7}
+mono = {3}
+n = 1</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は記録の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="ty">int</span> <span class="fn">count_jumps</span>(<span class="kw">const</span> <span class="ty">long</span> <span class="ty">long</span>* wall,</span>
+<span class="code-line">                <span class="kw">const</span> <span class="ty">long</span> <span class="ty">long</span>* mono,</span>
+<span class="code-line">                <span class="ty">int</span> n) {</span>
+<span class="code-line ins">    <span class="ty">int</span> jumps = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">1</span>; i &lt; n; i++)</span>
+<span class="code-line ins">        <span class="kw">if</span> (wall[i] - mono[i] !=</span>
+<span class="code-line ins">            wall[i - <span class="nu">1</span>] - mono[i - <span class="nu">1</span>])</span>
+<span class="code-line ins">            jumps++;</span>
+<span class="code-line ins">    <span class="kw">return</span> jumps;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        同じ瞬間に読んだ2つの値の差 <code>wall[i] - mono[i]</code> に目を付けます。合わせ直しのない間は2つの時計が同じだけ進むので、この差は変わりません。合わせ直しは壁時計だけを動かすので、差はその量だけ変わります。そのため、隣り合う記録で差が変わった箇所を数えれば、それが合わせ直しの回数になります。隣り合う間に合わせ直しは多くても1回で、量は0でないので、変わった箇所と合わせ直しは1つずつ対応します。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        入力例1では差が <code>90, 90, 70, 70</code> と並び、3つ目で一度だけ変わるので <code>1</code> です。入力例2の差は <code>500, 800, 800</code> です。壁時計は <code>500, 900, 1000</code> と増え続けていて、値が戻った箇所はありません。それでも最初の間だけは単調時計が100しか進んでいないのに壁時計が400進んでおり、300だけ進める合わせ直しがあったと分かります。入力例3は記録が1つで比べる相手がないので、ループは1度も回らず <code>0</code> を返します。
+      </p>
+      <p>
+        <code>wall[i] &lt; wall[i - 1]</code> を数える書き方は、入力例2の進める合わせ直しを見落とします。戻す合わせ直しでも、戻した量が記録の間に進んだ時間より小さければ壁時計の値は増えて見えるので、壁時計の値だけを見ていては回数が分かりません。差の計算では、どちらの値も0以上 4×10<sup>18</sup> 以下なので、<code>wall[i] - mono[i]</code> の絶対値は 4×10<sup>18</sup> 以下に収まり、<code>long long</code> の上限(約 9.2×10<sup>18</sup>)を超えません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

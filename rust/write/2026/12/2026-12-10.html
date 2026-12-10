@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="輪になって並んだ n 個のマスで、あるマスから別のマスまで番号の増える向きに何マス進むかを usize で求める関数を書く、Rust 2024のWRITEドリル。符号なし整数の引き算が負にならないように剰余を取る。">
+<title>輪の上を進む歩数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "輪の上を進む歩数" },
+      "keywords": "modular-arithmetic, signed-unsigned, ring-buffer, integer-overflow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "輪になって並んだ n 個のマスで、あるマスから別のマスまで番号の増える向きに何マス進むかを usize で求める関数を書く、Rust 2024のWRITEドリル。符号なし整数の引き算が負にならないように剰余を取る。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-10">C23</a>
+  <a href="/cpp/write/2026-12-10">C++26</a>
+  <a href="/rust/write/2026-12-10" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-10">Haskell 2010</a>
+  <a href="/zig/write/2026-12-10">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-10">READ</a>
+  <a href="/rust/write/2026-12-10" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-10">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="輪の上を進む歩数"
+  data-tags="modular-arithmetic signed-unsigned ring-buffer integer-overflow"
+  data-concepts="剰余, 符号なし整数の引き算, 環状バッファの距離, usize underflow, modular subtraction, ring distance"
+  data-level="hedgehog"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">ring_steps.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">steps</span>(</span>
+<span class="code-line">    from: <span class="ty">usize</span>,</span>
+<span class="code-line">    to: <span class="ty">usize</span>,</span>
+<span class="code-line">    n: <span class="ty">usize</span>,</span>
+<span class="code-line">) -&gt; <span class="ty">usize</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    0から <code>n - 1</code> までの番号が付いた <code>n</code> 個のマスが、<code>n - 1</code> の次が0に戻る輪になって並んでいます。マス <code>from</code> から番号の増える向きに1マスずつ進み、マス <code>to</code> に着くまでの歩数を返す <code>steps</code> を書いてください。<code>from</code> と <code>to</code> が同じなら0を返します。<code>n</code> は1以上 10<sup>9</sup> 以下で、<code>from</code> と <code>to</code> はどちらも <code>n</code> 未満です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>steps(1, 4, 6)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>3</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>steps(5, 1, 6)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>steps(2, 2, 5)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">steps</span>(</span>
+<span class="code-line">    from: <span class="ty">usize</span>,</span>
+<span class="code-line">    to: <span class="ty">usize</span>,</span>
+<span class="code-line">    n: <span class="ty">usize</span>,</span>
+<span class="code-line">) -&gt; <span class="ty">usize</span> {</span>
+<span class="code-line ins">    (to + n - from) % n</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        歩数は <code>to - from</code> を <code>n</code> で割った余りですが、<code>usize</code> は負の値を持てません。入力例2のように <code>to</code> が <code>from</code> より小さいと、<code>1 - 5</code> の時点で範囲を外れ、デバッグビルドではパニックし、リリースビルドでは巨大な値に回り込みます。そこで先に <code>n</code> を足し、<code>to + n - from</code> としてから引きます。<code>from</code> は <code>n</code> 未満なので、この値はいつも1以上になり、引き算が負になることはありません。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>n</code> を足しても、<code>n</code> で割った余りは変わりません。入力例1では <code>4 + 6 - 1 = 9</code> で、余りは <code>3</code> です。入力例2では <code>1 + 6 - 5 = 2</code> で、そのまま <code>2</code> です。<code>to</code> と <code>from</code> が同じなら <code>n</code> になり、余りは <code>0</code> になります。足し算の途中の値は <code>to + n</code> で、大きくても 2×10<sup>9</sup> 未満なので、32ビットの <code>usize</code> でもあふれません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

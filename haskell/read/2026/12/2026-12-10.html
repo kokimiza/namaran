@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="座標の2進数の桁を1桁おきに広げ、x と y を交互に並べた整数を作る関数を、2つの座標の組について追うHaskell 2010のREADドリル。再帰と div・mod で作るMorton順序の番号を扱う。">
+<title>1桁おきに広げて重ねる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-10">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-10" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-10",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-10",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "1桁おきに広げて重ねる" },
+      "keywords": "morton-order, recursion, bit-operation, radix-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "座標の2進数の桁を1桁おきに広げ、x と y を交互に並べた整数を作る関数を、2つの座標の組について追うHaskell 2010のREADドリル。再帰と div・mod で作るMorton順序の番号を扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-10">C23</a>
+  <a href="/cpp/read/2026-12-10">C++26</a>
+  <a href="/rust/read/2026-12-10">Rust 2024</a>
+  <a href="/haskell/read/2026-12-10" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-10">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-10" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-10">WRITE</a>
+  <a href="/haskell/debug/2026-12-10">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="1桁おきに広げて重ねる"
+  data-tags="morton-order recursion bit-operation radix-conversion"
+  data-concepts="Morton順序, Z順序曲線, ビットの交互配置, 2次元座標の1次元化, Morton code, Z-order curve, bit interleaving"
+  data-level="hedgehog"
+>
+  <h2>2026-12-10</h2>
+  <div class="code-frame">
+    <p class="code-filename">Morton.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">spread</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">spread</span> <span class="nu">0</span> = <span class="nu">0</span></span>
+<span class="code-line"><span class="fn">spread</span> n = n `mod` <span class="nu">2</span> + <span class="nu">4</span> * spread (n `div` <span class="nu">2</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">morton</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">morton</span> x y = spread x + <span class="nu">2</span> * spread y</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (morton <span class="nu">3</span> <span class="nu">5</span>, morton <span class="nu">5</span> <span class="nu">3</span>)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>(39,27)</samp></pre>
+      </div>
+      <p>
+        <code>spread n</code> は、<code>n</code> を2で割った余りを一の位に置き、残りの <code>n `div` 2</code> を広げた結果を4倍して上に積みます。4倍は2進数で2桁ずらすことなので、<code>n</code> の2進数の各桁が1桁おきに並び、間に0が入ります。<code>3</code> は2進数で <code>11</code> なので、<code>spread 3</code> は <code>1 + 4 * spread 1</code> で、<code>spread 1</code> が <code>1 + 4 * spread 0</code> の <code>1</code> なので <code>5</code>(2進数で <code>101</code>)です。<code>5</code> は2進数で <code>101</code> で、<code>spread 5</code> は <code>1 + 4 * spread 2</code>、<code>spread 2</code> は <code>0 + 4 * spread 1</code> の <code>4</code> なので <code>17</code>(<code>10001</code>)になります。
+      </p>
+      <p>
+        <code>morton x y</code> は <code>spread y</code> を2倍、つまり1桁上にずらしてから <code>spread x</code> に足します。<code>spread</code> の結果は1桁おきの位置にしか1を持たないので、<code>x</code> の桁は下から数えて0, 2, 4, …番目に、<code>y</code> の桁は1, 3, 5, …番目に入り、足し算で繰り上がりは起きません。<code>morton 3 5</code> は <code>5 + 2 * 17</code> で <code>39</code>(<code>100111</code>)、<code>morton 5 3</code> は <code>17 + 2 * 5</code> で <code>27</code>(<code>11011</code>)です。<code>print</code> は組を空白なしで表示するので、出力は <code>(39,27)</code> になります。
+      </p>
+      <p>
+        <code>x</code> と <code>y</code> を入れ替えると値が変わるのは、<code>y</code> の桁だけが1つ上の位置に置かれるからです。こうして作った番号の小さい順に座標を並べると、2次元の点が1列に並び、これをMorton順序と呼びます<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>Morton順序(Morton order)は、2次元の座標の各桁を交互に並べた数の順に点を並べる方法です。並べた順に点を結ぶとZの字を繰り返す形になるので、Z順序(Z-order)とも呼びます。近い座標の点が1列の中でも近くに来やすいので、空間の索引やキャッシュの効率化に使われます。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
