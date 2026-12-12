@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2つの年月のあいだの各月の日数を並べるつもりの monthEnds が、何も表示せずに止まらなくなる不具合を直す Haskell 2010 のDEBUGドリル。iterate が作る無限リストに filter を使ったときの評価を扱う。">
+<title>止まらない月末の一覧</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "止まらない月末の一覧" },
+      "keywords": "infinite-list, laziness, date-time, infinite-loop",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2つの年月のあいだの各月の日数を並べるつもりの monthEnds が、何も表示せずに止まらなくなる不具合を直す Haskell 2010 のDEBUGドリル。iterate が作る無限リストに filter を使ったときの評価を扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-12">C23</a>
+  <a href="/cpp/debug/2026-12-12">C++26</a>
+  <a href="/rust/debug/2026-12-12">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-12" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-12">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-12">READ</a>
+  <a href="/haskell/write/2026-12-12">WRITE</a>
+  <a href="/haskell/debug/2026-12-12" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="止まらない月末の一覧"
+  data-tags="infinite-list laziness date-time infinite-loop"
+  data-concepts="無限リスト, filter と takeWhile, 遅延評価, iterate, 月末, infinite list, takeWhile, non-termination"
+  data-level="hedgehog"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">MonthEnds.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.Time.Calendar</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">type</span> <span class="ty">Month</span> = (<span class="ty">Integer</span>, <span class="ty">Int</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">next</span> <span class="op">::</span> <span class="ty">Month</span> <span class="op">-&gt;</span> <span class="ty">Month</span></span>
+<span class="code-line"><span class="fn">next</span> (y, <span class="nu">12</span>) = (y + <span class="nu">1</span>, <span class="nu">1</span>)</span>
+<span class="code-line"><span class="fn">next</span> (y, m) = (y, m + <span class="nu">1</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">monthEnds</span> <span class="op">::</span> <span class="ty">Month</span> <span class="op">-&gt;</span> <span class="ty">Month</span> <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">monthEnds</span> from to =</span>
+<span class="code-line">  map (uncurry gregorianMonthLength) $</span>
+<span class="code-line">    filter (&lt;= to) (iterate next from)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (monthEnds (<span class="nu">2023</span>, <span class="nu">11</span>) (<span class="nu">2024</span>, <span class="nu">3</span>))</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>monthEnds from to</code> は、年月 <code>from</code> から年月 <code>to</code> まで(両端を含む)の各月の日数(各月の最終日の日付)を、古い順にリストにして返すつもりの関数です。<code>gregorianMonthLength y m</code> は <code>y</code> 年 <code>m</code> 月の日数を返します。<code>main</code> は2023年11月から2024年3月までの最終日を表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>(何も表示せずに止まらない)</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[30,31,31,29,31]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">monthEnds</span> from to =</span>
+<span class="code-line">  map (uncurry gregorianMonthLength) $</span>
+<span class="code-line del">    <span class="chg">filter</span> (&lt;= to) (iterate next from)</span>
+</code></pre>
+      <p>
+        <code>iterate next from</code> は2023年11月から始まって月を1つずつ進める、終わりの無いリストです。<code>filter (&lt;= to)</code> は条件に合う要素を残しますが、リストが終わるまで次の要素を探し続けます。2024年3月までの5つの要素は順に取り出せても、6つ目を探しに行くと、2024年4月以降はどれも <code>to</code> より大きいので、条件に合う要素も、リストの終わりも永遠に来ません。<code>print</code> は5つ目の後に <code>]</code> を書くか <code>,</code> を書くかを決められず、行が終わらないので、端末には何も表示されないまま止まります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>k</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>k</var>)</span>
+          <span class="complexity-where"><var>k</var> は <code>from</code> から <code>to</code> までの月の数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">monthEnds</span> from to =</span>
+<span class="code-line">  map (uncurry gregorianMonthLength) $</span>
+<span class="code-line ins">    <span class="chg">takeWhile</span> (&lt;= to) (iterate next from)</span>
+</code></pre>
+      <p>
+        <code>takeWhile (&lt;= to)</code> は、条件に合わない要素に初めて出会った時点でリストを終わらせます。年月はタプルなので、年を先に、同じ年なら月を比べる辞書式の順序で並び、<code>iterate next from</code> は増える一方です。最初に <code>to</code> を超えた2024年4月より後に <code>to</code> 以下の要素は現れないので、そこで切っても取りこぼしはありません。結果は2023年11月から2024年3月の5か月分で、閏年の2月を含む <code>[30,31,31,29,31]</code> になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

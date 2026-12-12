@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="u64 の列をビットの表として使い、2つのハッシュ値から決まる3つの位置のビットを立てる insert を書く Rust 2024 のWRITEドリル。位置の計算があふれないこと、wrapping 演算では余りが変わること、ビットの番号から語と桁を求めることを同時に扱う。">
+<title>ビット表に3か所立てる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "ビット表に3か所立てる" },
+      "keywords": "bloom-filter, bit-operation, integer-overflow, modular-arithmetic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "u64 の列をビットの表として使い、2つのハッシュ値から決まる3つの位置のビットを立てる insert を書く Rust 2024 のWRITEドリル。位置の計算があふれないこと、wrapping 演算では余りが変わること、ビットの番号から語と桁を求めることを同時に扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-12">C23</a>
+  <a href="/cpp/write/2026-12-12">C++26</a>
+  <a href="/rust/write/2026-12-12" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-12">Haskell 2010</a>
+  <a href="/zig/write/2026-12-12">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-12">READ</a>
+  <a href="/rust/write/2026-12-12" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-12">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="ビット表に3か所立てる"
+  data-tags="bloom-filter bit-operation integer-overflow modular-arithmetic"
+  data-concepts="Bloom filter, ブルームフィルタ, ビット配列, 二重ハッシュ, u128, wrapping_add, オーバーフロー, bit array, double hashing"
+  data-level="bison"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">bloom_insert.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">insert</span>(</span>
+<span class="code-line">    bits: &amp;<span class="kw">mut</span> [<span class="ty">u64</span>],</span>
+<span class="code-line">    h1: <span class="ty">u64</span>,</span>
+<span class="code-line">    h2: <span class="ty">u64</span>,</span>
+<span class="code-line">) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>bits</code> を <var>m</var> = 64 × <code>bits.len()</code> 個のビットの表とみなします。0以上 <var>m</var> 未満の番号 <var>p</var> のビットは、<code>bits[p / 64]</code> の下から <code>p % 64</code> 番目(最下位を0番目とする)のビットです。<code>i</code> = 0, 1, 2 のそれぞれについて、<code>h1 + i × h2</code> を数学の整数として計算し、<var>m</var> で割った余りを番号とするビットを1にする <code>insert</code> を書いてください。ほかのビットは変えません。<code>bits</code> の長さは1以上で、<code>h1</code> と <code>h2</code> は <code>u64</code> のどの値でもかまいません。例では、呼び出しの前と後の <code>bits</code> の中身を16進で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>bits = [0x0], h1 = 1, h2 = 5</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>bits = [0x842]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>bits = [0x0, 0x0], h1 = 100, h2 = 30</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>bits = [0x100000004, 0x1000000000]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>bits = [0x0, 0x0, 0x0], h1 = u64::MAX, h2 = u64::MAX</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>bits = [0x8000000000000000, 0x4000000000000000, 0x2000000000000000]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">insert</span>(</span>
+<span class="code-line">    bits: &amp;<span class="kw">mut</span> [<span class="ty">u64</span>],</span>
+<span class="code-line">    h1: <span class="ty">u64</span>,</span>
+<span class="code-line">    h2: <span class="ty">u64</span>,</span>
+<span class="code-line">) {</span>
+<span class="code-line ins">    <span class="kw">let</span> m = bits.<span class="fn">len</span>() <span class="kw">as</span> <span class="ty">u128</span> * <span class="nu">64</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> i <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">3</span> {</span>
+<span class="code-line ins">        <span class="kw">let</span> p = (h1 <span class="kw">as</span> <span class="ty">u128</span></span>
+<span class="code-line ins">            + i * h2 <span class="kw">as</span> <span class="ty">u128</span>)</span>
+<span class="code-line ins">            % m;</span>
+<span class="code-line ins">        bits[(p / <span class="nu">64</span>) <span class="kw">as</span> <span class="ty">usize</span>] |=</span>
+<span class="code-line ins">            <span class="nu">1</span> &lt;&lt; (p % <span class="nu">64</span>);</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>h1 + i * h2</code> を <code>u64</code> のまま計算すると、入力例3では1回目の足し算で <code>u64</code> の範囲を超え、デバッグビルドではパニックします。あふれを避けるつもりで <code>wrapping_add</code> と <code>wrapping_mul</code> に替えると、パニックは止まりますが、結果は真の値を 2<sup>64</sup> で割った余りになり、それをさらに <var>m</var> で割っても、真の値を <var>m</var> で割った余りとは一致しません。2つが一致するのは 2<sup>64</sup> が <var>m</var> で割り切れるとき、すなわち <code>bits.len()</code> が2の累乗のときだけで、入力例1と2はそれに当たるので通ってしまいます。参考実装は、<var>m</var> と途中の値を <code>u128</code> で計算します。<code>h1 + 2 × h2</code> は 3 × 2<sup>64</sup> 未満で <code>u128</code> に収まるので、余りは問題の定義どおりになります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        番号 <code>p</code> のビットは、<code>p / 64</code> 番目の語の <code>p % 64</code> 番目なので、<code>1 &lt;&lt; (p % 64)</code> を <code>|=</code> で重ねます。<code>1</code> の型は左辺の要素から <code>u64</code> に決まり、シフト量は64未満なのであふれません。入力例3では <var>m</var> = 192 で、<code>u64::MAX</code> を192で割った余りは63なので、3つの番号は63、126、189になり、それぞれ0番目の語の63番目、1番目の語の62番目、2番目の語の61番目のビットです。wrapping 演算で計算すると、<code>i</code> = 1 の番号が62になり、1番目の語ではなく0番目の語にビットが立ちます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

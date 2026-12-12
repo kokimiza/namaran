@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Unix時間の秒数から曜日を求める関数 weekday を書くC++26のWRITEドリル。Unix時間の1日がちょうど86400秒であることと、1970年1月1日の曜日から、割り算と剰余だけで曜日を出す。">
+<title>Unix時間から曜日</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "Unix時間から曜日" },
+      "keywords": "unix-time, date-time, division, modular-arithmetic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Unix時間の秒数から曜日を求める関数 weekday を書くC++26のWRITEドリル。Unix時間の1日がちょうど86400秒であることと、1970年1月1日の曜日から、割り算と剰余だけで曜日を出す。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-12">C23</a>
+  <a href="/cpp/write/2026-12-12" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-12">Rust 2024</a>
+  <a href="/haskell/write/2026-12-12">Haskell 2010</a>
+  <a href="/zig/write/2026-12-12">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-12">READ</a>
+  <a href="/cpp/write/2026-12-12" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-12">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="Unix時間から曜日"
+  data-tags="unix-time date-time division modular-arithmetic"
+  data-concepts="Unix時間, 曜日の計算, エポック, 86400秒, うるう秒, day of week, Unix epoch, leap seconds"
+  data-level="hedgehog"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">weekday.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="ty">int</span> <span class="fn">weekday</span>(std::<span class="ty">int64_t</span> t) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    Unix時間 <code>t</code>(1970年1月1日0時0分0秒 UTC からの経過秒数)を受け取り、UTC でのその日の曜日を、日曜を <code>0</code>、月曜を <code>1</code>、……、土曜を <code>6</code> とする番号で返す <code>weekday</code> を書いてください。1970年1月1日は木曜日です。<code>t</code> は0以上です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>weekday(0)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>4</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>weekday(2'147'483'647)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>weekday(86'399)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>4</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="ty">int</span> <span class="fn">weekday</span>(std::<span class="ty">int64_t</span> t) {</span>
+<span class="code-line ins">    <span class="kw">return</span> (t / <span class="nu">86'400</span> + <span class="nu">4</span>) % <span class="nu">7</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        Unix時間はうるう秒を数えないので、どの日もちょうど86400秒です<sup class="fn-ref">1</sup>。そのため <code>t / 86'400</code> が1970年1月1日から数えた日数になり、0日目は木曜日なので、曜日の番号は日数に4を足して7で割った余りです。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        入力例1は0日目で、<code>(0 + 4) % 7</code> の4、木曜日です。入力例3の86399秒は1日目に入る1秒前なので、割り算の切り捨てでまだ0日目になり、同じく4です。入力例2の2147483647秒は24855日目で、<code>24859 % 7</code> は2、2038年1月19日の火曜日です。<code>t</code> が <code>std::int64_t</code> の最大値でも、86400で割ってから4を足すので、途中の値があふれることはありません。<code>t</code> を0以上に限ったのは、負の <code>t</code> では <code>/</code> と <code>%</code> が0の向きに切り捨てるため、この式のままでは1970年より前の曜日が出ないからです。
+      </p>
+      <ol class="footnotes">
+        <li>うるう秒は、地球の自転とのずれを直すためにUTCへ挿入される1秒です。POSIX は Unix時間を「日数 × 86400 + その日の秒数」と定めており、うるう秒の1秒には独自の値を割り当てません。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

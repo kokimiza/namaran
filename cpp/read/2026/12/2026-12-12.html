@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2038年1月19日の直後を表すUnix時間を std::int32_t へ static_cast したとき何が表示されるかを問うC++26のREADドリル。範囲外の値を符号付き整数型へ変換したときの結果を扱う。">
+<title>32ビットに戻した秒数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "32ビットに戻した秒数" },
+      "keywords": "unix-time, narrowing-conversion, twos-complement, integer-overflow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2038年1月19日の直後を表すUnix時間を std::int32_t へ static_cast したとき何が表示されるかを問うC++26のREADドリル。範囲外の値を符号付き整数型へ変換したときの結果を扱う。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-12">C23</a>
+  <a href="/cpp/read/2026-12-12" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-12">Rust 2024</a>
+  <a href="/haskell/read/2026-12-12">Haskell 2010</a>
+  <a href="/zig/read/2026-12-12">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-12" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-12">WRITE</a>
+  <a href="/cpp/debug/2026-12-12">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="32ビットに戻した秒数"
+  data-tags="unix-time narrowing-conversion twos-complement integer-overflow"
+  data-concepts="2038年問題, Unix時間, int32_t, 縮小変換, 2の補数, year 2038 problem, epoch seconds, static_cast"
+  data-level="hedgehog"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">wrap.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">int64_t</span> now = <span class="nu">2'147'483'647</span>;</span>
+<span class="code-line">    <span class="kw">auto</span> saved =</span>
+<span class="code-line">        <span class="kw">static_cast</span>&lt;std::<span class="ty">int32_t</span>&gt;(now + <span class="nu">1</span>);</span>
+<span class="code-line">    std::<span class="fn">println</span>(<span class="st">"{}"</span>, saved);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>-2147483648
+</samp></pre>
+      </div>
+      <p>
+        <code>now + 1</code> は <code>std::int64_t</code> で計算されるので、2147483648 のままあふれずに求まります。この値は <code>std::int32_t</code> の最大値 2147483647(2<sup>31</sup> - 1)を1つ超えています。C++20 からは、範囲外の値を符号付き整数型へ変換した結果も規格で決まっていて、変換先のビット数を <var>N</var> とすると、元の値と 2<sup><var>N</var></sup> の倍数だけ違う、変換先で表せる唯一の値になります。2147483648 から 2<sup>32</sup> を引いた -2147483648 は <code>std::int32_t</code> で表せるので、<code>saved</code> はこの値になります。ビットで見ると、上位32ビットを捨てて残った下位32ビットを2の補数として読み直したものです。
+      </p>
+      <p>
+        Unix時間は1970年1月1日0時0分0秒(UTC)からの秒数で、2147483647 は2038年1月19日3時14分7秒に当たります。その1秒後を32ビットに入れると、-2147483648 秒の1901年12月13日20時45分52秒に戻ってしまいます。時刻を符号付き32ビットで持つプログラムが2038年に壊れるのはこのためです。C++17 までは、この変換の結果は処理系定義でした<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>C++17 までの規格は、範囲外の値を符号付き整数型へ変換した結果を処理系定義としていました。C++20 で符号付き整数の表現が2の補数に限られ、変換の結果も上のように決まりました。主要な処理系は、それ以前から同じ結果を返していました。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

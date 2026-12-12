@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2人の手の組を switch で判定する関数 judge を書くC23のWRITEドリル。switch は1つの整数でしか分岐できないので、組を差の剰余という1つの値にまとめ、負の数に対する % の結果にも気を付ける。">
+<title>じゃんけんをswitchで</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "じゃんけんをswitchで" },
+      "keywords": "switch, enum, modular-arithmetic, division",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2人の手の組を switch で判定する関数 judge を書くC23のWRITEドリル。switch は1つの整数でしか分岐できないので、組を差の剰余という1つの値にまとめ、負の数に対する % の結果にも気を付ける。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-12" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-12">C++26</a>
+  <a href="/rust/write/2026-12-12">Rust 2024</a>
+  <a href="/haskell/write/2026-12-12">Haskell 2010</a>
+  <a href="/zig/write/2026-12-12">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-12">READ</a>
+  <a href="/c/write/2026-12-12" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-12">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="じゃんけんをswitchで"
+  data-tags="switch enum modular-arithmetic division"
+  data-concepts="switch文, じゃんけん, 剰余, 負の数の剰余, 列挙型, rock paper scissors, modulo of negative numbers, switch on tuple"
+  data-level="peacock"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">judge.c</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">enum</span> <span class="ty">hand</span> { <span class="nu">ROCK</span>, <span class="nu">SCISSORS</span>, <span class="nu">PAPER</span> };</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">judge</span>(<span class="kw">enum</span> <span class="ty">hand</span> a, <span class="kw">enum</span> <span class="ty">hand</span> b) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    じゃんけんの手 <code>a</code> と <code>b</code> を受け取り、<code>a</code> の勝ちなら <code>1</code>、<code>b</code> の勝ちなら <code>-1</code>、あいこなら <code>0</code> を返す <code>judge</code> を書いてください。<code>ROCK</code>(グー)は <code>SCISSORS</code>(チョキ)に、<code>SCISSORS</code> は <code>PAPER</code>(パー)に、<code>PAPER</code> は <code>ROCK</code> に勝ちます。<code>a</code> と <code>b</code> は3つの列挙子のどれかです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>judge(ROCK, SCISSORS)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>judge(PAPER, SCISSORS)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>-1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>judge(ROCK, ROCK)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">enum</span> <span class="ty">hand</span> { <span class="nu">ROCK</span>, <span class="nu">SCISSORS</span>, <span class="nu">PAPER</span> };</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">judge</span>(<span class="kw">enum</span> <span class="ty">hand</span> a, <span class="kw">enum</span> <span class="ty">hand</span> b) {</span>
+<span class="code-line ins">    <span class="kw">switch</span> ((b - a + <span class="nu">3</span>) % <span class="nu">3</span>) {</span>
+<span class="code-line ins">        <span class="kw">case</span> <span class="nu">1</span>:</span>
+<span class="code-line ins">            <span class="kw">return</span> <span class="nu">1</span>;</span>
+<span class="code-line ins">        <span class="kw">case</span> <span class="nu">2</span>:</span>
+<span class="code-line ins">            <span class="kw">return</span> -<span class="nu">1</span>;</span>
+<span class="code-line ins">        <span class="kw">default</span>:</span>
+<span class="code-line ins">            <span class="kw">return</span> <span class="nu">0</span>;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        組 <code>(a, b)</code> は9通りあります。組をそのまま照合できる言語なら9通りを並べて書けますが、C の <code>switch</code> が受け取れるのは1つの整数だけで、<code>case</code> に書けるのも整数の定数だけです。そこで、9通りを勝敗の決まる3通りに落とす1つの整数を作ります。列挙子は <code>ROCK</code> が0、<code>SCISSORS</code> が1、<code>PAPER</code> が2で、どの手も番号が1つ大きい手(<code>PAPER</code> の次は <code>ROCK</code> に戻る)に勝ちます。したがって <code>b - a</code> を3で割った余りが1なら <code>a</code> の勝ち、2なら <code>b</code> の勝ち、0ならあいこです。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>b - a</code> は -2 から 2 までの値をとります。C の <code>%</code> は商を0の向きに切り捨てるので、左の値が負なら余りも0以下になり、<code>(b - a) % 3</code> のままでは入力例2の <code>1 - 2</code> が <code>-1</code> になって、どの <code>case</code> にも当たりません。先に3を足しておけば左の値は1から5の正の数になり、余りは0、1、2のどれかに収まります。入力例1は <code>(1 - 0 + 3) % 3</code> で1、入力例2は <code>(1 - 2 + 3) % 3</code> で2、入力例3は0なので <code>default</code> に行きます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

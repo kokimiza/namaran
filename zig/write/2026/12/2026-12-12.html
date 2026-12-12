@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="スライスの中で最初に現れる負の数の位置を、無ければ null を返す firstNegative を書く Zig 0.17 のWRITEドリル。for を式として使い、break で値を返し、else 節で見つからなかった場合の値を返す。">
+<title>最初の負の数の位置</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "最初の負の数の位置" },
+      "keywords": "loop, expression, continue-break, optional",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "スライスの中で最初に現れる負の数の位置を、無ければ null を返す firstNegative を書く Zig 0.17 のWRITEドリル。for を式として使い、break で値を返し、else 節で見つからなかった場合の値を返す。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-12">C23</a>
+  <a href="/cpp/write/2026-12-12">C++26</a>
+  <a href="/rust/write/2026-12-12">Rust 2024</a>
+  <a href="/haskell/write/2026-12-12">Haskell 2010</a>
+  <a href="/zig/write/2026-12-12" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-12">READ</a>
+  <a href="/zig/write/2026-12-12" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-12">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="最初の負の数の位置"
+  data-tags="loop expression continue-break optional"
+  data-concepts="for の else 節, break で値を返す, ループ式, optional, for else, break with value, labeled loop expression"
+  data-level="hedgehog"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">first_negative.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">firstNegative</span>(xs: []<span class="kw">const</span> <span class="ty">i32</span>) ?<span class="ty">usize</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    スライス <code>xs</code> の中で最初に現れる負の数の添字を返す <code>firstNegative</code> を書いてください。負の数が無いとき(<code>xs</code> が空のときを含む)は <code>null</code> を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>firstNegative(&amp;.{ 3, 0, -1, -5 })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>firstNegative(&amp;.{ 4, 7 })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>firstNegative(&amp;.{})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>xs</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">firstNegative</span>(xs: []<span class="kw">const</span> <span class="ty">i32</span>) ?<span class="ty">usize</span> {</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="kw">for</span> (xs, <span class="nu">0</span>..) |x, i| {</span>
+<span class="code-line ins">        <span class="kw">if</span> (x &lt; <span class="nu">0</span>) <span class="kw">break</span> i;</span>
+<span class="code-line ins">    } <span class="kw">else</span> <span class="nu">null</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        Zig の <code>for</code> と <code>while</code> は値を持つ式にできます。<code>break i</code> はループを抜けると同時に、ループ式全体の値を <code>i</code> にします。<code>else</code> 節は、<code>break</code> を通らずにループが最後まで回ったときだけ評価され、その値がループ式の値になります。そこで <code>return for (...) {...} else null;</code> と書けば、見つかった添字か <code>null</code> のどちらかが、そのまま戻り値の <code>?usize</code> になります。<code>for (xs, 0..)</code> は要素と、0から数えた添字を並べて受け取る書き方です。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        入力例1では、3と0を素通りし、添字2の <code>-1</code> で <code>break 2</code> になります。入力例2は最後まで負の数が無く、入力例3は本体を一度も実行しませんが、どちらも <code>break</code> を通らないので <code>else</code> 節の <code>null</code> が値になります。ループの外に結果用の <code>var</code> を置いて書き換える必要が無いので、見つかったかどうかを覚えるフラグも要りません。<code>else</code> を書き忘れると、ループ式の値が <code>break</code> の無い経路で決まらず、コンパイルエラーになります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「Unix時間」を扱ったNamaranのコーディングドリル2問。単調時計、壁時計、有効期限、CLOCK_MONOTONIC、CLOCK_REALTIME、time()。">
+<meta name="description" content="「Unix時間」を扱ったNamaranのコーディングドリル5問。Unix時間、曜日の計算、エポック、86400秒、うるう秒、day of week。">
 <title>Unix時間</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/unix-time">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>Unix時間</h2>
 
   <p class="lede">
-    「Unix時間」を扱った2問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「Unix時間」を扱った5問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/cpp/write/2026-12-12">C++ / WRITE · 2026-12-12</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">Unix時間から曜日</span> <span class="past-concepts">Unix時間, 曜日の計算, エポック, 86400秒, うるう秒, day of week, Unix epoch, leap seconds</span></li>
+    <li><a href="/cpp/read/2026-12-12">C++ / READ · 2026-12-12</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">32ビットに戻した秒数</span> <span class="past-concepts">2038年問題, Unix時間, int32_t, 縮小変換, 2の補数, year 2038 problem, epoch seconds, static_cast</span></li>
+    <li><a href="/cpp/debug/2026-12-12">C++ / DEBUG · 2026-12-12</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">日数×86400のあふれ</span> <span class="past-concepts">2038年問題, Unix時間, int同士の掛け算, 符号付きオーバーフロー, int64_t, year 2038 problem, signed overflow, multiplication type</span></li>
     <li><a href="/c/debug/2026-12-10">C / DEBUG · 2026-12-10</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">単調時計で見る有効期限</span> <span class="past-concepts">単調時計, 壁時計, 有効期限, CLOCK_MONOTONIC, CLOCK_REALTIME, time(), token expiry, wall clock</span></li>
     <li><a href="/c/debug/2026-10-24">C / DEBUG · 2026-10-24</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">ナノ秒の差をdoubleで</span> <span class="past-concepts">2^53, 倍精度で表せる整数, 桁落ち, ナノ秒タイムスタンプ, nanosecond timestamp, catastrophic cancellation, int64 to double</span></li>
   </ul>

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="月末の日付なら加算後も月末にし、それ以外は日を月の日数で切り詰める addMonth を、1月28日から2回続けて適用した結果を2023年と2024年で比べる Haskell 2010 のREADドリル。月末の判定と閏年と iterate の添字が絡む。">
+<title>月末に吸い付く月の加算</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "月末に吸い付く月の加算" },
+      "keywords": "date-time, leap-year, infinite-list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "月末の日付なら加算後も月末にし、それ以外は日を月の日数で切り詰める addMonth を、1月28日から2回続けて適用した結果を2023年と2024年で比べる Haskell 2010 のREADドリル。月末の判定と閏年と iterate の添字が絡む。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-12">C23</a>
+  <a href="/cpp/read/2026-12-12">C++26</a>
+  <a href="/rust/read/2026-12-12">Rust 2024</a>
+  <a href="/haskell/read/2026-12-12" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-12">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-12" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-12">WRITE</a>
+  <a href="/haskell/debug/2026-12-12">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="月末に吸い付く月の加算"
+  data-tags="date-time leap-year infinite-list"
+  data-concepts="月末の日付加算, 月の加算, 閏年, iterate, gregorianMonthLength, end of month, add months, month-end rule"
+  data-level="bison"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">MonthEnd.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.Time.Calendar</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">type</span> <span class="ty">Date</span> = (<span class="ty">Integer</span>, <span class="ty">Int</span>, <span class="ty">Int</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">addMonth</span> <span class="op">::</span> <span class="ty">Date</span> <span class="op">-&gt;</span> <span class="ty">Date</span></span>
+<span class="code-line"><span class="fn">addMonth</span> (y, m, d)</span>
+<span class="code-line">  | d == len y m = (y', m', len y' m')</span>
+<span class="code-line">  | otherwise = (y', m', min d (len y' m'))</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  len = gregorianMonthLength</span>
+<span class="code-line">  (y', m')</span>
+<span class="code-line">    | m == <span class="nu">12</span> = (y + <span class="nu">1</span>, <span class="nu">1</span>)</span>
+<span class="code-line">    | otherwise = (y, m + <span class="nu">1</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = <span class="kw">do</span></span>
+<span class="code-line">  print (iterate addMonth (<span class="nu">2023</span>, <span class="nu">1</span>, <span class="nu">28</span>) !! <span class="nu">2</span>)</span>
+<span class="code-line">  print (iterate addMonth (<span class="nu">2024</span>, <span class="nu">1</span>, <span class="nu">28</span>) !! <span class="nu">2</span>)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>(2023,3,31)
+(2024,3,28)
+</samp></pre>
+      </div>
+      <p>
+        <code>gregorianMonthLength y m</code> は <code>y</code> 年 <code>m</code> 月の日数を返します。<code>addMonth</code> は翌月の同じ日を返す関数で、日がその月の最終日なら翌月も最終日にし、そうでなければ翌月の日数で切り詰めます。<code>iterate addMonth d</code> は <code>[d, addMonth d, addMonth (addMonth d), ...]</code> という無限リストで、<code>!! 2</code> は先頭を0番として2番目の要素で、<code>addMonth</code> を2回適用した値です。
+      </p>
+      <p>
+        2023年は閏年ではないので、1月28日の翌月は2月28日になります。28日は1月の最終日ではないので、1回目は2番目の腕で <code>min 28 28</code> の28日です。ところが2023年の2月28日は2月の最終日なので、2回目は1番目の腕に入り、3月の最終日の31日になります。2024年は閏年で2月が29日まであり、2月28日は最終日ではありません。2回目も2番目の腕で、3月28日のままです。
+      </p>
+      <p>
+        月末の規則だけを見ると、1月28日は月末ではないので、2023年も3月28日と答えたくなります。閏年を忘れると、2024年の2月28日も月末に見えて3月31日と答えます。<code>!! 2</code> を1回の適用と数えると、2月の日付を答えることになります。同じ1月28日から始めても、2月28日が月末になる年だけ結果が変わるのは、1回目の結果が「元は月末ではなかった」という情報を持たず、2回目の <code>addMonth</code> はその日付だけを見て規則を当てはめるからです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

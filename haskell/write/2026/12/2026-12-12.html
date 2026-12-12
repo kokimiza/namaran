@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="日付に n か月を足し、その月に同じ日が無ければ月末に切り詰める addMonths を書く Haskell 2010 のWRITEドリル。n が負で年をまたぐときも正しく動くよう、月を通し番号にして divMod で年と月に戻す。">
+<title>負の月数も足せる月の加算</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-12">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-12" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-12",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-12",
+      "datePublished": "2026-12-12",
+      "dateModified": "2026-12-12",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "負の月数も足せる月の加算" },
+      "keywords": "date-time, division, modular-arithmetic, tuple",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "日付に n か月を足し、その月に同じ日が無ければ月末に切り詰める addMonths を書く Haskell 2010 のWRITEドリル。n が負で年をまたぐときも正しく動くよう、月を通し番号にして divMod で年と月に戻す。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-12">C23</a>
+  <a href="/cpp/write/2026-12-12">C++26</a>
+  <a href="/rust/write/2026-12-12">Rust 2024</a>
+  <a href="/haskell/write/2026-12-12" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-12">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-12">READ</a>
+  <a href="/haskell/write/2026-12-12" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-12">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="負の月数も足せる月の加算"
+  data-tags="date-time division modular-arithmetic tuple"
+  data-concepts="月の加算, 月末への切り詰め, divMod, 負の月数, 年またぎ, add months, clamp to end of month, floor division"
+  data-level="peacock"
+>
+  <h2>2026-12-12</h2>
+  <div class="code-frame">
+    <p class="code-filename">AddMonths.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.Time.Calendar</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">type</span> <span class="ty">Date</span> = (<span class="ty">Integer</span>, <span class="ty">Int</span>, <span class="ty">Int</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">addMonths</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Date</span> <span class="op">-&gt;</span> <span class="ty">Date</span></span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    日付 <code>(y, m, d)</code>(<code>y</code> 年 <code>m</code> 月 <code>d</code> 日)の <code>n</code> か月後の日付を返す <code>addMonths</code> を書いてください。結果の月に <code>d</code> 日が無いときは、その月の最終日にします。<code>n</code> は0でも負でもよく、負なら <code>-n</code> か月前です。入力の日付は正しい日付とし、年は0以下になってもかまいません。<code>y</code> 年 <code>m</code> 月の日数は <code>gregorianMonthLength y m</code> で得られます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>addMonths 1 (2025, 1, 31)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>(2025,2,28)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>addMonths (-13) (2024, 3, 31)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>(2023,2,28)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>addMonths (-1) (2025, 1, 15)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>(2024,12,15)</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(log <var>y</var> + log <var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(log <var>y</var> + log <var>n</var>)</span>
+        <span class="complexity-where"><var>y</var> は年の絶対値、<var>n</var> は足す月数の絶対値</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.Time.Calendar</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">type</span> <span class="ty">Date</span> = (<span class="ty">Integer</span>, <span class="ty">Int</span>, <span class="ty">Int</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">addMonths</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Date</span> <span class="op">-&gt;</span> <span class="ty">Date</span></span>
+<span class="code-line ins"><span class="fn">addMonths</span> n (y, m, d) = (y', m', min d len)</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  total = y * <span class="nu">12</span> + toInteger (m - <span class="nu">1</span>) + n</span>
+<span class="code-line ins">  (y', k) = total `divMod` <span class="nu">12</span></span>
+<span class="code-line ins">  m' = fromInteger k + <span class="nu">1</span></span>
+<span class="code-line ins">  len = gregorianMonthLength y' m'</span>
+</code></pre>
+      </div>
+      <p>
+        年と月を別々に動かすと、何年繰り上げるか、繰り下げるかの場合分けが要ります。そこで西暦0年1月を0番とする月の通し番号 <code>y * 12 + (m - 1)</code> に直してから <code>n</code> を足し、12で割った商を年、余りに1を足したものを月に戻します。<code>divMod</code> は商を負の無限大の向きに切り捨てるので、余りはいつも0以上11以下になり、<code>n</code> が負で年をまたいでも月は1から12に収まります。最後に <code>min d len</code> で、結果の月の日数に切り詰めます。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+      <p>
+        入力例2では、通し番号が 2024 × 12 + 2 - 13 = 24277 で、12で割ると商2023、余り1なので2023年2月になり、31日は28日に切り詰められます。入力例3は 2025 × 12 + 0 - 1 = 24299 で、商2024、余り11なので2024年12月です。<code>quotRem</code> を使うと、通し番号が負になる紀元前の日付で商が0の向きに切り捨てられ、余りが負になって月が0以下になります。年と <code>n</code> は <code>Integer</code> で、<code>m</code> を足す前に <code>toInteger</code> で広げているので、どれほど大きな年や月数でもあふれません。計算量の対数は、<code>Integer</code> の桁数に比例する掛け算と割り算の手間です。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
