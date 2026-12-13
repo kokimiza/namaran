@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="anytype で受けた整数の1のビットを右シフトしながら数える関数が、負の i8 でパニックする欠陥を直すドリル。符号付き整数の右シフトは上位を符号ビットで埋める。2026-12-13のZig DEBUG。">
+<title>1のビットを数えるループ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "1のビットを数えるループ" },
+      "keywords": "bit-operation, generic-programming, twos-complement, integer-overflow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "anytype で受けた整数の1のビットを右シフトしながら数える関数が、負の i8 でパニックする欠陥を直すドリル。符号付き整数の右シフトは上位を符号ビットで埋める。2026-12-13のZig DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-13">C23</a>
+  <a href="/cpp/debug/2026-12-13">C++26</a>
+  <a href="/rust/debug/2026-12-13">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-13">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-13" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-13">READ</a>
+  <a href="/zig/write/2026-12-13">WRITE</a>
+  <a href="/zig/debug/2026-12-13" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="1のビットを数えるループ"
+  data-tags="bit-operation generic-programming twos-complement integer-overflow"
+  data-concepts="anytype, 右シフト, 算術シフト, arithmetic shift, 符号付き整数, 1のビットの個数, population count, @bitCast"
+  data-level="peacock"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">ones.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">ones</span>(x: <span class="kw">anytype</span>) <span class="ty">u8</span> {</span>
+<span class="code-line">    <span class="kw">var</span> v = x;</span>
+<span class="code-line">    <span class="kw">var</span> n: <span class="ty">u8</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (v != <span class="nu">0</span>) : (v &gt;&gt;= <span class="nu">1</span>) {</span>
+<span class="code-line">        <span class="kw">if</span> (v &amp; <span class="nu">1</span> == <span class="nu">1</span>) n += <span class="nu">1</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> n;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>ones</code> は、64ビット以下の整数型の値を受け取り、その値の2進表現(負の数は2の補数)に含まれる1のビットの個数を返すつもりの関数です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>ones(@as(i8, -2))</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（integer overflow でパニックして止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">var</span> v = x;</span>
+<span class="code-line"><span class="kw">var</span> n: <span class="ty">u8</span> = <span class="nu">0</span>;</span>
+<span class="code-line"><span class="kw">while</span> (v != <span class="nu">0</span>) : (v &gt;&gt;= <span class="nu">1</span>) {</span>
+<span class="code-line">    <span class="kw">if</span> (v &amp; <span class="nu">1</span> == <span class="nu">1</span>) n += <span class="nu">1</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>x</code> は <code>anytype</code> なので、<code>v</code> は <code>x</code> と同じ <code>i8</code> になります。Zig の符号付き整数の <code>&gt;&gt;</code> は、空いた上位のビットを符号ビットで埋めます。−2 は2進で <code>1111 1110</code> で、1回ずらすと <code>1111 1111</code> の −1 になり、そこから何度ずらしても −1 のままです。<code>v</code> が 0 にならないのでループは終わらず、<code>v &amp; 1 == 1</code> が成り立つたびに <code>n</code> を増やし、256回目の加算で <code>u8</code> の <code>n</code> があふれます。
+      </p>
+      <p>
+        Debug ビルドの安全検査は、このあふれを illegal behavior として止めます。パニックが指すのは <code>n += 1</code> の行ですが、原因はシフトの側にあります。符号なしの型や 0 以上の値で試している間は、上位に 0 が入って <code>v</code> がいずれ 0 になるので、この欠陥は見つかりません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>b</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>b</var> は <code>x</code> の型のビット数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> bits = <span class="mc">@bitSizeOf</span>(<span class="mc">@TypeOf</span>(x));</span>
+<span class="code-line ins"><span class="kw">const</span> <span class="ty">U</span> = <span class="mc">@Int</span>(.unsigned, bits);</span>
+<span class="code-line ins"><span class="kw">var</span> v<span class="chg">: <span class="ty">U</span> = <span class="mc">@bitCast</span>(x)</span>;</span>
+<span class="code-line"><span class="kw">var</span> n: <span class="ty">u8</span> = <span class="nu">0</span>;</span>
+<span class="code-line"><span class="kw">while</span> (v != <span class="nu">0</span>) : (v &gt;&gt;= <span class="nu">1</span>) {</span>
+<span class="code-line">    <span class="kw">if</span> (v &amp; <span class="nu">1</span> == <span class="nu">1</span>) n += <span class="nu">1</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>@Int(.unsigned, bits)</code> は <code>x</code> と同じビット数の符号なし整数型で、<code>@bitCast</code> は <code>x</code> のビットの並びを変えずにその型として読み替えます。符号なしの <code>&gt;&gt;</code> は上位に 0 を入れるので、<code>v</code> は多くてもビット数の回数で 0 になります。ビットの並びは変わらないので、1の個数もそのままです。−2 は <code>u8</code> の 254 になり、7 を返します。64ビット以下なら個数は 64 以下で、<code>u8</code> に収まります<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>1のビットを数える組み込み関数 <code>@popCount</code> もあり、本体を <code>return @popCount(x);</code> の1行にできます。<code>@popCount</code> は符号付き整数でもビットの並びをそのまま数えます。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

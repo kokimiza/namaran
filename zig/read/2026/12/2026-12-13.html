@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="comptime T: type で型を受ける汎用関数に同じ 7 を渡したとき、T が f64 か u8 かで割り算の結果がどう変わるかを読むドリル。2026-12-13のZig READ。">
+<title>型を渡して半分にする</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/read/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / READ", "item": "https://namaran.jocarium.productions/zig/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / READ — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/zig/read/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "型を渡して半分にする" },
+      "keywords": "comptime, generic-programming, division",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "comptime T: type で型を受ける汎用関数に同じ 7 を渡したとき、T が f64 か u8 かで割り算の結果がどう変わるかを読むドリル。2026-12-13のZig READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-13">C23</a>
+  <a href="/cpp/read/2026-12-13">C++26</a>
+  <a href="/rust/read/2026-12-13">Rust 2024</a>
+  <a href="/haskell/read/2026-12-13">Haskell 2010</a>
+  <a href="/zig/read/2026-12-13" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-13" class="active" aria-current="page">READ</a>
+  <a href="/zig/write/2026-12-13">WRITE</a>
+  <a href="/zig/debug/2026-12-13">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="型を渡して半分にする"
+  data-tags="comptime generic-programming division"
+  data-concepts="comptime, 型引数, comptime T: type, 汎用関数, generic function, 整数の割り算, 浮動小数点数の割り算"
+  data-level="hedgehog"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">half.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">half</span>(<span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>, x: <span class="ty">T</span>) <span class="ty">T</span> {</span>
+<span class="code-line">    <span class="kw">return</span> x / <span class="nu">2</span>;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> buf: [<span class="nu">64</span>]<span class="ty">u8</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line">    <span class="kw">const</span> stdout = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = stdout.<span class="fn">writer</span>(init.io, &amp;buf);</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{d} {d}\n"</span>, .{</span>
+<span class="code-line">        <span class="fn">half</span>(<span class="ty">f64</span>, <span class="nu">7</span>),</span>
+<span class="code-line">        <span class="fn">half</span>(<span class="ty">u8</span>, <span class="nu">7</span>),</span>
+<span class="code-line">    });</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">flush</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>3.5 3
+</samp></pre>
+      </div>
+      <p>
+        <code>half</code> の <code>x</code> の型は <code>T</code> で、<code>T</code> には呼び出しで渡した型が入ります。<code>half(f64, 7)</code> では整数リテラルの 7 が <code>f64</code> の 7.0 に変換され、<code>x / 2</code> も <code>f64</code> の割り算になるので 3.5 です。<code>half(u8, 7)</code> では 7 は <code>u8</code> になり、符号なし整数の <code>/</code> は商の小数部分を切り捨てるので 3 です。
+      </p>
+      <p>
+        本体はどちらも同じ <code>x / 2</code> ですが、<code>half</code> は渡された <code>T</code> ごとに別の関数として型検査とコード生成が行われ、<code>/</code> が整数の割り算になるか小数の割り算になるかは <code>T</code> で決まります。<code>{d}</code> は <code>f64</code> の 3.5 を <code>3.5</code>、<code>u8</code> の 3 を <code>3</code> と10進で書きます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/read">Today</a></li>
+    <li><a href="/zig/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

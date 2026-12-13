@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="maximum に渡すリストの先頭に Nothing を足すと、空のリストでも結果が出る理由を、Maybe の大小の順序から読むドリル。2026-12-13のHaskell READ。">
+<title>Nothingから始める最大値</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "Nothingから始める最大値" },
+      "keywords": "maybe, typeclass, deriving, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "maximum に渡すリストの先頭に Nothing を足すと、空のリストでも結果が出る理由を、Maybe の大小の順序から読むドリル。2026-12-13のHaskell READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-13">C23</a>
+  <a href="/cpp/read/2026-12-13">C++26</a>
+  <a href="/rust/read/2026-12-13">Rust 2024</a>
+  <a href="/haskell/read/2026-12-13" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-13">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-13" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-13">WRITE</a>
+  <a href="/haskell/debug/2026-12-13">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="Nothingから始める最大値"
+  data-tags="maybe typeclass deriving list"
+  data-concepts="Maybe, Ord, 大小比較, maximum, 空リスト, empty list, Nothing と Just の順序"
+  data-level="hedgehog"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">Best.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">best</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> <span class="ty">Maybe</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">best</span> xs = maximum (<span class="ty">Nothing</span> : map <span class="ty">Just</span> xs)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = <span class="kw">do</span></span>
+<span class="code-line">  print (best [<span class="nu">3</span>, <span class="nu">8</span>, <span class="nu">5</span>])</span>
+<span class="code-line">  print (best [])</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>Just 8
+Nothing
+</samp></pre>
+      </div>
+      <p>
+        <code>Maybe</code> の大小では、<code>Nothing</code> がどの <code>Just</code> よりも小さく、<code>Just</code> どうしは中の値で比べます。Haskell 2010 の Prelude は <code>Maybe</code> を <code>data Maybe a = Nothing | Just a</code> と定義して <code>Ord</code> を導出しており、導出された <code>Ord</code> は先に書いた構成子ほど小さいとみなすからです。
+      </p>
+      <p>
+        <code>best [3, 8, 5]</code> は <code>[Nothing, Just 3, Just 8, Just 5]</code> の最大を取り、<code>Just 8</code> になります。<code>best []</code> では渡すリストが <code>[Nothing]</code> で、要素がそれ1つなので <code>Nothing</code> が最大です。<code>maximum</code> は空のリストを渡すと例外を投げますが、先頭に <code>Nothing</code> を足したので、渡すリストは空になりません。足した <code>Nothing</code> はいちばん小さいので、<code>Just</code> が1つでもあれば最大には選ばれず、元のリストの最大値を変えません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

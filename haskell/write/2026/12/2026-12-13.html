@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="整数のリストで最大値が最初に現れる位置を Maybe で返す関数を書くドリル。空のリストを先に分け、タプルの辞書式の比較で同点を決める。2026-12-13のHaskell WRITE。">
+<title>最大値の最初の位置</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "最大値の最初の位置" },
+      "keywords": "maybe, tuple, comparison, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "整数のリストで最大値が最初に現れる位置を Maybe で返す関数を書くドリル。空のリストを先に分け、タプルの辞書式の比較で同点を決める。2026-12-13のHaskell WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-13">C23</a>
+  <a href="/cpp/write/2026-12-13">C++26</a>
+  <a href="/rust/write/2026-12-13">Rust 2024</a>
+  <a href="/haskell/write/2026-12-13" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-13">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-13">READ</a>
+  <a href="/haskell/write/2026-12-13" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-13">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="最大値の最初の位置"
+  data-tags="maybe tuple comparison list"
+  data-concepts="argmax, 最大値の位置, タプルの比較, 辞書式順序, lexicographic order, 空リスト, Maybe"
+  data-level="bison"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">ArgMax.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">argmax</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> <span class="ty">Maybe</span> <span class="ty">Int</span></span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    整数のリストで、最大値が現れる位置(先頭を0とする)を返す <code>argmax</code> を書いてください。最大値が複数あるときはいちばん前の位置を返し、空のリストでは <code>Nothing</code> を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>argmax [3, 9, 2, 9]</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Just 1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>argmax []</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Nothing</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>argmax [5]</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Just 0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>xs</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">argmax</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> <span class="ty">Maybe</span> <span class="ty">Int</span></span>
+<span class="code-line ins"><span class="fn">argmax</span> [] = <span class="ty">Nothing</span></span>
+<span class="code-line ins"><span class="fn">argmax</span> xs = <span class="ty">Just</span> (negate i)</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  (_, i) = maximum (zip xs [<span class="nu">0</span>, -<span class="nu">1</span> ..])</span>
+</code></pre>
+      </div>
+      <p>
+        タプルは前の要素から順に比べ、前の要素が等しいときだけ次の要素で大小を決めます。参考実装は各要素に、位置の符号を反転した 0, −1, −2, … を組にし、<code>(値, −位置)</code> の最大を取ります。値の大きい組が勝ち、値が同じなら −位置の大きい組、つまり位置の小さい組が勝つので、最大値が最初に現れた位置が選ばれます。最後に <code>negate</code> で位置に戻します。
+      </p>
+      <p>
+        位置をそのまま <code>(値, 位置)</code> と組にすると、値が同じなら位置の大きい組が勝ち、例1では 3 を返してしまいます。<code>maximum</code> は空のリストで例外を投げるので、空のリストは先に <code>Nothing</code> を返す式で分けます。<code>zip</code> は短いほうのリストに合わせて止まるので、<code>[0, -1 ..]</code> が限りなく続いても <code>xs</code> の長さで終わります。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<code>Data.List</code> の <code>maximumBy</code> に比較関数を渡す書き方もありますが、<code>maximumBy</code> は同点のとき後ろの要素を返すので、値だけで比べると最初の位置になりません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

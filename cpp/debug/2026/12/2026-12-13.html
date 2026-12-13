@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="UTF-8 の先頭バイトの上位に並ぶ1の個数から文字の長さを求め、文字数を数える関数で、2バイトの文字の後ろで数え損ねる欠陥を直すドリル。2026-12-13のC++ DEBUG。">
+<title>先頭バイトから文字長</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "先頭バイトから文字長" },
+      "keywords": "utf-8, bit-operation, string, unicode",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "UTF-8 の先頭バイトの上位に並ぶ1の個数から文字の長さを求め、文字数を数える関数で、2バイトの文字の後ろで数え損ねる欠陥を直すドリル。2026-12-13のC++ DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-13">C23</a>
+  <a href="/cpp/debug/2026-12-13" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-13">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-13">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-13">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-13">READ</a>
+  <a href="/cpp/write/2026-12-13">WRITE</a>
+  <a href="/cpp/debug/2026-12-13" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="先頭バイトから文字長"
+  data-tags="utf-8 bit-operation string unicode"
+  data-concepts="UTF-8, 文字数, 先頭バイト, lead byte, std::countl_one, ビットOR, 文字数とバイト数, character count"
+  data-level="whale"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">char_count.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;bit&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string_view&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">size_t</span> <span class="fn">length</span>(std::<span class="ty">string_view</span> s) {</span>
+<span class="code-line">    std::<span class="ty">size_t</span> n = <span class="nu">0</span>, i = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (i &lt; s.<span class="fn">size</span>()) {</span>
+<span class="code-line">        <span class="ty">unsigned</span> <span class="ty">char</span> c = s[i];</span>
+<span class="code-line">        i += std::<span class="fn">countl_one</span>(c) | <span class="nu">1</span>;</span>
+<span class="code-line">        ++n;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> n;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::cout &lt;&lt; <span class="fn">length</span>(<span class="st">"naïve"</span>) &lt;&lt; <span class="st">'\n'</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>length</code> は、UTF-8 として正しい文字列を受け取り、各文字の先頭のバイトからその文字のバイト数を求めて次の文字へ飛びながら、文字の個数を数えるつもりの関数です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>4</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>5</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">while</span> (i &lt; s.<span class="fn">size</span>()) {</span>
+<span class="code-line">    <span class="ty">unsigned</span> <span class="ty">char</span> c = s[i];</span>
+<span class="code-line del">    i += std::<span class="fn">countl_one</span>(c) <span class="chg">|</span> <span class="nu">1</span>;</span>
+<span class="code-line">    ++n;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        UTF-8 の文字の先頭のバイトは、2バイトの文字なら <code>110xxxxx</code>、3バイトなら <code>1110xxxx</code>、4バイトなら <code>11110xxx</code> で、上位に並ぶ1の個数がその文字のバイト数です。1バイトの文字は <code>0xxxxxxx</code> で1が0個なので、その0を1にするつもりで <code>| 1</code> を付けています。ところが <code>| 1</code> は最下位ビットを1にする演算で、奇数はそのまま、偶数は1増えます。0 は 1 に、3 は 3 のままなので、ASCII と3バイトの文字(日本語の多く)だけの文字列では正しく数えますが、2 は 3 に、4 は 5 になります。
+      </p>
+      <p>
+        <code>"naïve"</code> の <code>ï</code> は2バイトの文字なので、<code>i</code> は3進み、続く <code>v</code> を読まずに飛ばします。数えるのは <code>n</code>、<code>a</code>、<code>ï</code>、<code>e</code> の4つです。飛んだ先が次の文字の継続バイトだと、上位の1が1個なので1文字と数えられ、ずれが打ち消されることもあります。<code>"éé"</code> は1文字目で <code>i</code> が3になり、2文字目の継続バイトを1文字と数えて、たまたま正しい2を返します。そのため、結果のずれ方から原因をたどるより、<code>| 1</code> がどの値を変えるかを見るほうが早く着きます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>s</code> のバイト数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">while</span> (i &lt; s.<span class="fn">size</span>()) {</span>
+<span class="code-line">    <span class="ty">unsigned</span> <span class="ty">char</span> c = s[i];</span>
+<span class="code-line ins">    i += std::<span class="chg"><span class="fn">max</span>(std::</span><span class="fn">countl_one</span>(c)<span class="chg">, <span class="nu">1</span>)</span>;</span>
+<span class="code-line">    ++n;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>std::max</code> で「1未満なら1」と書けば、変わるのは0だけで、2、3、4 はそのまま足されます(<code>&lt;algorithm&gt;</code> のインクルードも足します)。正しい UTF-8 では、先頭のバイトから文字のバイト数だけ進むと次の文字の先頭のバイトに着くので、<code>i</code> は常に先頭のバイトに止まり、各文字をちょうど1回ずつ数えます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

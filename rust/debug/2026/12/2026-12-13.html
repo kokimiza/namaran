@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="CRLF を LF に直す関数で、単独の CR の直後の文字が消える欠陥を直すドリル。matches! に渡した式は、パターンに合わなくても評価される。2026-12-13のRust DEBUG。">
+<title>CRの次の1文字</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "CRの次の1文字" },
+      "keywords": "macro, iterator, line-ending, side-effect, short-circuit",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "CRLF を LF に直す関数で、単独の CR の直後の文字が消える欠陥を直すドリル。matches! に渡した式は、パターンに合わなくても評価される。2026-12-13のRust DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-13">C23</a>
+  <a href="/cpp/debug/2026-12-13">C++26</a>
+  <a href="/rust/debug/2026-12-13" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-13">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-13">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-13">READ</a>
+  <a href="/rust/write/2026-12-13">WRITE</a>
+  <a href="/rust/debug/2026-12-13" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="CRの次の1文字"
+  data-tags="macro iterator line-ending side-effect short-circuit"
+  data-concepts="matches!マクロ, CRLF, 改行コード, Iterator::next, Peekable, next_if_eq, 副作用, 先読み"
+  data-level="whale"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">crlf.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">to_lf</span>(s: &amp;<span class="ty">str</span>) -&gt; <span class="ty">String</span> {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="ty">String</span>::<span class="fn">new</span>();</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> it = s.<span class="fn">chars</span>();</span>
+<span class="code-line">    <span class="kw">while</span> <span class="kw">let</span> <span class="fn">Some</span>(c) = it.<span class="fn">next</span>() {</span>
+<span class="code-line">        <span class="kw">if</span> c != <span class="st">'\r'</span> {</span>
+<span class="code-line">            out.<span class="fn">push</span>(c);</span>
+<span class="code-line">            <span class="kw">continue</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        <span class="kw">if</span> <span class="mc">matches!</span>(it.<span class="fn">next</span>(), <span class="fn">Some</span>(<span class="st">'\n'</span>)) {</span>
+<span class="code-line">            out.<span class="fn">push</span>(<span class="st">'\n'</span>);</span>
+<span class="code-line">        } <span class="kw">else</span> {</span>
+<span class="code-line">            out.<span class="fn">push</span>(<span class="st">'\r'</span>);</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">    out</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>to_lf</code> は、<code>\r\n</code> の並びを <code>\n</code> の1文字に置き換え、単独の <code>\r</code> を含むそれ以外の文字はそのまま残すつもりの関数です。出力例では、返した文字列を <code>{:?}</code> の形で示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>to_lf("a\r\rb\r\n")</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>"a\rb\n"</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>"a\r\rb\n"</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">let</span> <span class="kw">mut</span> it = s.<span class="fn">chars</span>();</span>
+<span class="code-line"><span class="kw">while</span> <span class="kw">let</span> <span class="fn">Some</span>(c) = it.<span class="fn">next</span>() {</span>
+<span class="code-line">    <span class="kw">if</span> c != <span class="st">'\r'</span> {</span>
+<span class="code-line">        out.<span class="fn">push</span>(c);</span>
+<span class="code-line">        <span class="kw">continue</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line del">    <span class="kw">if</span> <span class="chg"><span class="mc">matches!</span>(</span>it.<span class="chg"><span class="fn">next</span>(), <span class="fn">Some</span>(</span><span class="st">'\n'</span>)) {</span>
+<span class="code-line">        out.<span class="fn">push</span>(<span class="st">'\n'</span>);</span>
+<span class="code-line">    } <span class="kw">else</span> {</span>
+<span class="code-line">        out.<span class="fn">push</span>(<span class="st">'\r'</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>matches!(it.next(), Some('\n'))</code> は、パターンに合うかどうかを調べる前に <code>it.next()</code> を呼び、次の文字を取り出します。合わなかった文字は捨てられ、イテレータには戻りません。手前の <code>continue</code> で <code>\r</code> 以外の文字は先に処理しているので、この先読みは <code>c</code> が <code>\r</code> のときにだけ起こります。消えるのは、単独の <code>\r</code> の直後の1文字です。
+      </p>
+      <p>
+        <code>"a\r\rb\r\n"</code> では、1つ目の <code>\r</code> が2つ目の <code>\r</code> を取り出し、<code>\n</code> ではないので <code>else</code> で <code>\r</code> を1つだけ出します。2つ目の <code>\r</code> は <code>out</code> にもループにも届きません。最後の <code>\r\n</code> は正しく <code>\n</code> になり、結果は <code>"a\rb\n"</code> です。単独の <code>\r</code> の直後が <code>\r\n</code> だと、消えた <code>\r</code> の代わりに残った <code>\n</code> が出て、<code>"x\r\r\n"</code> の結果は正しい <code>"x\r\n"</code> と同じ文字列になります。消える文字が出力のどこにも跡を残さないことがあるので、出力の差から追うより、条件式が何を取り出すかを見るほうが早く着きます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>s</code> の文字数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">let</span> <span class="kw">mut</span> it = s.<span class="fn">chars</span>()<span class="chg">.<span class="fn">peekable</span>()</span>;</span>
+<span class="code-line"><span class="kw">while</span> <span class="kw">let</span> <span class="fn">Some</span>(c) = it.<span class="fn">next</span>() {</span>
+<span class="code-line">    <span class="kw">if</span> c != <span class="st">'\r'</span> {</span>
+<span class="code-line">        out.<span class="fn">push</span>(c);</span>
+<span class="code-line">        <span class="kw">continue</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line ins">    <span class="kw">if</span> it.<span class="chg"><span class="fn">next_if_eq</span>(&amp;</span><span class="st">'\n'</span>)<span class="chg">.<span class="fn">is_some</span>(</span>) {</span>
+<span class="code-line">        out.<span class="fn">push</span>(<span class="st">'\n'</span>);</span>
+<span class="code-line">    } <span class="kw">else</span> {</span>
+<span class="code-line">        out.<span class="fn">push</span>(<span class="st">'\r'</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>Peekable</code> の <code>next_if_eq(&amp;'\n')</code> は、次の文字が <code>'\n'</code> のときだけそれを取り出し、違えばイテレータに残します。単独の <code>\r</code> の直後の文字は次の周回で <code>c</code> として読まれ、それが <code>\r</code> なら自分の後ろを調べ直します。<code>"a\r\rb\r\n"</code> では2つの <code>\r</code> をどちらも単独の <code>\r</code> として出し、<code>"a\r\rb\n"</code> を返します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

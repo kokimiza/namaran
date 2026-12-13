@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="comptime T: type で整数型を受け取り、i64 の値をその型で表せる範囲に収めて返す関数を書くドリル。型そのものから最小値と最大値を求める。2026-12-13のZig WRITE。">
+<title>型の範囲に収める</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "型の範囲に収める" },
+      "keywords": "comptime, generic-programming, integer-arithmetic, type-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "comptime T: type で整数型を受け取り、i64 の値をその型で表せる範囲に収めて返す関数を書くドリル。型そのものから最小値と最大値を求める。2026-12-13のZig WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-13">C23</a>
+  <a href="/cpp/write/2026-12-13">C++26</a>
+  <a href="/rust/write/2026-12-13">Rust 2024</a>
+  <a href="/haskell/write/2026-12-13">Haskell 2010</a>
+  <a href="/zig/write/2026-12-13" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-13">READ</a>
+  <a href="/zig/write/2026-12-13" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-13">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="型の範囲に収める"
+  data-tags="comptime generic-programming integer-arithmetic type-conversion"
+  data-concepts="comptime, 型引数, std.math.minInt, std.math.maxInt, @min, @max, @intCast, 範囲に収める, clamp"
+  data-level="peacock"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">clamp_to.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">clampTo</span>(<span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>, x: <span class="ty">i64</span>) <span class="ty">T</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    整数型 <code>T</code> と <code>i64</code> の値 <code>x</code> を受け取り、<code>x</code> が <code>T</code> で表せる範囲にあればその値を、範囲より小さければ <code>T</code> の最小値を、大きければ最大値を、<code>T</code> の値として返す <code>clampTo</code> を書いてください。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>clampTo(u8, 300)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>255</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>clampTo(u8, -5)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>clampTo(i8, -1000)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>-128</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">clampTo</span>(<span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>, x: <span class="ty">i64</span>) <span class="ty">T</span> {</span>
+<span class="code-line ins">    <span class="kw">const</span> lo = std.math.<span class="fn">minInt</span>(<span class="ty">T</span>);</span>
+<span class="code-line ins">    <span class="kw">const</span> hi = std.math.<span class="fn">maxInt</span>(<span class="ty">T</span>);</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="mc">@intCast</span>(<span class="mc">@max</span>(lo, <span class="mc">@min</span>(x, hi)));</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>T</code> は comptime の引数なので、関数の中では型として使えるだけでなく、型を受け取る関数にもそのまま渡せます。<code>std.math.minInt(T)</code> と <code>std.math.maxInt(T)</code> は <code>T</code> の最小値と最大値をコンパイル時に <code>comptime_int</code> で返し、<code>u8</code> なら 0 と 255、<code>i8</code> なら −128 と 127 です。<code>@min(x, hi)</code> で上の端を、<code>@max(lo, …)</code> で下の端を抑えると、<code>x</code> は <code>lo</code> 以上 <code>hi</code> 以下に収まります。
+      </p>
+      <p>
+        符号なしの <code>T</code> では最小値が 0 なので、例2の −5 は 0 になります。収めた値の型はまだ <code>i64</code> なので、<code>@intCast</code> で <code>T</code> に変換します。変換先は返り値の型 <code>T</code> から決まり、値はすでに <code>T</code> の範囲に入っているので、範囲外の変換を止める安全検査には掛かりません。<code>u64</code> や <code>i128</code> のように <code>i64</code> と範囲の違う型でも同じ式で動くことを、検証用のテストで確かめてあります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

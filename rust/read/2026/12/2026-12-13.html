@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="matches! で | とガードの if を組み合わせたとき、ガードがどの選択肢に掛かるかと、範囲パターン a..b の終わりを読むドリル。2026-12-13のRust READ。">
+<title>ガードが掛かる範囲</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "ガードが掛かる範囲" },
+      "keywords": "pattern-matching, pattern-guard, macro, half-open-interval",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "matches! で | とガードの if を組み合わせたとき、ガードがどの選択肢に掛かるかと、範囲パターン a..b の終わりを読むドリル。2026-12-13のRust READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-13">C23</a>
+  <a href="/cpp/read/2026-12-13">C++26</a>
+  <a href="/rust/read/2026-12-13" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-13">Haskell 2010</a>
+  <a href="/zig/read/2026-12-13">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-13" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-13">WRITE</a>
+  <a href="/rust/debug/2026-12-13">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="ガードが掛かる範囲"
+  data-tags="pattern-matching pattern-guard macro half-open-interval"
+  data-concepts="matches!マクロ, パターンガード, match guard, orパターン, 範囲パターン, range pattern, 排他的な範囲"
+  data-level="bison"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">guard_scope.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">hit</span>(x: <span class="ty">i32</span>) -&gt; <span class="ty">bool</span> {</span>
+<span class="code-line">    <span class="mc">matches!</span>(x, <span class="nu">1</span> | <span class="nu">5</span>..<span class="nu">10</span> <span class="kw">if</span> x % <span class="nu">5</span> == <span class="nu">0</span>)</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> v = [<span class="nu">1</span>, <span class="nu">3</span>, <span class="nu">5</span>, <span class="nu">7</span>, <span class="nu">10</span>];</span>
+<span class="code-line">    <span class="kw">let</span> n = v</span>
+<span class="code-line">        .<span class="fn">into_iter</span>()</span>
+<span class="code-line">        .<span class="fn">filter</span>(|&amp;x| <span class="fn">hit</span>(x))</span>
+<span class="code-line">        .<span class="fn">count</span>();</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{n}"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>1
+</samp></pre>
+      </div>
+      <p>
+        <code>matches!(式, パターン if 条件)</code> は、式がパターンに合い、しかも条件が真のときに <code>true</code> になります。ガードの <code>if</code> は <code>|</code> でつないだパターン全体に掛かるので、<code>1 | 5..10 if x % 5 == 0</code> は <code>(1 | 5..10) if x % 5 == 0</code> と読みます。範囲パターンの <code>5..10</code> は終わりの 10 を含まず、5 以上 10 未満に合います。
+      </p>
+      <p>
+        <code>hit</code> に要素を順に渡すと、1 はパターンの <code>1</code> に合うものの、ガードの <code>1 % 5</code> が 1 なので外れます。3 はどちらの選択肢にも合いません。5 は範囲に入り、<code>5 % 5</code> が 0 なので数えます。7 は範囲に入りますが、<code>7 % 5</code> が 2 でガードに外れます。10 は 5 の倍数でも範囲の外です。数えるのは 5 だけで、<code>n</code> は 1 です。
+      </p>
+      <p>
+        ガードが <code>5..10</code> の側だけに掛かると読むと、1 もガードなしで合うことになり、2 と答えます。範囲が 10 を含むと読むと 10 も数えて 2 になり、両方の読み違いが重なると 3 です。どちらの規則も、1 と 10 という端の要素でだけ答えを変えます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

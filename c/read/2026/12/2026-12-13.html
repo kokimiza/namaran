@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="1000 を可変長整数のバイト列にしたとき何が出力されるかを読むドリル。1バイトに7ビットずつ詰めるので、8ビット単位のリトルエンディアンとは2バイト目が変わる。2026-12-13のC READ。">
+<title>2バイト目は7ビット先</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "2バイト目は7ビット先" },
+      "keywords": "varint, bit-operation, endianness",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "1000 を可変長整数のバイト列にしたとき何が出力されるかを読むドリル。1バイトに7ビットずつ詰めるので、8ビット単位のリトルエンディアンとは2バイト目が変わる。2026-12-13のC READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-13" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-13">C++26</a>
+  <a href="/rust/read/2026-12-13">Rust 2024</a>
+  <a href="/haskell/read/2026-12-13">Haskell 2010</a>
+  <a href="/zig/read/2026-12-13">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-13" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-13">WRITE</a>
+  <a href="/c/debug/2026-12-13">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="2バイト目は7ビット先"
+  data-tags="varint bit-operation endianness"
+  data-concepts="可変長整数, varint, LEB128, 7ビット区切り, 継続ビット, continuation bit, リトルエンディアン"
+  data-level="peacock"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">varint_bytes.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">unsigned</span> v = <span class="nu">1000</span>;</span>
+<span class="code-line">    <span class="kw">do</span> {</span>
+<span class="code-line">        <span class="ty">unsigned</span> <span class="ty">char</span> b = v &amp; <span class="nu">0x7f</span>;</span>
+<span class="code-line">        v &gt;&gt;= <span class="nu">7</span>;</span>
+<span class="code-line">        <span class="kw">if</span> (v)</span>
+<span class="code-line">            b |= <span class="nu">0x80</span>;</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">"%02x\n"</span>, b);</span>
+<span class="code-line">    } <span class="kw">while</span> (v);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>e8
+07
+</samp></pre>
+      </div>
+      <p>
+        1000 は2進で <code>11 1110 1000</code> です。1周目は下位7ビットの <code>110 1000</code>(<code>0x68</code>)を <code>b</code> に取り、<code>v</code> を7ビット右へずらします。ずらした <code>v</code> は <code>1000 &gt;&gt; 7</code> で 7 になり、0 ではないので、続きがある印として <code>b</code> の最上位ビットを立てます。<code>0x68 | 0x80</code> は <code>0xe8</code> です。2周目は <code>b</code> が 7 で、<code>v</code> は 0 になるので印は立たず、<code>07</code> を出してループが終わります。
+      </p>
+      <p>
+        1000 は16進で <code>0x3e8</code> なので、8ビットずつのリトルエンディアンで並べると <code>e8 03</code> になります。1バイト目が出力と同じ <code>e8</code> になるのは、1000 の下から8番目のビットがたまたま 1 で、印を立てた <code>0x68</code> と下位8ビットの <code>0xe8</code> が一致したからです。2バイト目は違います。1バイトのうち1ビットを印に使うので、値を運ぶのは7ビットだけで、2バイト目には8ではなく7ビットずらした残りの 7 が入ります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

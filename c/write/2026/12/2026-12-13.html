@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="符号付き64ビット整数を 0, -1, 1, -2, … の順に 0, 1, 2, 3, … へ移す関数を、INT64_MIN を含むすべての値であふれないように書くドリル。2026-12-13のC WRITE。">
+<title>負の数を小さな符号なしへ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-13">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-13" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-13",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-13",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "負の数を小さな符号なしへ" },
+      "keywords": "zigzag-encoding, varint, integer-overflow, signed-unsigned, twos-complement",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "符号付き64ビット整数を 0, -1, 1, -2, … の順に 0, 1, 2, 3, … へ移す関数を、INT64_MIN を含むすべての値であふれないように書くドリル。2026-12-13のC WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-13" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-13">C++26</a>
+  <a href="/rust/write/2026-12-13">Rust 2024</a>
+  <a href="/haskell/write/2026-12-13">Haskell 2010</a>
+  <a href="/zig/write/2026-12-13">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-13">READ</a>
+  <a href="/c/write/2026-12-13" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-13">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="負の数を小さな符号なしへ"
+  data-tags="zigzag-encoding varint integer-overflow signed-unsigned twos-complement"
+  data-concepts="ジグザグ符号化, zigzag encoding, 符号付き整数のオーバーフロー, signed integer overflow, 2の補数, 符号なしへの変換"
+  data-level="bison"
+>
+  <h2>2026-12-13</h2>
+  <div class="code-frame">
+    <p class="code-filename">zigzag.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdint.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">uint64_t</span> <span class="fn">zigzag</span>(<span class="ty">int64_t</span> v) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    符号付きの <code>v</code> を、<code>v</code> が0以上なら 2<var>v</var>、負なら −2<var>v</var> − 1 に移した符号なしの値を返す <code>zigzag</code> を書いてください。0, −1, 1, −2, 2, … が 0, 1, 2, 3, 4, … に移るので、絶対値の小さい負の数も可変長整数で短く書けます。<code>int64_t</code> のすべての値で正しい結果を返してください。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>zigzag(-3)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>5</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>zigzag(INT64_MIN)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>18446744073709551615</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>zigzag(2)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>4</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdint.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">uint64_t</span> <span class="fn">zigzag</span>(<span class="ty">int64_t</span> v) {</span>
+<span class="code-line ins">    <span class="ty">uint64_t</span> u = (<span class="ty">uint64_t</span>)v &lt;&lt; <span class="nu">1</span>;</span>
+<span class="code-line ins">    <span class="kw">return</span> v &lt; <span class="nu">0</span> ? ~u : u;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        式をそのまま <code>v &gt;= 0 ? 2 * v : -2 * v - 1</code> と書くと、掛け算も符号の反転も <code>int64_t</code> のまま行われます。<code>v</code> が <code>INT64_MAX</code> なら <code>2 * v</code> が、<code>INT64_MIN</code> なら <code>-2 * v</code> が <code>int64_t</code> の範囲を超え、符号付き整数のオーバーフローは未定義動作です。<code>v &lt;&lt; 1</code> に替えても、負の数の左シフトはやはり未定義動作なので、端の値では結果が保証されません。
+      </p>
+      <p>
+        参考実装は、計算の前に <code>v</code> を <code>uint64_t</code> へ変換します。符号なしへの変換と符号なしの演算は、結果を 2<sup>64</sup> で割った余りにすると決まっているので、<code>u</code> はどの <code>v</code> でも 2<var>v</var> を 2<sup>64</sup> で割った余りになり、あふれは起きません。<code>v</code> が負のときに欲しい −2<var>v</var> − 1 は、<code>u</code> の全ビットを反転した <code>~u</code> と同じ値です。<code>u + ~u</code> は全ビットが 1 の 2<sup>64</sup> − 1 になるので、<code>~u</code> は 2<sup>64</sup> − 1 − <code>u</code>、つまり −2<var>v</var> − 1 を 2<sup>64</sup> で割った余りに当たります。
+      </p>
+      <p>
+        例2では、<code>u</code> は 2<sup>63</sup> で、1ビット左へずらすと最上位の 1 が押し出されて 0 になり、反転した <code>~0</code> が 2<sup>64</sup> − 1 の 18446744073709551615 です。−2 × (−2<sup>63</sup>) − 1 と一致します。掲載したのは参考実装で、唯一の正解ではありません。符号ビットを右シフトで広げて <code>(u &lt;&lt; 1) ^ (v &gt;&gt; 63)</code> と書く形もよく使われますが、C23 では負の数の右シフトの結果は処理系定義なので、ここでは比較で分けました。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
