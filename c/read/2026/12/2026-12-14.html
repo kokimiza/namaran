@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2147483648 を10進で書いたときと16進の 0x80000000 で書いたときで、単項マイナスを付けた結果が変わるC23のドリル。整数リテラルの型は、値と基数で選ばれる。">
+<title>負の符号と16進の上限</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-14">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-14" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-14",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-14",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "負の符号と16進の上限" },
+      "keywords": "integer-literal, signed-unsigned, implicit-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2147483648 を10進で書いたときと16進の 0x80000000 で書いたときで、単項マイナスを付けた結果が変わるC23のドリル。整数リテラルの型は、値と基数で選ばれる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-14" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-14">C++26</a>
+  <a href="/rust/read/2026-12-14">Rust 2024</a>
+  <a href="/haskell/read/2026-12-14">Haskell 2010</a>
+  <a href="/zig/read/2026-12-14">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-14" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-14">WRITE</a>
+  <a href="/c/debug/2026-12-14">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="負の符号と16進の上限"
+  data-tags="integer-literal signed-unsigned implicit-conversion"
+  data-concepts="整数リテラルの型, 10進と16進, 単項マイナス, unsigned int, integer constant type, hexadecimal literal, 2147483648"
+  data-level="peacock"
+>
+  <h2>2026-12-14</h2>
+  <div class="code-frame">
+    <p class="code-filename">literal_sign.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">long</span> <span class="ty">long</span> a = -<span class="nu">2147483648</span>;</span>
+<span class="code-line">    <span class="ty">long</span> <span class="ty">long</span> b = -<span class="nu">0x80000000</span>;</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%lld\n"</span>, a);</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%lld\n"</span>, b);</span>
+<span class="code-line">}</span></code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>-2147483648
+2147483648
+</samp></pre>
+      </div>
+      <p>
+        C の整数リテラルに負の数はありません。<code>-2147483648</code> は、リテラル <code>2147483648</code> に単項の <code>-</code> を付けた式です。そのため、まず <code>2147483648</code> と <code>0x80000000</code> がそれぞれどの型になるかで結果が決まります。どちらも値は 2<sup>31</sup> で、<code>int</code> が32ビットの処理系(いま使われている主な処理系はどれもそうです)では <code>int</code> の最大値 2147483647 を1つ超えます。
+      </p>
+      <p>
+        接尾辞の無いリテラルは、候補の型を順に試し、値が入る最初の型になります。10進のリテラルの候補は <code>int</code>、<code>long</code>、<code>long long</code> で、符号付きの型しかありません。<code>2147483648</code> は <code>long</code> か <code>long long</code> になり、<code>-</code> を付けると −2147483648 という負の値のまま <code>a</code> に入ります。
+      </p>
+      <p>
+        16進と8進のリテラルは、候補が <code>int</code>、<code>unsigned int</code>、<code>long</code>、<code>unsigned long</code>、… と、符号付きと符号なしを交互に並べています。<code>0x80000000</code> は <code>int</code> には入りませんが、次の <code>unsigned int</code> に入るので、型は <code>unsigned int</code> です。符号なし整数の <code>-</code> は 2<sup>32</sup> を法として計算するので、2<sup>32</sup> − 2<sup>31</sup> = 2147483648 という正の値になります。それを <code>long long</code> の <code>b</code> に入れても、値は正のままです。
+      </p>
+      <p>
+        同じ値を書いたつもりで2行とも −2147483648 と答えると、2行目を間違えます。「<code>int</code> に入らないリテラルは符号なしになる」と覚えていると、今度は1行目を間違えます。符号なしの型が候補に入るのは、16進と8進のリテラルだけです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

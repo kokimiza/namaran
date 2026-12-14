@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="要素の型と容量を comptime 引数で受け取り、固定長の配列を持つスタックの型を返す関数を書くZig 0.17のドリル。@This() で自分の型を指し、書き換えるメソッドはポインタで受ける。">
+<title>容量を型に持つスタック</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-14">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-14" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-14",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-14",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "容量を型に持つスタック" },
+      "keywords": "comptime, generic-programming, stack, optional",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "要素の型と容量を comptime 引数で受け取り、固定長の配列を持つスタックの型を返す関数を書くZig 0.17のドリル。@This() で自分の型を指し、書き換えるメソッドはポインタで受ける。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-14">C23</a>
+  <a href="/cpp/write/2026-12-14">C++26</a>
+  <a href="/rust/write/2026-12-14">Rust 2024</a>
+  <a href="/haskell/write/2026-12-14">Haskell 2010</a>
+  <a href="/zig/write/2026-12-14" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-14">READ</a>
+  <a href="/zig/write/2026-12-14" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-14">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="容量を型に持つスタック"
+  data-tags="comptime generic-programming stack optional"
+  data-concepts="型を返す関数, 固定容量のスタック, comptime引数で配列の長さ, @This, フィールドの既定値, generic stack, fixed capacity, type function, optional"
+  data-level="peacock"
+>
+  <h2>2026-12-14</h2>
+  <div class="code-frame">
+    <p class="code-filename">stack.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">Stack</span>(</span>
+<span class="code-line">    <span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>,</span>
+<span class="code-line">    <span class="kw">comptime</span> cap: <span class="ty">usize</span>,</span>
+<span class="code-line">) <span class="ty">type</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>T</code> 型の値を <code>cap</code> 個まで積めるスタックの型を返す <code>Stack</code> を、アロケータを使わずに書いてください。<code>cap</code> は1以上です。返す型は、<code>var s: Stack(u8, 2) = .{};</code> のように <code>.{}</code> で空のスタックとして作れ、2つのメソッドを持ちます。<code>s.push(v)</code> は <code>v</code> をいちばん上に積んで <code>true</code> を返し、すでに <code>cap</code> 個あるときは何も変えずに <code>false</code> を返します。<code>s.pop()</code> はいちばん上の値を取り除いて返し、空なら <code>null</code> を返します。例では、空の <code>Stack(u8, 2)</code> に対する呼び出しを左から順に書き、それぞれの返り値を同じ順に並べます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>s.push(1) s.push(2) s.pop() s.pop()</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>true true 2 1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>s.push(1) s.push(2) s.push(3) s.pop()</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>true true false 2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>s.pop()</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>c</var>)</span>
+        <span class="complexity-where"><var>c</var> は <code>cap</code>(時間は1回の操作あたり)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">Stack</span>(</span>
+<span class="code-line">    <span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>,</span>
+<span class="code-line">    <span class="kw">comptime</span> cap: <span class="ty">usize</span>,</span>
+<span class="code-line">) <span class="ty">type</span> {</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="kw">struct</span> {</span>
+<span class="code-line ins">        items: [cap]<span class="ty">T</span> = <span class="nu">undefined</span>,</span>
+<span class="code-line ins">        len: <span class="ty">usize</span> = <span class="nu">0</span>,</span>
+<span class="code-line ins"></span>
+<span class="code-line ins">        <span class="kw">fn</span> <span class="fn">push</span>(self: *<span class="mc">@This</span>(), v: <span class="ty">T</span>) <span class="ty">bool</span> {</span>
+<span class="code-line ins">            <span class="kw">if</span> (self.len == cap) {</span>
+<span class="code-line ins">                <span class="kw">return</span> <span class="nu">false</span>;</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">            self.items[self.len] = v;</span>
+<span class="code-line ins">            self.len += <span class="nu">1</span>;</span>
+<span class="code-line ins">            <span class="kw">return</span> <span class="nu">true</span>;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins"></span>
+<span class="code-line ins">        <span class="kw">fn</span> <span class="fn">pop</span>(self: *<span class="mc">@This</span>()) ?<span class="ty">T</span> {</span>
+<span class="code-line ins">            <span class="kw">if</span> (self.len == <span class="nu">0</span>) {</span>
+<span class="code-line ins">                <span class="kw">return</span> <span class="nu">null</span>;</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">            self.len -= <span class="nu">1</span>;</span>
+<span class="code-line ins">            <span class="kw">return</span> self.items[self.len];</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    };</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>cap</code> は <code>comptime</code> の引数なので、コンパイル時に値が決まり、配列の長さに使えます。そこで値の置き場を <code>[cap]T</code> の配列にし、積んだ個数を <code>len</code> で数えます。アロケータが要らないのはこのためで、<code>Stack(u8, 2)</code> と <code>Stack(u8, 3)</code> は配列の長さが違う別の型になります。<code>.{}</code> で作れるように、2つのフィールドには既定値を書きます。<code>items</code> の中身は <code>len</code> より下しか読まないので、<code>undefined</code> のままでかまいません。
+      </p>
+      <p>
+        返す <code>struct</code> には名前が無いので、メソッドの中で自分の型を指すには <code>@This()</code> を使います。どちらのメソッドも <code>len</code> を書き換えるので、<code>self</code> は値ではなくポインタの <code>*@This()</code> で受けます。Zig の引数は書き換えられないので、<code>self: @This()</code> と書くと <code>self.len += 1</code> がコンパイルエラーになります。<code>s.push(1)</code> のように値から呼べば、Zig が <code>&amp;s</code> を渡してくれます。
+      </p>
+      <p>
+        <code>pop</code> の返り値を <code>?T</code> にすると、空のときの <code>null</code> と、取り出した値とを型の上で区別できます。<code>len</code> は <code>cap</code> を超えない数で、<code>push</code> は <code>len == cap</code> のときに配列へ書く前に戻るので、何度呼んでも配列の外には書きません。掲載したのは参考実装で、唯一の正解ではありません。<code>push</code> を <code>error{Full}!void</code> を返す形にする書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

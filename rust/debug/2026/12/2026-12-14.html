@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="スキップリストに新しいノードを各段でつなぐ関数で、2つの代入の順番を逆にしたためにノードが自分自身を指すRust 2024のドリル。たどる処理は止まらなくなる。">
+<title>つなぎ替えの順番</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-14">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-14" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-14",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-14",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "つなぎ替えの順番" },
+      "keywords": "skip-list, linked-list, infinite-loop",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "スキップリストに新しいノードを各段でつなぐ関数で、2つの代入の順番を逆にしたためにノードが自分自身を指すRust 2024のドリル。たどる処理は止まらなくなる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-14">C23</a>
+  <a href="/cpp/debug/2026-12-14">C++26</a>
+  <a href="/rust/debug/2026-12-14" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-14">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-14">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-14">READ</a>
+  <a href="/rust/write/2026-12-14">WRITE</a>
+  <a href="/rust/debug/2026-12-14" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="つなぎ替えの順番"
+  data-tags="skip-list linked-list infinite-loop"
+  data-concepts="スキップリストへの挿入, つなぎ替え, 自分を指すノード, 代入の順序, skip list insert, pointer splice order, self loop"
+  data-level="peacock"
+>
+  <h2>2026-12-14</h2>
+  <div class="code-frame">
+    <p class="code-filename">link.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">type</span> <span class="ty">Next</span> = <span class="ty">Vec</span>&lt;<span class="ty">Vec</span>&lt;<span class="ty">Option</span>&lt;<span class="ty">usize</span>&gt;&gt;&gt;;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">link</span>(next: &amp;<span class="kw">mut</span> <span class="ty">Next</span>, prev: &amp;[<span class="ty">usize</span>]) {</span>
+<span class="code-line">    <span class="kw">let</span> id = next.<span class="fn">len</span>();</span>
+<span class="code-line">    next.<span class="fn">push</span>(<span class="mc">vec!</span>[<span class="ty">None</span>; prev.<span class="fn">len</span>()]);</span>
+<span class="code-line">    <span class="kw">for</span> (lv, &amp;p) <span class="kw">in</span> prev.<span class="fn">iter</span>().<span class="fn">enumerate</span>() {</span>
+<span class="code-line">        next[p][lv] = <span class="fn">Some</span>(id);</span>
+<span class="code-line">        next[id][lv] = next[p][lv];</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>next</code> は、いくつかの段に分かれた連結リストを添字でつないだもので、<code>next[i][lv]</code> はノード <code>i</code> の段 <code>lv</code> での次のノードの添字です。ノード 0 は先頭の目印です。<code>link</code> は、新しいノードを末尾に足し、段 <code>lv</code> ではノード <code>prev[lv]</code> のすぐ後ろにつなぐつもりの関数です。例では、段数 2 の目印だけを入れた <code>next</code> に入力例の2回の呼び出しをしたあと、段 0 を目印から順にたどったノードの添字を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>link(&amp;mut next, &amp;[0, 0]);
+link(&amp;mut next, &amp;[1]);</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せず、メモリを使い続けて止まらない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[1, 2]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">next[p][lv] = <span class="fn">Some</span>(id);</span>
+<span class="code-line del">next[id][lv] = next[p][lv];</span>
+</code></pre>
+      <p>
+        1行目で <code>next[p][lv]</code> を新しいノードに向け直すので、2行目が読む <code>next[p][lv]</code> はもう元の次のノードではなく、<code>Some(id)</code> です。新しいノードの次は自分自身になり、元の次のノードへのつながりは失われます。入力例の1回目の呼び出しでノード 1 は段 0 と段 1 で自分を指し、2回目でノード 2 も段 0 で自分を指します。
+      </p>
+      <p>
+        段 0 を目印からたどると、1、2 と進んだあとは 2 の次が 2 のままなので、たどる処理は終わりません。<code>Option</code> と添字の操作はどれも正しい型なので、コンパイラも借用の検査もこの誤りを指摘しません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>h</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>h</var>)</span>
+          <span class="complexity-where"><var>h</var> は <code>prev</code> の長さ(新しいノードの高さ)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">next[id][lv] = next[p][lv];</span>
+<span class="code-line">next[p][lv] = <span class="fn">Some</span>(id);</span>
+</code></pre>
+      <p>
+        先に、前のノードがいま指している次のノードを新しいノードへ写し、そのあとで前のノードを新しいノードに向け直します。こうすると、新しいノードは前のノードと元の次のノードの間に入り、どのノードも自分を指しません。2つの代入は同じ <code>next[p][lv]</code> を読み書きするので、書き換える前に読むという順番だけが結果を決めます。1回目の呼び出しのあとは <code>0 → 1</code>、2回目のあとは <code>0 → 1 → 2</code> と並び、段 0 をたどると <code>[1, 2]</code> になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

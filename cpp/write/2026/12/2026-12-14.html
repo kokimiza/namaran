@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="種になる文字列から1文字ずつ消した文字列をすべて作る関数を書くC++26のドリル。ファジングで、手元の入力を少しずつ変えて新しい入力を作るときの基本の操作。">
+<title>1文字ずつ消した入力</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-14">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-14" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-14",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-14",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "1文字ずつ消した入力" },
+      "keywords": "fuzzing, string, vector",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "種になる文字列から1文字ずつ消した文字列をすべて作る関数を書くC++26のドリル。ファジングで、手元の入力を少しずつ変えて新しい入力を作るときの基本の操作。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-14">C23</a>
+  <a href="/cpp/write/2026-12-14" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-14">Rust 2024</a>
+  <a href="/haskell/write/2026-12-14">Haskell 2010</a>
+  <a href="/zig/write/2026-12-14">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-14">READ</a>
+  <a href="/cpp/write/2026-12-14" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-14">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="1文字ずつ消した入力"
+  data-tags="fuzzing string vector"
+  data-concepts="入力の変異, 1文字削除, ミューテーション, std::string::erase, mutation-based fuzzing, seed input, deletion mutation"
+  data-level="hedgehog"
+>
+  <h2>2026-12-14</h2>
+  <div class="code-frame">
+    <p class="code-filename">deletions.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">vector</span>&lt;std::<span class="ty">string</span>&gt;</span>
+<span class="code-line"><span class="fn">deletions</span>(<span class="kw">const</span> std::<span class="ty">string</span>&amp; seed) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    文字列 <code>seed</code> から1文字だけを消してできる文字列を、消す位置の前から順に並べて返す <code>deletions</code> を書いてください。<code>seed</code> が <code>n</code> 文字なら、返すのは <code>n</code> 個の文字列です。同じ文字列ができても、重複は取り除きません。<code>seed</code> が空なら空の <code>std::vector</code> を返し、<code>seed</code> そのものは変えません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>deletions("abc")</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>{"bc", "ac", "ab"}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>deletions("aa")</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>{"a", "a"}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>deletions("")</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>{}</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var><sup>2</sup>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var><sup>2</sup>)</span>
+        <span class="complexity-where"><var>n</var> は <code>seed</code> の文字数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">vector</span>&lt;std::<span class="ty">string</span>&gt;</span>
+<span class="code-line"><span class="fn">deletions</span>(<span class="kw">const</span> std::<span class="ty">string</span>&amp; seed) {</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;std::<span class="ty">string</span>&gt; out;</span>
+<span class="code-line ins">    <span class="kw">for</span> (std::<span class="ty">size_t</span> i = <span class="nu">0</span>; i &lt; seed.<span class="fn">size</span>();</span>
+<span class="code-line ins">         ++i) {</span>
+<span class="code-line ins">        std::<span class="ty">string</span> s = seed;</span>
+<span class="code-line ins">        s.<span class="fn">erase</span>(i, <span class="nu">1</span>);</span>
+<span class="code-line ins">        out.<span class="fn">push_back</span>(s);</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> out;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        位置 <code>i</code> ごとに <code>seed</code> を <code>s</code> へ写し、<code>s.erase(i, 1)</code> で <code>i</code> 文字目から1文字を消します。<code>seed</code> は <code>const</code> 参照なので直接は消せず、消すのは毎回作り直した写しです。写しを使い回して消し続けると、2つ目からは前に消した文字も欠けた文字列になります。
+      </p>
+      <p>
+        ループは <code>i &lt; seed.size()</code> の間だけ回るので、空の <code>seed</code> では1度も回らず、空の <code>out</code> が返ります。<code>n</code> 文字の写しを <code>n</code> 回作るので、時間も、返す文字列の文字数の合計も <code>n</code> の2乗に比例します。掲載したのは参考実装で、唯一の正解ではありません。<code>seed.substr(0, i) + seed.substr(i + 1)</code> で作っても同じ結果になります。
+      </p>
+      <p>
+        このように、手元にある入力を少しずつ変えて新しい入力を大量に作り、プログラムに与え続けて異常終了を探す方法をファジングと呼びます。1文字を消す変形は、長さを1つ減らした入力や、区切り文字が1つ欠けた入力を作るので、長さや区切りを信用している処理を試すのに向いています。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

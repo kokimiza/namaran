@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="先頭1バイトの長さに続く文字列を取り出す関数で、長さの確認が1バイト分ずれて範囲外を読むC++26のドリル。自動生成された入力は、長さの欄に最も都合の悪い値を入れてくる。">
+<title>長さの欄を信じる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-14">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-14" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-14",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-14",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "長さの欄を信じる" },
+      "keywords": "fuzzing, buffer-overflow, off-by-one, boundary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "先頭1バイトの長さに続く文字列を取り出す関数で、長さの確認が1バイト分ずれて範囲外を読むC++26のドリル。自動生成された入力は、長さの欄に最も都合の悪い値を入れてくる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-14">C23</a>
+  <a href="/cpp/debug/2026-12-14" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-14">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-14">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-14">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-14">READ</a>
+  <a href="/cpp/write/2026-12-14">WRITE</a>
+  <a href="/cpp/debug/2026-12-14" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="長さの欄を信じる"
+  data-tags="fuzzing buffer-overflow off-by-one boundary"
+  data-concepts="長さ付きのフィールド, 長さの検証, 範囲外読み出し, ヘッダのバイト, out-of-bounds read, length prefix, untrusted input"
+  data-level="peacock"
+>
+  <h2>2026-12-14</h2>
+  <div class="code-frame">
+    <p class="code-filename">field.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstddef&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">string</span> <span class="fn">field</span>(<span class="kw">const</span> <span class="ty">unsigned</span> <span class="ty">char</span>* p,</span>
+<span class="code-line">                  std::<span class="ty">size_t</span> n) {</span>
+<span class="code-line">    <span class="kw">if</span> (n == <span class="nu">0</span> || p[<span class="nu">0</span>] &gt; n) {</span>
+<span class="code-line">        <span class="kw">return</span> <span class="st">""</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> std::<span class="ty">string</span>(p + <span class="nu">1</span>, p + <span class="nu">1</span> + p[<span class="nu">0</span>]);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">const</span> <span class="ty">unsigned</span> <span class="ty">char</span> in[] = {<span class="nu">3</span>, <span class="st">'a'</span>, <span class="st">'b'</span>};</span>
+<span class="code-line">    std::cout &lt;&lt; <span class="st">'['</span> &lt;&lt; <span class="fn">field</span>(in, <span class="nu">3</span>)</span>
+<span class="code-line">              &lt;&lt; <span class="st">"]\n"</span>;</span>
+<span class="code-line">}</span></code></pre>
+  </div>
+
+  <p class="question">
+    <code>field</code> は、<code>n</code> バイトの入力 <code>p</code> の先頭1バイトを長さとして読み、そのあとに続く長さ分のバイトを文字列にして返すつもりの関数です。入力が空のときや、長さ分のバイトが入力に残っていないときは空の文字列を返します。<code>main</code> は、長さが 3 なのに2バイトしか続かない入力を渡し、結果を角括弧で囲んで出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（配列の外の1バイトを読む。ASan 付きでビルドすると stack-buffer-overflow で止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">if</span> (n == <span class="nu">0</span> || p[<span class="nu">0</span>] &gt; n) {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="st">""</span>;</span>
+<span class="code-line">}</span>
+<span class="code-line"><span class="kw">return</span> std::<span class="ty">string</span>(p + <span class="nu">1</span>, p + <span class="nu">1</span> + p[<span class="nu">0</span>]);</span>
+</code></pre>
+      <p>
+        長さの確認が、入力全体の <code>n</code> バイトと比べています。文字列として取り出せるのは、長さを書いた先頭の1バイトを除いた <code>n - 1</code> バイトだけです。<code>main</code> の入力では <code>p[0]</code> が 3、<code>n</code> も 3 なので、<code>3 &gt; 3</code> は偽になって確認を通り抜けます。そのあと <code>p + 1</code> から3バイト、つまり <code>p[1]</code> から <code>p[3]</code> までを写しますが、<code>in</code> の要素は <code>p[2]</code> までしかありません。
+      </p>
+      <p>
+        配列の外を読むのは未定義動作です。ASan を付けなければ、隣のメモリにあった1バイトを末尾に含んだ文字列が黙って返ることもあります。長さが正しい入力や、明らかに長すぎる入力で試している間は、この欠陥は見つかりません。長さがちょうど <code>n</code> のときだけ起きるので、入力を自動生成してあらゆる長さを試すと、こうした境目の値がすぐに見つかります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は入力のバイト数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">if</span> (n == <span class="nu">0</span> || p[<span class="nu">0</span>] &gt; n <span class="chg">- <span class="nu">1</span></span>) {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="st">""</span>;</span>
+<span class="code-line">}</span>
+<span class="code-line"><span class="kw">return</span> std::<span class="ty">string</span>(p + <span class="nu">1</span>, p + <span class="nu">1</span> + p[<span class="nu">0</span>]);</span>
+</code></pre>
+      <p>
+        比べる相手を、先頭の1バイトを除いた残りの <code>n - 1</code> にします。<code>p[0]</code> が <code>n - 1</code> 以下なら、<code>p + 1 + p[0]</code> は配列の末尾の次を超えないので、写す範囲は必ず入力の中に収まります。<code>n</code> は <code>std::size_t</code> なので、<code>n</code> が 0 だと <code>n - 1</code> は最大値に回り込みますが、その場合は手前の <code>n == 0</code> で先に空の文字列を返しています。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

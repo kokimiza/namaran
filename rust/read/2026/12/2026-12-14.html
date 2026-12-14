@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="乱数の下位から続く1の個数でスキップリストのノードの高さを決め、0から15までの値で各高さの個数を数えるRust 2024のドリル。高さの上限で切った分が最上段に集まる。">
+<title>下から続く1で段を決める</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-14">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-14" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-14",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-14",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "下から続く1で段を決める" },
+      "keywords": "skip-list, bit-operation, random-number-generator",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "乱数の下位から続く1の個数でスキップリストのノードの高さを決め、0から15までの値で各高さの個数を数えるRust 2024のドリル。高さの上限で切った分が最上段に集まる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-14">C23</a>
+  <a href="/cpp/read/2026-12-14">C++26</a>
+  <a href="/rust/read/2026-12-14" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-14">Haskell 2010</a>
+  <a href="/zig/read/2026-12-14">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-14" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-14">WRITE</a>
+  <a href="/rust/debug/2026-12-14">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="下から続く1で段を決める"
+  data-tags="skip-list bit-operation random-number-generator"
+  data-concepts="スキップリスト, ノードの高さ, trailing_ones, 硬貨投げ, 上限で切る, skip list level, geometric distribution, coin flip"
+  data-level="peacock"
+>
+  <h2>2026-12-14</h2>
+  <div class="code-frame">
+    <p class="code-filename">levels.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">level</span>(r: <span class="ty">u32</span>) -&gt; <span class="ty">usize</span> {</span>
+<span class="code-line">    (r.<span class="fn">trailing_ones</span>() <span class="kw">as</span> <span class="ty">usize</span> + <span class="nu">1</span>).<span class="fn">min</span>(<span class="nu">4</span>)</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> count = [<span class="nu">0</span>; <span class="nu">4</span>];</span>
+<span class="code-line">    <span class="kw">for</span> r <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">16</span> {</span>
+<span class="code-line">        count[<span class="fn">level</span>(r) - <span class="nu">1</span>] += <span class="nu">1</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{count:?}"</span>);</span>
+<span class="code-line">}</span></code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>[8, 4, 2, 2]
+</samp></pre>
+      </div>
+      <p>
+        <code>trailing_ones</code> は、最下位ビットから上へ続く 1 の個数を数えます。途中で 0 が出たらそこで止まるので、<code>0b1011</code> は 1 の個数こそ3つですが、<code>trailing_ones</code> は 2 です。<code>level</code> はこの個数に 1 を足し、<code>min(4)</code> で 4 以下に切り詰めます。
+      </p>
+      <p>
+        0 から 15 までの16個を下位ビットで分けると、最下位が 0 の偶数8個は 1 の並びが0個で高さ 1 です。下位2ビットが <code>01</code> の 1、5、9、13 の4個は高さ 2、下位3ビットが <code>011</code> の 3 と 11 の2個は高さ 3 になります。残りは下位3ビットが <code>111</code> の 7 と 15 です。7 は <code>0111</code> で 1 が3個続いて高さ 4、15 は <code>1111</code> で4個続いて 5 になるところを、<code>min(4)</code> で 4 に切られます。高さ 4 には2個が入り、<code>count</code> は <code>[8, 4, 2, 2]</code> です。
+      </p>
+      <p>
+        高さが1段上がるごとに個数が半分になる規則だけを当てはめると、<code>[8, 4, 2, 1]</code> と答えてしまいます。半分になるのは上限より下の段だけで、上限の段には、それより高くなるはずだった値もまとめて入ります。<code>min(4)</code> が無ければ、15 の高さは 5 になり、<code>count[4]</code> の添字が範囲外になってパニックします。
+      </p>
+      <p>
+        <code>r</code> を一様な乱数にすると、各ビットは表と裏が半々の硬貨を1枚ずつ投げた結果とみなせます。高さが <code>k</code> 以上になるのは、下から <code>k - 1</code> 枚が続けて 1 になるときで、その確率は 1/2<sup><var>k</var>−1</sup> です。スキップリストは、このように決めた高さのぶんだけ上の段にもノードを置きます。各段には下の段のおよそ半分のノードが並び、どんな順でキーを入れても、上の段を使って一度に多くのノードを飛ばせる形になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

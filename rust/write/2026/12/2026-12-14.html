@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="添字でつないだスキップリストに、あるキーが含まれるかを上の段から下りながら調べる関数を書くRust 2024のドリル。各段で行き過ぎない位置まで進み、その位置のまま1段下りる。">
+<title>上の段から探す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-14">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-14" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-14",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-14",
+      "datePublished": "2026-12-14",
+      "dateModified": "2026-12-14",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "上の段から探す" },
+      "keywords": "skip-list, linked-list, ownership",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "添字でつないだスキップリストに、あるキーが含まれるかを上の段から下りながら調べる関数を書くRust 2024のドリル。各段で行き過ぎない位置まで進み、その位置のまま1段下りる。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-14">C23</a>
+  <a href="/cpp/write/2026-12-14">C++26</a>
+  <a href="/rust/write/2026-12-14" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-14">Haskell 2010</a>
+  <a href="/zig/write/2026-12-14">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-14">READ</a>
+  <a href="/rust/write/2026-12-14" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-14">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="上の段から探す"
+  data-tags="skip-list linked-list ownership"
+  data-concepts="スキップリスト, 探索, 上の段から下りる, 添字で持つ連結リスト, skip list search, arena, Option&lt;usize&gt;, is_some_and"
+  data-level="bison"
+>
+  <h2>2026-12-14</h2>
+  <div class="code-frame">
+    <p class="code-filename">skip_search.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="ty">Node</span> {</span>
+<span class="code-line">    key: <span class="ty">i32</span>,</span>
+<span class="code-line">    next: <span class="ty">Vec</span>&lt;<span class="ty">Option</span>&lt;<span class="ty">usize</span>&gt;&gt;,</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">contains</span>(</span>
+<span class="code-line">    nodes: &amp;[<span class="ty">Node</span>],</span>
+<span class="code-line">    key: <span class="ty">i32</span>,</span>
+<span class="code-line">) -&gt; <span class="ty">bool</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>nodes</code> は、いくつかの段に分かれた連結リストを添字でつないだものです。<code>nodes[0]</code> は先頭の目印で、<code>key</code> は使わず、<code>next</code> の長さがリスト全体の段数(1以上)です。ほかの各ノードの <code>next</code> の長さはそのノードの高さで、<code>next[lv]</code> は段 <code>lv</code> で次に並ぶノードの添字、最後なら <code>None</code> です。段 <code>lv</code> には高さが <code>lv</code> より大きいノードだけがキーの昇順に並び、段 0 には全ノードが並びます。キーに重複はありません。<code>key</code> を持つノードがあれば <code>true</code> を返す <code>contains</code> を、いちばん上の段から使って書いてください。段 0 を先頭から順にたどるだけの書き方は認めません。例では、<code>nodes[0]</code> の高さを 3 とし、残りのノードを段 0 の順に <code>キー:高さ</code> で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>contains([2:1, 5:3, 8:2, 11:1], 8)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>true</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>contains([2:1, 5:3, 8:2, 11:1], 6)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>false</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>contains([], 0)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>false</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> + <var>h</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> はノードの個数、<var>h</var> は段数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">contains</span>(</span>
+<span class="code-line">    nodes: &amp;[<span class="ty">Node</span>],</span>
+<span class="code-line">    key: <span class="ty">i32</span>,</span>
+<span class="code-line">) -&gt; <span class="ty">bool</span> {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> cur = &amp;nodes[<span class="nu">0</span>];</span>
+<span class="code-line ins">    <span class="kw">for</span> lv <span class="kw">in</span> (<span class="nu">0</span>..cur.next.<span class="fn">len</span>()).<span class="fn">rev</span>() {</span>
+<span class="code-line ins">        <span class="kw">while</span> <span class="kw">let</span> <span class="fn">Some</span>(i) = cur.next[lv] {</span>
+<span class="code-line ins">            <span class="kw">if</span> nodes[i].key &gt;= key {</span>
+<span class="code-line ins">                <span class="kw">break</span>;</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">            cur = &amp;nodes[i];</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    cur.next[<span class="nu">0</span>]</span>
+<span class="code-line ins">        .<span class="fn">is_some_and</span>(|i| nodes[i].key == key)</span>
+</code></pre>
+      </div>
+      <p>
+        <code>cur</code> は「キーが <code>key</code> より小さいと分かっている最後のノード」で、最初は先頭の目印です。各段では、次のノードのキーが <code>key</code> 以上になる手前まで右へ進みます。止まったら <code>cur</code> を変えずに1段下り、下の段では同じノードの続きから進みます。入力例1では、段 2 で 5 まで進み、段 1 では次の 8 が <code>key</code> 以上なので動かず、段 0 でも次が 8 なので 5 に留まります。最後に段 0 で <code>cur</code> の次を見ると 8 なので、<code>true</code> です。
+      </p>
+      <p>
+        この書き方は3つの決まりがかみ合って成り立っています。1つ目は、進む条件を「<code>key</code> より小さい」にすることです。<code>key</code> 以下で進むと、<code>cur</code> が <code>key</code> を持つノードそのものに乗り、最後に見る「<code>cur</code> の次」が1つ先にずれます。2つ目は、下りるときに先頭へ戻らないことです。上の段で飛ばしたノードは、どれも <code>key</code> より小さいと分かっているので、見直す必要がありません。先頭から下り直すと、結局は段 0 をたどる量が残ります。3つ目は、答えを <code>cur</code> ではなく段 0 の次のノードで判定することです。段 0 には全ノードが並ぶので、<code>key</code> があるならそれは必ず <code>cur</code> のすぐ次にあります。
+      </p>
+      <p>
+        ノードを参照ではなく添字でつなぐのは、1つのノードを複数の段の前のノードが指すからです。<code>Box</code> で次のノードを持つと所有者が1つに限られ、この形は作れません。参照の <code>cur</code> は <code>nodes</code> を読むだけなので、借用の衝突も起きません。空のリストでは目印の <code>next</code> がすべて <code>None</code> で、<code>while let</code> は1度も回らず、最後の <code>is_some_and</code> が <code>false</code> を返します。進む回数の合計はノードの個数を超えないので、どんな高さの並びでも時間は <var>n</var> + <var>h</var> に比例します。高さを乱数で決めたリストなら、平均では各段で数歩しか進まず、段数もキーの個数の2を底とする対数程度に収まります。掲載したのは参考実装で、唯一の正解ではありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
