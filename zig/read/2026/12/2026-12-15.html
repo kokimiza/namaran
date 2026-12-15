@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ラベル付き switch の continue :sw で値を半分にしながら跳び直し、7 から 0 に着くまでに通るプロングで数を足していく。2026-12-15のZig READ。">
+<title>0に着くまでの跳び先</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/read/2026-12-15">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / READ", "item": "https://namaran.jocarium.productions/zig/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-15" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / READ — 2026-12-15",
+      "url": "https://namaran.jocarium.productions/zig/read/2026-12-15",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "0に着くまでの跳び先" },
+      "keywords": "switch, state-machine, continue-break, control-flow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ラベル付き switch の continue :sw で値を半分にしながら跳び直し、7 から 0 に着くまでに通るプロングで数を足していく。2026-12-15のZig READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-15">C23</a>
+  <a href="/cpp/read/2026-12-15">C++26</a>
+  <a href="/rust/read/2026-12-15">Rust 2024</a>
+  <a href="/haskell/read/2026-12-15">Haskell 2010</a>
+  <a href="/zig/read/2026-12-15" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-15" class="active" aria-current="page">READ</a>
+  <a href="/zig/write/2026-12-15">WRITE</a>
+  <a href="/zig/debug/2026-12-15">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="0に着くまでの跳び先"
+  data-tags="switch state-machine continue-break control-flow"
+  data-concepts="ラベル付きswitch, continue :label, labeled switch, switch continue, 状態遷移, state machine"
+  data-level="hedgehog"
+>
+  <h2>2026-12-15</h2>
+  <div class="code-frame">
+    <p class="code-filename">halve_steps.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> steps: <span class="ty">u32</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="lt">sw</span>: <span class="kw">switch</span> (<span class="mc">@as</span>(<span class="ty">u32</span>, <span class="nu">7</span>)) {</span>
+<span class="code-line">        <span class="nu">0</span> =&gt; {},</span>
+<span class="code-line">        <span class="kw">else</span> =&gt; |k| {</span>
+<span class="code-line">            steps += <span class="nu">1</span> + k % <span class="nu">2</span>;</span>
+<span class="code-line">            <span class="kw">continue</span> <span class="lt">:sw</span> k / <span class="nu">2</span>;</span>
+<span class="code-line">        },</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">var</span> buf: [<span class="nu">64</span>]<span class="ty">u8</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line">    <span class="kw">const</span> stdout = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = stdout.<span class="fn">writer</span>(init.io, &amp;buf);</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{steps});</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">flush</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>6
+</samp></pre>
+      </div>
+      <p>
+        ラベル <code>sw</code> を付けた <code>switch</code> の中で <code>continue :sw x</code> を実行すると、最初の値の代わりに <code>x</code> で <code>switch</code> をもう一度評価したかのように、<code>x</code> に合うプロング(prong)へ移ります。<code>else</code> のプロングが捕まえる <code>k</code> も、移るたびに新しい値になります。<code>continue</code> を実行しないプロングを終えると、<code>switch</code> 全体を抜けます。
+      </p>
+      <p>
+        最初の値 7 は <code>else</code> に入り、<code>k</code> は 7 です。<code>steps</code> に 1 + 7 % 2 = 2 を足し、<code>continue :sw 7 / 2</code> で 3 へ移ります。3 も <code>else</code> で2を足して 1 へ、1 も <code>else</code> で2を足して 0 へ移ります。整数の割り算は切り捨てなので、1 / 2 は 0 です。<code>else</code> を通ったのは 7、3、1 の3回で、<code>steps</code> は 6 になります。0 は <code>0 =&gt; {}</code> のプロングに入り、何も足さず、<code>continue</code> もしないので、ここで <code>switch</code> を抜けて 6 が出力されます。
+      </p>
+      <p>
+        <code>continue</code> が <code>switch</code> の最初の値 7 に戻ると読むと、<code>else</code> を出られなくなり、止まらないと答えることになります。<code>k</code> を最初に捕まえた 7 のまま読むと、毎回2を足し続けることになり、やはり終わりません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/read">Today</a></li>
+    <li><a href="/zig/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

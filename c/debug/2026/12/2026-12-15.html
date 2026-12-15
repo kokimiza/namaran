@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="半開区間を半分にしていく再帰の二分探索で、範囲が縮まない呼び出しが残り、基底ケースに届かずにスタックを使い果たす。2026-12-15のC DEBUG。">
+<title>縮まない探索範囲</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-15">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-15" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-15",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-15",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "縮まない探索範囲" },
+      "keywords": "recursion, base-case, binary-search, half-open-interval, off-by-one",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "半開区間を半分にしていく再帰の二分探索で、範囲が縮まない呼び出しが残り、基底ケースに届かずにスタックを使い果たす。2026-12-15のC DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-15" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-15">C++26</a>
+  <a href="/rust/debug/2026-12-15">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-15">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-15">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-15">READ</a>
+  <a href="/c/write/2026-12-15">WRITE</a>
+  <a href="/c/debug/2026-12-15" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="縮まない探索範囲"
+  data-tags="recursion base-case binary-search half-open-interval off-by-one"
+  data-concepts="再帰の停止, 基底ケースに届かない, 二分探索, 半開区間, 無限再帰, stack overflow, infinite recursion, lower bound"
+  data-level="peacock"
+>
+  <h2>2026-12-15</h2>
+  <div class="code-frame">
+    <p class="code-filename">lower_bound.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">lower</span>(<span class="ty">int</span>* a, <span class="ty">int</span> lo, <span class="ty">int</span> hi, <span class="ty">int</span> x) {</span>
+<span class="code-line">    <span class="kw">if</span> (lo == hi) {</span>
+<span class="code-line">        <span class="kw">return</span> lo;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="ty">int</span> mid = lo + (hi - lo) / <span class="nu">2</span>;</span>
+<span class="code-line">    <span class="kw">if</span> (a[mid] &lt; x) {</span>
+<span class="code-line">        <span class="kw">return</span> <span class="fn">lower</span>(a, mid, hi, x);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> <span class="fn">lower</span>(a, lo, mid, x);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">int</span> a[] = {<span class="nu">1</span>, <span class="nu">3</span>, <span class="nu">5</span>};</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d\n"</span>, <span class="fn">lower</span>(a, <span class="nu">0</span>, <span class="nu">3</span>, <span class="nu">4</span>));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>lower</code> は、昇順に並んだ配列 <code>a</code> の添字 <code>lo</code> 以上 <code>hi</code> 未満の範囲で、<code>x</code> 以上の値が最初に現れる添字を返すつもりの関数です。そのような値が無ければ <code>hi</code> を返します。<code>main</code> は <code>{1, 3, 5}</code> の中で 4 以上の値が最初に現れる添字を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに落ちる。最適化によっては止まらない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="ty">int</span> mid = lo + (hi - lo) / <span class="nu">2</span>;</span>
+<span class="code-line"><span class="kw">if</span> (a[mid] &lt; x) {</span>
+<span class="code-line del">    <span class="kw">return</span> <span class="fn">lower</span>(a, mid, hi, x);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        範囲の要素が1つだけになると、再帰が進まなくなります。<code>hi == lo + 1</code> のとき <code>mid</code> は <code>lo</code> と同じ値で、<code>a[mid] &lt; x</code> なら <code>lower(a, mid, hi, x)</code> は自分とまったく同じ引数で自分を呼びます。<code>main</code> の呼び出しでは、範囲が 0〜3、1〜3 と縮んだあと、<code>a[1]</code> の 3 が 4 より小さいので、1〜2 の範囲で同じ呼び出しを繰り返します。
+      </p>
+      <p>
+        基底ケースの <code>lo == hi</code> は、範囲が空になったときにしか成り立ちません。範囲が縮まない呼び出しが1つでもあれば、そこへは届かず、呼び出しが積み重なってスタックを使い果たして落ちます。末尾の呼び出しをジャンプに置き換える最適化が働くと、落ちる代わりに止まらなくなります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(log <var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(log <var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は範囲の要素数 <code>hi - lo</code></span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="ty">int</span> mid = lo + (hi - lo) / <span class="nu">2</span>;</span>
+<span class="code-line"><span class="kw">if</span> (a[mid] &lt; x) {</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="fn">lower</span>(a, mid <span class="chg">+ <span class="nu">1</span></span>, hi, x);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>a[mid] &lt; x</code> なら、<code>a[mid]</code> 自身も答えになりえないので、探す範囲は <code>mid + 1</code> からで足ります。<code>mid</code> は <code>lo</code> 以上 <code>hi</code> 未満なので、<code>mid + 1</code> から <code>hi</code> の範囲も、もう一方の <code>lo</code> から <code>mid</code> の範囲も、元より必ず1つ以上短くなります。どちらの呼び出しでも範囲は縮み続け、いつかは空になって基底ケースに届きます。<code>main</code> の例では 1〜2 の範囲から 2〜2 の空の範囲へ進み、2 を返します。
+      </p>
+      <p>
+        範囲はおよそ半分ずつになるので、再帰の深さは要素数の対数ほどで済みます。<code>mid</code> を <code>(lo + hi) / 2</code> ではなく <code>lo + (hi - lo) / 2</code> で求めているのは、<code>lo + hi</code> が <code>int</code> の範囲を超えないようにするためです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

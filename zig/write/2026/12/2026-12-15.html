@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="数字の間に _ を1つずつ挟める10進の文字列を u64 に変換し、書式の誤りと u64 のあふれでは null を返す関数を書く。2026-12-15のZig WRITE。">
+<title>区切り付きの数を読む</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-15">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-15" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-15",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-15",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "区切り付きの数を読む" },
+      "keywords": "switch, state-machine, parsing, integer-overflow, optional",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "数字の間に _ を1つずつ挟める10進の文字列を u64 に変換し、書式の誤りと u64 のあふれでは null を返す関数を書く。2026-12-15のZig WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-15">C23</a>
+  <a href="/cpp/write/2026-12-15">C++26</a>
+  <a href="/rust/write/2026-12-15">Rust 2024</a>
+  <a href="/haskell/write/2026-12-15">Haskell 2010</a>
+  <a href="/zig/write/2026-12-15" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-15">READ</a>
+  <a href="/zig/write/2026-12-15" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-15">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="区切り付きの数を読む"
+  data-tags="switch state-machine parsing integer-overflow optional"
+  data-concepts="ラベル付きswitch, continue :label, 状態遷移, 桁区切り, オーバーフロー判定, labeled switch, digit separator, state machine"
+  data-level="bison"
+>
+  <h2>2026-12-15</h2>
+  <div class="code-frame">
+    <p class="code-filename">parse_digits.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">parse</span>(s: []<span class="kw">const</span> <span class="ty">u8</span>) ?<span class="ty">u64</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    10進の数字の並びを <code>u64</code> の値に変換する <code>parse</code> を書いてください。<code>s</code> は数字 <code>0</code>〜<code>9</code> が1個以上並んだもので、数字と数字の間にだけ、<code>_</code> を1つずつ挟めます。<code>_</code> は値に影響しません。<code>s</code> が空のとき、<code>_</code> が先頭・末尾にあるか2つ続くとき、ほかの文字を含むとき、値が <code>u64</code> に収まらないときは <code>null</code> を返します。<code>s</code> の長さに上限はなく、先頭に 0 が並んでいてもかまいません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>parse("1_000")</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>1000</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>parse("1__0")</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>parse("")</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>s</code> の長さ</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line ins"></span>
+<span class="code-line ins"><span class="kw">const</span> <span class="ty">State</span> = <span class="kw">enum</span> {</span>
+<span class="code-line ins">    need_digit,</span>
+<span class="code-line ins">    after_digit,</span>
+<span class="code-line ins">};</span>
+<span class="code-line ins"><span class="kw">const</span> max = std.math.<span class="fn">maxInt</span>(<span class="ty">u64</span>);</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">parse</span>(s: []<span class="kw">const</span> <span class="ty">u8</span>) ?<span class="ty">u64</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> v: <span class="ty">u64</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">var</span> i: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="lt">st</span>: <span class="kw">switch</span> (<span class="ty">State</span>.need_digit) {</span>
+<span class="code-line ins">        .need_digit =&gt; {</span>
+<span class="code-line ins">            <span class="kw">if</span> (i == s.len) <span class="kw">return</span> <span class="nu">null</span>;</span>
+<span class="code-line ins">            <span class="kw">const</span> d = s[i] -% <span class="st">'0'</span>;</span>
+<span class="code-line ins">            <span class="kw">if</span> (d &gt; <span class="nu">9</span>) <span class="kw">return</span> <span class="nu">null</span>;</span>
+<span class="code-line ins">            i += <span class="nu">1</span>;</span>
+<span class="code-line ins">            <span class="kw">const</span> x = <span class="mc">@as</span>(<span class="ty">u128</span>, v) * <span class="nu">10</span> + d;</span>
+<span class="code-line ins">            <span class="kw">if</span> (x &gt; max) <span class="kw">return</span> <span class="nu">null</span>;</span>
+<span class="code-line ins">            v = <span class="mc">@intCast</span>(x);</span>
+<span class="code-line ins">            <span class="kw">continue</span> <span class="lt">:st</span> .after_digit;</span>
+<span class="code-line ins">        },</span>
+<span class="code-line ins">        .after_digit =&gt; {</span>
+<span class="code-line ins">            <span class="kw">if</span> (i == s.len) <span class="kw">return</span> v;</span>
+<span class="code-line ins">            <span class="kw">if</span> (s[i] == <span class="st">'_'</span>) i += <span class="nu">1</span>;</span>
+<span class="code-line ins">            <span class="kw">continue</span> <span class="lt">:st</span> .need_digit;</span>
+<span class="code-line ins">        },</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        次に来てよい文字は、直前の文字で決まります。<code>_</code> のあとと先頭では数字しか来てはいけず、数字のあとなら数字でも <code>_</code> でも、文字列の終わりでもかまいません。この2つの場面を状態 <code>need_digit</code> と <code>after_digit</code> にして、ラベル付き <code>switch</code> の <code>continue :st</code> で行き来させます。<code>need_digit</code> では数字を1つ読んで必ず <code>after_digit</code> へ移り、<code>after_digit</code> では <code>_</code> があれば読み飛ばして <code>need_digit</code> へ戻ります。<code>_</code> が無いときも <code>need_digit</code> へ移り、そこで次の文字が数字かどうかを調べます。
+      </p>
+      <p>
+        書式の誤りは、どれも <code>need_digit</code> で見つかります。入力例2では、<code>1</code> と1つ目の <code>_</code> を読んで <code>need_digit</code> に戻ったところに2つ目の <code>_</code> が来ます。先頭の <code>_</code> とほかの文字も、同じく <code>need_digit</code> で数字でない文字として止まります。文字列が終わってよいのは <code>after_digit</code> にいるときだけで、<code>need_digit</code> で終わりに着くのは、入力例3の空文字列か、末尾が <code>_</code> のときです。<code>-%</code>(wrapping subtraction)を使った <code>s[i] -% '0'</code> は、<code>'0'</code> より小さい文字では 0 を下回って大きな値に回り込むので、<code>d &gt; 9</code> の1回の比較で数字以外をすべて弾けます。
+      </p>
+      <p>
+        あふれは、1桁読むたびに確かめます。<code>u64</code> の値を10倍して1桁足した値は 2<sup>68</sup> より小さいので、<code>u128</code> に広げて計算すればそれ自体はあふれず、<code>u64</code> の最大値と比べてから戻せます。超えた時点で <code>null</code> を返すので、文字列がどれほど長くても途中の値が範囲を外れることはありません。先頭に 0 がいくつ並んでも、<code>v</code> は 0 のままです。掲載したのは参考実装で、唯一の正解ではありません。<code>for</code> で1文字ずつ回し、直前が数字だったかを <code>bool</code> で持つ書き方でも、同じ判定ができます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

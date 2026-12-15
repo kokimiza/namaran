@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="導出した Enum の曜日で前の日を求める関数が、演算子の優先順位のせいで余りを取り損ね、月曜日に toEnum の範囲外エラーで止まる。2026-12-15のHaskell DEBUG。">
+<title>月曜の前の日</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-15">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-15" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-15",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-15",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "月曜の前の日" },
+      "keywords": "enum, deriving, operator-precedence, modular-arithmetic, partial-function",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "導出した Enum の曜日で前の日を求める関数が、演算子の優先順位のせいで余りを取り損ね、月曜日に toEnum の範囲外エラーで止まる。2026-12-15のHaskell DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-15">C23</a>
+  <a href="/cpp/debug/2026-12-15">C++26</a>
+  <a href="/rust/debug/2026-12-15">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-15" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-15">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-15">READ</a>
+  <a href="/haskell/write/2026-12-15">WRITE</a>
+  <a href="/haskell/debug/2026-12-15" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="月曜の前の日"
+  data-tags="enum deriving operator-precedence modular-arithmetic partial-function"
+  data-concepts="Enumの導出, toEnum, fromEnum, modの優先順位, 負の数の余り, derived Enum, operator precedence, mod vs rem"
+  data-level="bison"
+>
+  <h2>2026-12-15</h2>
+  <div class="code-frame">
+    <p class="code-filename">PrevDay.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">data</span> <span class="ty">Day</span></span>
+<span class="code-line">  = <span class="ty">Mon</span></span>
+<span class="code-line">  | <span class="ty">Tue</span></span>
+<span class="code-line">  | <span class="ty">Wed</span></span>
+<span class="code-line">  | <span class="ty">Thu</span></span>
+<span class="code-line">  | <span class="ty">Fri</span></span>
+<span class="code-line">  | <span class="ty">Sat</span></span>
+<span class="code-line">  | <span class="ty">Sun</span></span>
+<span class="code-line">  <span class="kw">deriving</span> (<span class="ty">Bounded</span>, <span class="ty">Enum</span>, <span class="ty">Eq</span>, <span class="ty">Show</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">prev</span> <span class="op">::</span> <span class="ty">Day</span> <span class="op">-&gt;</span> <span class="ty">Day</span></span>
+<span class="code-line"><span class="fn">prev</span> d = toEnum (fromEnum d - <span class="nu">1</span> `mod` n)</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  n = length [minBound .. maxBound <span class="op">::</span> <span class="ty">Day</span>]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (prev <span class="ty">Mon</span>)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>prev</code> は、曜日 <code>d</code> の前の日を返すつもりの関数で、月曜日の前は日曜日に戻ります。<code>main</code> は月曜日の前の日を表示します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに、toEnum の引数 -1 が範囲外だというエラーで止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>Sun
+</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="fn">prev</span> d = toEnum (fromEnum d - <span class="nu">1</span> `mod` n)</span>
+</code></pre>
+      <p>
+        <code>`mod`</code> の結合の強さは <code>*</code> や <code>`div`</code> と同じ 7 で、6 の <code>-</code> より強く結び付きます。そのため <code>fromEnum d - 1 `mod` n</code> は <code>fromEnum d - (1 `mod` n)</code> と読まれ、余りを取るのは 1 のほうです。1 を 7 で割った余りは 1 なので、この式は <code>fromEnum d - 1</code> と同じ値になり、週の端で番号を戻す働きをしていません。
+      </p>
+      <p>
+        月曜日は導出した <code>Enum</code> で 0 番なので、<code>toEnum</code> には −1 が渡ります。導出した <code>toEnum</code> は、0 から 6 の外の番号を受け取ると、番号を丸めたりせずにエラーで止まります。<code>print</code> は値を文字列にする前にこのエラーに当たるので、何も出力されません。火曜日から日曜日までは −1 しても範囲に収まるので、月曜日を渡したときにだけ落ちます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>k</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>k</var> は <code>Day</code> のコンストラクタの数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="fn">prev</span> d = toEnum (<span class="chg">(</span>fromEnum d - <span class="nu">1</span><span class="chg">)</span> `mod` n)</span>
+</code></pre>
+      <p>
+        括弧で <code>fromEnum d - 1</code> をまとめると、余りを取るのが引き算の結果になります。月曜日なら <code>(-1) `mod` 7</code> を計算することになり、Haskell の <code>mod</code> は割る数が正なら 0 以上の余りを返すので、結果は 6、日曜日です。余りの符号を割られる数に合わせる <code>rem</code> を使うと −1 が返り、同じエラーがもう一度起きます<sup class="fn-ref">1</sup>。
+      </p>
+      <p>
+        <code>n</code> は <code>[minBound .. maxBound :: Day]</code> の長さで、コンストラクタの数 7 です。曜日の型にコンストラクタを足しても、<code>n</code> は数え直されます。この長さはリストを端から数えて求めるので、時間はコンストラクタの数に比例しますが、数え終えた要素から捨てられるので、メモリは一定で済みます。
+      </p>
+      <ol class="footnotes">
+        <li>C の <code>%</code> や Rust の <code>%</code> は、Haskell の <code>rem</code> と同じく割られる数の符号を結果に引き継ぎます。ほかの言語で −1 の余りが −1 になる感覚のまま読むと、括弧を補ったあとも直っていないように見えます。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

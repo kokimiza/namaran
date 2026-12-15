@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Enum を導出した曜日の型で [Tue, Fri ..] と [Sat, Thu ..] を評価すると、どこまで並ぶか。導出した enumFromThen が止まる位置を読む。2026-12-15のHaskell READ。">
+<title>曜日を飛ばして数える</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-15">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-15" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-15",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-15",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "曜日を飛ばして数える" },
+      "keywords": "deriving, enum, typeclass, arithmetic-sequence",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Enum を導出した曜日の型で [Tue, Fri ..] と [Sat, Thu ..] を評価すると、どこまで並ぶか。導出した enumFromThen が止まる位置を読む。2026-12-15のHaskell READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-15">C23</a>
+  <a href="/cpp/read/2026-12-15">C++26</a>
+  <a href="/rust/read/2026-12-15">Rust 2024</a>
+  <a href="/haskell/read/2026-12-15" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-15">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-15" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-15">WRITE</a>
+  <a href="/haskell/debug/2026-12-15">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="曜日を飛ばして数える"
+  data-tags="deriving enum typeclass arithmetic-sequence"
+  data-concepts="Enumの導出, 等差の列挙, enumFromThen, deriving Enum, 有限の列挙, derived Enum instance, arithmetic sequence"
+  data-level="peacock"
+>
+  <h2>2026-12-15</h2>
+  <div class="code-frame">
+    <p class="code-filename">DaySteps.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">data</span> <span class="ty">Day</span></span>
+<span class="code-line">  = <span class="ty">Mon</span></span>
+<span class="code-line">  | <span class="ty">Tue</span></span>
+<span class="code-line">  | <span class="ty">Wed</span></span>
+<span class="code-line">  | <span class="ty">Thu</span></span>
+<span class="code-line">  | <span class="ty">Fri</span></span>
+<span class="code-line">  | <span class="ty">Sat</span></span>
+<span class="code-line">  | <span class="ty">Sun</span></span>
+<span class="code-line">  <span class="kw">deriving</span> (<span class="ty">Bounded</span>, <span class="ty">Enum</span>, <span class="ty">Show</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = <span class="kw">do</span></span>
+<span class="code-line">  print [<span class="ty">Tue</span>, <span class="ty">Fri</span> ..]</span>
+<span class="code-line">  print [<span class="ty">Sat</span>, <span class="ty">Thu</span> ..]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>[Tue,Fri]
+[Sat,Thu,Tue]
+</samp></pre>
+      </div>
+      <p>
+        <code>[x, y ..]</code> は <code>enumFromThen x y</code> の略記で、<code>x</code> から <code>y</code> と同じ間隔で値を並べます。導出した <code>Enum</code> では、コンストラクタに書いた順に 0 から番号が付き、<code>Mon</code> が 0、<code>Sun</code> が 6 です。導出した <code>enumFromThen</code> は、番号が増える向きなら最後のコンストラクタの番号で、減る向きなら最初のコンストラクタの番号で止まります。範囲の外の番号を作ることはなく、型の外へは出ません<sup class="fn-ref">1</sup>。
+      </p>
+      <p>
+        1行目は <code>Tue</code>(1)から <code>Fri</code>(4)へ3ずつ増えるので、次は 7 です。7 は最後の <code>Sun</code> の 6 を超えるので、列は <code>[Tue,Fri]</code> で終わります。2行目は <code>Sat</code>(5)から <code>Thu</code>(3)へ2ずつ減り、5、3、1 と並んだあと、−1 が最初の <code>Mon</code> の 0 を下回るので止まります。結果は <code>[Sat,Thu,Tue]</code> です。
+      </p>
+      <p>
+        <code>Int</code> の <code>[1, 4 ..]</code> は終わらない無限リストなので、同じ形の式を見て、出力が止まらないと答えたくなります。週が一巡して <code>Mon</code> に戻ると読むと、1行目は <code>[Tue,Fri,Mon,…]</code> と続くことになります。
+      </p>
+      <ol class="footnotes">
+        <li>Haskell 2010 の言語報告書は、導出した <code>enumFromThen x y</code> を、番号の列 <code>[fromEnum x, fromEnum y .. 端の番号]</code> に <code>toEnum</code> を当てたものとして定めています。端の番号は、<code>fromEnum y &gt;= fromEnum x</code> なら最後のコンストラクタ、そうでなければ最初のコンストラクタの番号です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

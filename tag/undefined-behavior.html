@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「未定義動作」を扱ったNamaranのコーディングドリル31問。int同士の掛け算、代入先の型、符号付きオーバーフロー、long long、signed integer overflow、multiplication before widening。">
+<meta name="description" content="「未定義動作」を扱ったNamaranのコーディングドリル32問。飽和演算、std::add_sat、std::clamp、符号付きオーバーフロー、saturation arithmetic、clamp。">
 <title>未定義動作</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/undefined-behavior">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>未定義動作</h2>
 
   <p class="lede">
-    「未定義動作」を扱った31問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「未定義動作」を扱った32問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/cpp/write/2026-12-15">C++ / WRITE · 2026-12-15</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">足してから上限で切る</span> <span class="past-concepts">飽和演算, std::add_sat, std::clamp, 符号付きオーバーフロー, saturation arithmetic, clamp, signed overflow</span></li>
     <li><a href="/c/debug/2026-12-14">C / DEBUG · 2026-12-14</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">掛けてから広げる</span> <span class="past-concepts">int同士の掛け算, 代入先の型, 符号付きオーバーフロー, long long, signed integer overflow, multiplication before widening</span></li>
     <li><a href="/c/debug/2026-12-13">C / DEBUG · 2026-12-13</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">4バイトに収まらない整数</span> <span class="past-concepts">可変長整数, varint, バッファオーバーフロー, buffer overflow, sizeof, 最大バイト数, スタック破壊</span></li>
     <li><a href="/cpp/debug/2026-12-12">C++ / DEBUG · 2026-12-12</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">日数×86400のあふれ</span> <span class="past-concepts">2038年問題, Unix時間, int同士の掛け算, 符号付きオーバーフロー, int64_t, year 2038 problem, signed overflow, multiplication type</span></li>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="C++26 の std::sub_sat と std::add_sat が、std::uint8_t と std::int8_t の範囲を超えた結果をどう返すか。2026-12-15のC++ READ。">
+<title>端で止まる引き算と足し算</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-15">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-15" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-15",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-15",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "端で止まる引き算と足し算" },
+      "keywords": "saturation-arithmetic, integer-overflow, signed-unsigned",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "C++26 の std::sub_sat と std::add_sat が、std::uint8_t と std::int8_t の範囲を超えた結果をどう返すか。2026-12-15のC++ READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-15">C23</a>
+  <a href="/cpp/read/2026-12-15" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-15">Rust 2024</a>
+  <a href="/haskell/read/2026-12-15">Haskell 2010</a>
+  <a href="/zig/read/2026-12-15">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-15" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-15">WRITE</a>
+  <a href="/cpp/debug/2026-12-15">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="端で止まる引き算と足し算"
+  data-tags="saturation-arithmetic integer-overflow signed-unsigned"
+  data-concepts="飽和演算, std::add_sat, std::sub_sat, 回り込み, saturation arithmetic, saturating add, C++26"
+  data-level="hedgehog"
+>
+  <h2>2026-12-15</h2>
+  <div class="code-frame">
+    <p class="code-filename">sat_edges.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;numeric&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">uint8_t</span> a = <span class="nu">10</span>;</span>
+<span class="code-line">    std::<span class="ty">uint8_t</span> b = <span class="nu">30</span>;</span>
+<span class="code-line">    std::<span class="ty">int8_t</span> c = -<span class="nu">100</span>;</span>
+<span class="code-line">    std::<span class="fn">println</span>(<span class="st">"{}"</span>, std::<span class="fn">sub_sat</span>(a, b));</span>
+<span class="code-line">    std::<span class="fn">println</span>(<span class="st">"{}"</span>, std::<span class="fn">sub_sat</span>(b, a));</span>
+<span class="code-line">    std::<span class="fn">println</span>(<span class="st">"{}"</span>, std::<span class="fn">add_sat</span>(c, c));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>0
+20
+-128
+</samp></pre>
+      </div>
+      <p>
+        <code>&lt;numeric&gt;</code> の <code>std::add_sat</code> と <code>std::sub_sat</code> は、2つの引数と同じ型で計算します。結果がその型で表せないときは、回り込まずに、型の最大値か最小値を返します。どちらも関数テンプレートで、型は引数から決まるので、<code>a</code> と <code>b</code> の計算は <code>std::uint8_t</code>(0〜255)、<code>c</code> の計算は <code>std::int8_t</code>(−128〜127)の範囲で行われます。
+      </p>
+      <p>
+        1行目の 10 − 30 は −20 で、<code>std::uint8_t</code> の最小値 0 を下回るので 0 になります。2行目の 30 − 10 = 20 は範囲に収まり、そのまま 20 です。3行目の (−100) + (−100) は −200 で、<code>std::int8_t</code> の最小値 −128 で止まります。<code>std::println</code> は <code>std::uint8_t</code> と <code>std::int8_t</code> を文字ではなく整数として書くので、出力は数になります。
+      </p>
+      <p>
+        符号なし整数の引き算と同じように 2<sup>8</sup> で回り込むと読むと、1行目は 236、3行目は 56 と答えることになります。飽和演算は値の範囲の端で止まり、最大値の側にも最小値の側にも回り込みません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

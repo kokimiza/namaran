@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「パニック」を扱ったNamaranのコーディングドリル23問。Bloom filter、ブルームフィルタ、ビット配列、切り上げ除算、div_ceil、index out of bounds。">
+<meta name="description" content="「パニック」を扱ったNamaranのコーディングドリル24問。RefCellの二重借用、already borrowed、一時値の寿命、forループ、BorrowMutError、temporary lifetime。">
 <title>パニック</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/panic">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>パニック</h2>
 
   <p class="lede">
-    「パニック」を扱った23問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「パニック」を扱った24問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/debug/2026-12-15">Rust / DEBUG · 2026-12-15</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">forの間続く共有の借用</span> <span class="past-concepts">RefCellの二重借用, already borrowed, 一時値の寿命, forループ, BorrowMutError, temporary lifetime, RefCell panic</span></li>
     <li><a href="/rust/debug/2026-12-12">Rust / DEBUG · 2026-12-12</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">100ビットに要る語の数</span> <span class="past-concepts">Bloom filter, ブルームフィルタ, ビット配列, 切り上げ除算, div_ceil, index out of bounds, ceiling division</span></li>
     <li><a href="/rust/write/2026-12-06">Rust / WRITE · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">パニックしない割り算</span> <span class="past-concepts">0除算のパニック, i32::MIN / -1, checked_div, ResultとErr, division by zero panic, integer overflow, recoverable error</span></li>
     <li><a href="/rust/debug/2026-12-06">Rust / DEBUG · 2026-12-06</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">unwrapで落ちるパーサ</span> <span class="past-concepts">unwrapのパニック, Resultを返す関数, ?演算子, map_err, エラーの伝播, unwrap panic, error propagation, recoverable error</span></li>

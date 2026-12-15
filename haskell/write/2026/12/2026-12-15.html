@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Bounded と Enum のインスタンスを持つ2つの型について、値の組をすべて並べたリストを返す pairs を書く。2026-12-15のHaskell WRITE。">
+<title>2つの型の値の全組</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-15">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-15" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-15",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-15",
+      "datePublished": "2026-12-15",
+      "dateModified": "2026-12-15",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "2つの型の値の全組" },
+      "keywords": "enum, typeclass, list-comprehension, cartesian-product",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Bounded と Enum のインスタンスを持つ2つの型について、値の組をすべて並べたリストを返す pairs を書く。2026-12-15のHaskell WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-15">C23</a>
+  <a href="/cpp/write/2026-12-15">C++26</a>
+  <a href="/rust/write/2026-12-15">Rust 2024</a>
+  <a href="/haskell/write/2026-12-15" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-15">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-15">READ</a>
+  <a href="/haskell/write/2026-12-15" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-15">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="2つの型の値の全組"
+  data-tags="enum typeclass list-comprehension cartesian-product"
+  data-concepts="全要素の列挙, minBound, maxBound, Bounded, Enum, 直積, list comprehension, enumerate all values"
+  data-level="hedgehog"
+>
+  <h2>2026-12-15</h2>
+  <div class="code-frame">
+    <p class="code-filename">Pairs.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">pairs</span></span>
+<span class="code-line">  <span class="op">::</span> (<span class="ty">Bounded</span> a, <span class="ty">Bounded</span> b, <span class="ty">Enum</span> a, <span class="ty">Enum</span> b)</span>
+<span class="code-line">  <span class="op">=&gt;</span> [(a, b)]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    型 <code>a</code> の値と型 <code>b</code> の値の組 <code>(x, y)</code> を、すべての組み合わせについて1つずつ並べたリスト <code>pairs</code> を書いてください。並びは、<code>x</code> を <code>a</code> の小さい値から順に取り、同じ <code>x</code> の中では <code>y</code> を小さい値から順に並べます。どちらかの型の値が1つだけなら、もう一方の値の数だけ組ができます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>pairs :: [(Bool, Bool)]</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>[(False,False),(False,True),(True,False),(True,True)]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>pairs :: [((), Ordering)]</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>[((),LT),((),EQ),((),GT)]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>m</var> <var>k</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>m</var> <var>k</var>)</span>
+        <span class="complexity-where"><var>m</var> は <code>a</code> の値の数、<var>k</var> は <code>b</code> の値の数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">pairs</span></span>
+<span class="code-line">  <span class="op">::</span> (<span class="ty">Bounded</span> a, <span class="ty">Bounded</span> b, <span class="ty">Enum</span> a, <span class="ty">Enum</span> b)</span>
+<span class="code-line">  <span class="op">=&gt;</span> [(a, b)]</span>
+<span class="code-line ins"><span class="fn">pairs</span> =</span>
+<span class="code-line ins">  [ (x, y)</span>
+<span class="code-line ins">  | x <span class="op">&lt;-</span> [minBound .. maxBound]</span>
+<span class="code-line ins">  , y <span class="op">&lt;-</span> [minBound .. maxBound]</span>
+<span class="code-line ins">  ]</span>
+</code></pre>
+      </div>
+      <p>
+        <code>Bounded</code> は型の最小の値 <code>minBound</code> と最大の値 <code>maxBound</code> を、<code>Enum</code> は値を順に並べる <code>[lo .. hi]</code> を与えます。2つを合わせた <code>[minBound .. maxBound]</code> は、その型の値をすべて、小さい順に1つずつ並べたリストです。<code>Bool</code> なら <code>[False,True]</code>、<code>Ordering</code> なら <code>[LT,EQ,GT]</code> になります。
+      </p>
+      <p>
+        リスト内包表記は、先に書いた生成元を外側のループ、後に書いた生成元を内側のループとして回すので、<code>x</code> を1つ決めるごとに <code>y</code> が全部の値をひと回りします。問題の並びはこの順そのものです。2つの <code>[minBound .. maxBound]</code> の型は、組の型 <code>(a, b)</code> を通して、1つ目が <code>a</code>、2つ目が <code>b</code> に決まります。入力例2の <code>()</code> は値が <code>()</code> の1つだけなので、外側は1回しか回らず、組は <code>Ordering</code> の値の数と同じ3つです。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<code>(,) &lt;$&gt; [minBound .. maxBound] &lt;*&gt; [minBound .. maxBound]</code> と、リストの <code>Applicative</code> で書いても同じ並びになります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

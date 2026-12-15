@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「参照カウント」を扱ったNamaranのコーディングドリル6問。Rcの同一性、Rc::as_ptr、参照の数、重複の除去、Rc pointer identity、strong_count。">
+<meta name="description" content="「参照カウント」を扱ったNamaranのコーディングドリル8問。RefCell::take、std::mem::take、借用からのムーブ、Rc&lt;RefCell&lt;T&gt;&gt;、move out of borrow、take ownership。">
 <title>参照カウント</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/reference-counting">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,12 @@
   <h2>参照カウント</h2>
 
   <p class="lede">
-    「参照カウント」を扱った6問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「参照カウント」を扱った8問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/write/2026-12-15">Rust / WRITE · 2026-12-15</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">借用の中身を取り出す</span> <span class="past-concepts">RefCell::take, std::mem::take, 借用からのムーブ, Rc&lt;RefCell&lt;T&gt;&gt;, move out of borrow, take ownership</span></li>
+    <li><a href="/rust/read/2026-12-15">Rust / READ · 2026-12-15</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">借用中に試す可変借用</span> <span class="past-concepts">RefCell, 実行時の借用チェック, try_borrow_mut, Rc&lt;RefCell&lt;T&gt;&gt;, runtime borrow checking, BorrowMutError, shared borrow</span></li>
     <li><a href="/rust/write/2026-12-09">Rust / WRITE · 2026-12-09</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">割り当てごとに数える長さ</span> <span class="past-concepts">Rcの同一性, Rc::as_ptr, 参照の数, 重複の除去, Rc pointer identity, strong_count, deduplicate by address</span></li>
     <li><a href="/rust/read/2026-12-09">Rust / READ · 2026-12-09</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">vec!で並べたRcの中身</span> <span class="past-concepts">Rcの複製, vec!マクロ, 参照カウント, RefCell, Rc clone in vec!, shared ownership, reference counting</span></li>
     <li><a href="/rust/debug/2026-12-09">Rust / DEBUG · 2026-12-09</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">Rcで指し合うノード</span> <span class="past-concepts">循環参照, Weak, メモリリーク, 双方向リスト, reference cycle, Weak pointer, memory leak</span></li>
