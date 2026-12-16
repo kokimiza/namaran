@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="std::print の書式とデータを1つの文字列で兼ねる自己出力プログラムが、コードの波括弧を置換欄と読まれて例外で落ちるのを直すドリル。2026-12-17のC++ DEBUG。">
+<title>書式の中の波括弧</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-17">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-17" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-17",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-17",
+      "datePublished": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "書式の中の波括弧" },
+      "keywords": "quine, format-string, raw-string-literal, exception",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "std::print の書式とデータを1つの文字列で兼ねる自己出力プログラムが、コードの波括弧を置換欄と読まれて例外で落ちるのを直すドリル。2026-12-17のC++ DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-17">C23</a>
+  <a href="/cpp/debug/2026-12-17" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-17">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-17">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-17">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-17">READ</a>
+  <a href="/cpp/write/2026-12-17">WRITE</a>
+  <a href="/cpp/debug/2026-12-17" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="書式の中の波括弧"
+  data-tags="quine format-string raw-string-literal exception"
+  data-concepts="クワイン, 自己出力プログラム, std::format, 書式文字列の波括弧, 生文字列リテラル, quine, std::print, format_error, runtime_format"
+  data-level="bison"
+>
+  <h2>2026-12-17</h2>
+  <div class="code-frame">
+    <p class="code-filename">self_print.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">auto</span> s = <span class="st">R"q(#include &lt;print&gt;</span></span>
+<span class="code-line"><span class="st">int main() {</span></span>
+<span class="code-line"><span class="st">    auto s = R"q({}){}";</span></span>
+<span class="code-line"><span class="st">    std::print(</span></span>
+<span class="code-line"><span class="st">        std::runtime_format(s), s, 'q');</span></span>
+<span class="code-line"><span class="st">}</span></span>
+<span class="code-line"><span class="st">)q"</span>;</span>
+<span class="code-line">    std::<span class="fn">print</span>(</span>
+<span class="code-line">        std::<span class="fn">runtime_format</span>(s), s, <span class="st">'q'</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    このプログラムは、自分自身のソースコードを1文字も違えずに標準出力へ出すつもりのものです。入力は読みません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに異常終了する）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>（直したあとのプログラム自身のソースコードと同じ12行）</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">auto</span> s = <span class="st">R"q(#include &lt;print&gt;</span></span>
+<span class="code-line del"><span class="st">int main() {</span></span>
+<span class="code-line"><span class="st">    auto s = R"q({}){}";</span></span>
+<span class="code-line"><span class="st">    std::print(</span></span>
+<span class="code-line"><span class="st">        std::runtime_format(s), s, 'q');</span></span>
+<span class="code-line del"><span class="st">}</span></span>
+<span class="code-line"><span class="st">)q"</span>;</span>
+</code></pre>
+      <p>
+        <code>s</code> は2つの役割を持っています。1つは <code>std::print</code> の書式で、もう1つは書式の中の最初の <code>{}</code> に差し込まれるデータです。書式として読まれる側では、<code>{</code> と <code>}</code> は置換欄の始まりと終わりの印になります。4行目の <code>int main() {</code> では <code>{</code> のすぐ後ろが改行で、置換欄として読めないので、<code>std::print</code> は <code>std::format_error</code> を投げます。<code>std::runtime_format</code> で渡した書式はコンパイル時には検査されず、例外は誰にも捕まえられずに <code>std::terminate</code> が呼ばれます。書式を読み終える前に止まるので、1文字も出力されません。
+      </p>
+      <p>
+        <code>printf</code> を使う自己出力プログラムなら、データの中のコードの部分はソースと同じ文字を並べるだけで済みます。<code>std::print</code> では書式の中の <code>{</code> と <code>}</code> が特別なので、その感覚のまま書くと、コードの <code>{</code> を置換欄と取り違えます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> はソースコードの文字数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">auto</span> s = <span class="st">R"q(#include &lt;print&gt;</span></span>
+<span class="code-line ins"><span class="st">int main() {</span><span class="chg"><span class="st">{</span></span></span>
+<span class="code-line"><span class="st">    auto s = R"q({}){}";</span></span>
+<span class="code-line"><span class="st">    std::print(</span></span>
+<span class="code-line"><span class="st">        std::runtime_format(s), s, 'q');</span></span>
+<span class="code-line ins"><span class="st">}</span><span class="chg"><span class="st">}</span></span></span>
+<span class="code-line"><span class="st">)q"</span>;</span>
+</code></pre>
+      <p>
+        書式の中の波括弧は、<code>{{</code> と <code>}}</code> と2つ重ねると1つの <code>{</code> と <code>}</code> として出力されます。4行目と8行目を二重にすると、書式として読まれた側からは、ソースの2行目と12行目と同じ <code>int main() {</code> と <code>}</code> が出ます。最初の <code>{}</code> に差し込まれた <code>s</code> は書式として読み直されないので、こちらは二重のまま <code>{{</code> と <code>}}</code> が出ます。ソースの生文字列リテラルの中も二重に書いてあるので、差し込まれた部分もソースと1文字も違いません。
+      </p>
+      <p>
+        二重にすると差し込まれた側の出力まで <code>{{</code> になってソースと食い違う、と考えるのは、2つの規則の片方だけを見た読み方です。食い違わないのは、ソースのリテラルと差し込まれる <code>s</code> が同じ文字列だからです。5行目の2つ目の <code>{}</code> に <code>'q'</code> を渡しているのは、データの中に <code>)q"</code> と書くと、その場所で生文字列リテラルが終わってしまうからです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

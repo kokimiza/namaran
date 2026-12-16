@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「内部可変性」を扱ったNamaranのコーディングドリル11問。RefCell::take、std::mem::take、借用からのムーブ、Rc&lt;RefCell&lt;T&gt;&gt;、move out of borrow、take ownership。">
+<meta name="description" content="「内部可変性」を扱ったNamaranのコーディングドリル12問。RefCell、Ref、内部可変性、二重借用、BorrowMutError、省略されたライフタイム。">
 <title>内部可変性</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/interior-mutability">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>内部可変性</h2>
 
   <p class="lede">
-    「内部可変性」を扱った11問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「内部可変性」を扱った12問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/debug/2026-12-17">Rust / DEBUG · 2026-12-17</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">借用を返さないRef</span> <span class="past-concepts">RefCell, Ref, 内部可変性, 二重借用, BorrowMutError, 省略されたライフタイム, interior mutability, already borrowed, drop scope</span></li>
     <li><a href="/rust/write/2026-12-15">Rust / WRITE · 2026-12-15</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">借用の中身を取り出す</span> <span class="past-concepts">RefCell::take, std::mem::take, 借用からのムーブ, Rc&lt;RefCell&lt;T&gt;&gt;, move out of borrow, take ownership</span></li>
     <li><a href="/rust/read/2026-12-15">Rust / READ · 2026-12-15</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">借用中に試す可変借用</span> <span class="past-concepts">RefCell, 実行時の借用チェック, try_borrow_mut, Rc&lt;RefCell&lt;T&gt;&gt;, runtime borrow checking, BorrowMutError, shared borrow</span></li>
     <li><a href="/rust/debug/2026-12-15">Rust / DEBUG · 2026-12-15</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">forの間続く共有の借用</span> <span class="past-concepts">RefCellの二重借用, already borrowed, 一時値の寿命, forループ, BorrowMutError, temporary lifetime, RefCell panic</span></li>

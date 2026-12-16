@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="メソッドが返した Ref を変数に持ったまま、同じ RefCell に borrow_mut を呼んで実行時にパニックする関数を直すドリル。2026-12-17のRust DEBUG。">
+<title>借用を返さないRef</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-17">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-17" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-17",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-17",
+      "datePublished": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "借用を返さないRef" },
+      "keywords": "interior-mutability, lifetime-elision, drop-scope, panic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "メソッドが返した Ref を変数に持ったまま、同じ RefCell に borrow_mut を呼んで実行時にパニックする関数を直すドリル。2026-12-17のRust DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-17">C23</a>
+  <a href="/cpp/debug/2026-12-17">C++26</a>
+  <a href="/rust/debug/2026-12-17" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-17">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-17">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-17">READ</a>
+  <a href="/rust/write/2026-12-17">WRITE</a>
+  <a href="/rust/debug/2026-12-17" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="借用を返さないRef"
+  data-tags="interior-mutability lifetime-elision drop-scope panic"
+  data-concepts="RefCell, Ref, 内部可変性, 二重借用, BorrowMutError, 省略されたライフタイム, interior mutability, already borrowed, drop scope"
+  data-level="hedgehog"
+>
+  <h2>2026-12-17</h2>
+  <div class="code-frame">
+    <p class="code-filename">tags.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::cell::{<span class="ty">Ref</span>, <span class="ty">RefCell</span>};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="fn">Tags</span>(<span class="ty">RefCell</span>&lt;<span class="ty">Vec</span>&lt;<span class="ty">String</span>&gt;&gt;);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">impl</span> <span class="ty">Tags</span> {</span>
+<span class="code-line">    <span class="kw">fn</span> <span class="fn">list</span>(&amp;<span class="kw">self</span>) -&gt; <span class="ty">Ref</span>&lt;<span class="lt">'_</span>, <span class="ty">Vec</span>&lt;<span class="ty">String</span>&gt;&gt; {</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span>.<span class="fn">borrow</span>()</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">fn</span> <span class="fn">add</span>(&amp;<span class="kw">self</span>, t: &amp;<span class="ty">str</span>) {</span>
+<span class="code-line">        <span class="kw">let</span> list = <span class="kw">self</span>.<span class="fn">list</span>();</span>
+<span class="code-line">        <span class="kw">if</span> list.<span class="fn">contains</span>(&amp;t.<span class="fn">into</span>()) {</span>
+<span class="code-line">            <span class="kw">return</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span>.<span class="fn">borrow_mut</span>().<span class="fn">push</span>(t.<span class="fn">into</span>());</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Tags</code> はタグを重複なしで覚えておくつもりの型で、<code>add</code> は <code>t</code> がまだ無ければ末尾に足します。<code>main</code> は空の <code>Tags</code> を作って <code>tags</code> とし、入力例の3行を順に実行して、最後の式の値を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>tags.add("rust");
+tags.add("rust");
+tags.list().len()</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずにパニックで止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">fn</span> <span class="fn">add</span>(&amp;<span class="kw">self</span>, t: &amp;<span class="ty">str</span>) {</span>
+<span class="code-line del">        <span class="kw">let</span> list = <span class="kw">self</span>.<span class="fn">list</span>();</span>
+<span class="code-line del">        <span class="kw">if</span> list.<span class="fn">contains</span>(&amp;t.<span class="fn">into</span>()) {</span>
+<span class="code-line">            <span class="kw">return</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span>.<span class="fn">borrow_mut</span>().<span class="fn">push</span>(t.<span class="fn">into</span>());</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        1回目の <code>add</code> で、<code>list</code> は空なので <code>contains</code> は <code>false</code> を返し、14行目の <code>borrow_mut</code> に進みます。このとき <code>list</code> に入れた <code>Ref</code> はまだ生きていて、<code>RefCell</code> は共有の借用中のままです。借用中の <code>RefCell</code> に <code>borrow_mut</code> を呼ぶと、<code>RefCell already borrowed</code> というメッセージでパニックします。<code>Ref</code> は <code>Drop</code> を実装しているので、最後に使った11行目ではなく、変数 <code>list</code> のスコープが終わる <code>add</code> の終わりまで借用を返しません。
+      </p>
+      <p>
+        <code>list</code> の戻り値の型 <code>Ref&lt;'_, Vec&lt;String&gt;&gt;</code> の <code>'_</code> は省略したライフタイムで、引数の <code>&amp;self</code> の借用期間を指します。コンパイラが確かめるのは、<code>Ref</code> が生きている間 <code>self</code> を共有で借り続けることだけです。<code>borrow_mut</code> も <code>&amp;self</code> の上で呼べるので、コンパイルは通り、衝突は実行時に <code>RefCell</code> が見つけるまで表に出ません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> <var>m</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>m</var>)</span>
+          <span class="complexity-where"><var>n</var> は登録済みのタグの個数、<var>m</var> は <code>t</code> の文字数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">fn</span> <span class="fn">add</span>(&amp;<span class="kw">self</span>, t: &amp;<span class="ty">str</span>) {</span>
+<span class="code-line ins">        <span class="kw">if</span> <span class="chg"><span class="kw">self</span>.</span><span class="fn">list</span><span class="chg">()</span>.<span class="fn">contains</span>(&amp;t.<span class="fn">into</span>()) {</span>
+<span class="code-line">            <span class="kw">return</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span>.<span class="fn">borrow_mut</span>().<span class="fn">push</span>(t.<span class="fn">into</span>());</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        <code>self.list()</code> を変数に入れず、<code>if</code> の条件の中で一時的な値として使います。<code>if</code> の条件で作った一時的な値は、条件を評価し終えたところで破棄されるので、<code>Ref</code> は <code>borrow_mut</code> より前に借用を返します。1回目の <code>add</code> は <code>"rust"</code> を足し、2回目は <code>contains</code> が <code>true</code> を返してそのまま戻るので、個数は 1 です。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

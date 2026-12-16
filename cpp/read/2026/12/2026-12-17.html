@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="printf の書式文字列を自分自身の %s に差し込むと、差し込んだ中身は展開されずにそのまま出て、ソースの1行と同じ文字列ができることを読むドリル。2026-12-17のC++ READ。">
+<title>自分を書式に差し込む</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-17">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-17" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-17",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-17",
+      "datePublished": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "自分を書式に差し込む" },
+      "keywords": "quine, format-string, variadic-function",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "printf の書式文字列を自分自身の %s に差し込むと、差し込んだ中身は展開されずにそのまま出て、ソースの1行と同じ文字列ができることを読むドリル。2026-12-17のC++ READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-17">C23</a>
+  <a href="/cpp/read/2026-12-17" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-17">Rust 2024</a>
+  <a href="/haskell/read/2026-12-17">Haskell 2010</a>
+  <a href="/zig/read/2026-12-17">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-17" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-17">WRITE</a>
+  <a href="/cpp/debug/2026-12-17">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="自分を書式に差し込む"
+  data-tags="quine format-string variadic-function"
+  data-concepts="クワイン, 自己出力プログラム, printfの書式, %sの置き換え, quine, self-reproducing program, printf format string"
+  data-level="hedgehog"
+>
+  <h2>2026-12-17</h2>
+  <div class="code-frame">
+    <p class="code-filename">echo.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdio&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">auto</span> s = <span class="st">"auto s = %c%s%c;"</span>;</span>
+<span class="code-line">    std::<span class="fn">printf</span>(s, <span class="st">'"'</span>, s, <span class="st">'"'</span>);</span>
+<span class="code-line">    std::<span class="fn">puts</span>(<span class="st">""</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>auto s = "auto s = %c%s%c;";
+</samp></pre>
+      </div>
+      <p>
+        <code>std::printf</code> は第1引数の <code>s</code> を書式として読み、<code>%c</code> と <code>%s</code> の所を残りの引数で順に置き換えます。1つ目の <code>%c</code> は <code>'"'</code> で <code>"</code> に、<code>%s</code> は <code>s</code> そのもので <code>auto s = %c%s%c;</code> に、2つ目の <code>%c</code> はまた <code>"</code> になります。続く <code>std::puts("")</code> は空の文字列に改行を足して出すだけです。
+      </p>
+      <p>
+        <code>%s</code> で差し込んだ文字列は、そのまま出力されます。差し込まれた中にある <code>%c</code> や <code>%s</code> を <code>printf</code> がもう一度書式として読むことはないので、展開は1段で止まります。差し込んだ中身まで展開されると考えると、<code>s</code> が自分自身を何重にも含む、終わらない出力を想像してしまいます。
+      </p>
+      <p>
+        出力された1行は、4行目の <code>auto s = "auto s = %c%s%c;";</code> と、行頭の字下げを除いて1文字も違いません。書式の文字列を自分自身に差し込むと、文字列がデータとして1回、それを包むコードとして1回現れ、自分のソースと同じ文字列ができます。これが、自分自身のソースコードを出力するプログラムの基本の形です。<code>"</code> を書式に直接書かず引数で渡しているのは、書式の中に書くと <code>\"</code> と書く必要があり、出力とソースがずれてしまうからです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

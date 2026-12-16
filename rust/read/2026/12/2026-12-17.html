@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="&amp;self を取るメソッドの省略された戻り値のライフタイムが、構造体の持つ参照ではなく self の借用に結び付くため、一時的な値を経由した関数が通らないことを読むドリル。2026-12-17のRust READ。">
+<title>&amp;selfに縛られた&amp;str</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-17">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-17" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-17",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-17",
+      "datePublished": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "&selfに縛られた&str" },
+      "keywords": "lifetime-elision, lifetime, temporary, borrow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "&self を取るメソッドの省略された戻り値のライフタイムが、構造体の持つ参照ではなく self の借用に結び付くため、一時的な値を経由した関数が通らないことを読むドリル。2026-12-17のRust READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-17">C23</a>
+  <a href="/cpp/read/2026-12-17">C++26</a>
+  <a href="/rust/read/2026-12-17" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-17">Haskell 2010</a>
+  <a href="/zig/read/2026-12-17">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-17" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-17">WRITE</a>
+  <a href="/rust/debug/2026-12-17">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="&amp;selfに縛られた&amp;str"
+  data-tags="lifetime-elision lifetime temporary borrow"
+  data-concepts="ライフタイム省略規則, &amp;selfのライフタイム, 一時的な値, E0515, lifetime elision, elided lifetime, temporary value, borrow checker"
+  data-level="whale"
+>
+  <h2>2026-12-17</h2>
+  <div class="code-frame">
+    <p class="code-filename">first_word.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="ty">Words</span>&lt;<span class="lt">'a</span>&gt; {</span>
+<span class="code-line">    text: &amp;<span class="lt">'a</span> <span class="ty">str</span>,</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">impl</span>&lt;<span class="lt">'a</span>&gt; <span class="ty">Words</span>&lt;<span class="lt">'a</span>&gt; {</span>
+<span class="code-line">    <span class="kw">fn</span> <span class="fn">first</span>(&amp;<span class="kw">self</span>) -&gt; &amp;<span class="ty">str</span> {</span>
+<span class="code-line">        <span class="kw">self</span>.text.<span class="fn">split</span>(<span class="st">' '</span>).<span class="fn">next</span>().<span class="fn">unwrap</span>()</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">first_word</span>(text: &amp;<span class="ty">str</span>) -&gt; &amp;<span class="ty">str</span> {</span>
+<span class="code-line">    <span class="ty">Words</span> { text }.<span class="fn">first</span>()</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{}"</span>, <span class="fn">first_word</span>(<span class="st">"a b"</span>));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>コンパイルエラー</samp></pre>
+      </div>
+      <p>
+        エラーになるのは12行目の <code>Words { text }.first()</code> で、rustc は「一時的な値を参照する値を返せない」(E0515)と報告します。値だけを追うと、<code>first</code> は <code>"a b"</code> の一部を指す <code>"a"</code> を返し、<code>"a b"</code> はプログラムの終わりまで生きているので、<code>a</code> と出力されそうに見えます。けれども借用チェッカーは、<code>first_word</code> を検査するときに <code>first</code> の本体を見ません。見るのは <code>first</code> のシグネチャだけです。
+      </p>
+      <p>
+        そのシグネチャ <code>fn first(&amp;self) -&gt; &amp;str</code> では、戻り値のライフタイムが省略されています。引数に <code>&amp;self</code> があるメソッドでは、省略された戻り値のライフタイムは <code>self</code> を借りている期間になります。<code>impl&lt;'a&gt;</code> で <code>'a</code> が見えていても、<code>&amp;str</code> が <code>&amp;'a str</code> になるわけではなく、書き下すと <code>fn first&lt;'s&gt;(&amp;'s self) -&gt; &amp;'s str</code> です。本体が <code>self.text</code> を切り出していて実際には <code>'a</code> の間生きる文字列でも、シグネチャが約束しているのは <code>'s</code> の間だけです。
+      </p>
+      <p>
+        <code>first_word</code> の中の <code>Words { text }</code> は一時的な値で、<code>first_word</code> から戻る前に破棄されます。<code>first</code> の戻り値はこの一時的な値を借りている間しか使えないので、引数 <code>text</code> と同じ期間生きるはずの <code>first_word</code> の戻り値にはできません。<code>first_word</code> のシグネチャのほうは、参照の引数が <code>text</code> だけなので、省略された戻り値のライフタイムは <code>text</code> のものになり、そこには問題がありません。
+      </p>
+      <p>
+        このコードを通すには、<code>first</code> の戻り値を <code>&amp;'a str</code> と書きます。すると戻り値は <code>Words</code> を借りた期間ではなく、<code>Words</code> が抱えている文字列の期間に結び付き、一時的な値が消えても使えるので、プログラムは <code>a</code> を出力します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="再帰を使わず、二分木の各節点が持つ親へのポインタを戻り先にして、左から k 番目の値を一定のメモリで求めるドリル。2026-12-17のC WRITE。">
+<title>親をたどってk番目へ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-17">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-17" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-17",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-17",
+      "datePublished": "2026-12-17",
+      "dateModified": "2026-12-17",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "親をたどってk番目へ" },
+      "keywords": "tree, recursion, call-stack, pointer",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "再帰を使わず、二分木の各節点が持つ親へのポインタを戻り先にして、左から k 番目の値を一定のメモリで求めるドリル。2026-12-17のC WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-17" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-17">C++26</a>
+  <a href="/rust/write/2026-12-17">Rust 2024</a>
+  <a href="/haskell/write/2026-12-17">Haskell 2010</a>
+  <a href="/zig/write/2026-12-17">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-17">READ</a>
+  <a href="/c/write/2026-12-17" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-17">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="親をたどってk番目へ"
+  data-tags="tree recursion call-stack pointer"
+  data-concepts="二分木, 親ポインタ, 中間順巡回, 再帰の除去, コールスタック, binary tree, parent pointer, in-order traversal, iterative traversal"
+  data-level="bison"
+>
+  <h2>2026-12-17</h2>
+  <div class="code-frame">
+    <p class="code-filename">kth.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stddef.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">node</span> {</span>
+<span class="code-line">    <span class="ty">int</span> value;</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">node</span>* left;</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">node</span>* right;</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">node</span>* parent;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">kth</span>(<span class="kw">const</span> <span class="kw">struct</span> <span class="ty">node</span>* t, <span class="ty">size_t</span> k) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>t</code> は二分木の根です。各節点の <code>left</code> と <code>right</code> は左右の子(無ければ <code>NULL</code>)を、<code>parent</code> は親(根では <code>NULL</code>)を指します。左の部分木のすべての値、自分の値、右の部分木のすべての値、の順に木全体の値を並べたとき、0 から数えて <code>k</code> 番目の値を返す <code>kth</code> を書いてください。<code>t</code> は <code>NULL</code> ではなく、<code>k</code> は節点の個数より小さいものとします。木の高さに上限はありません。関数が使うメモリは、コールスタックの分も含めて、木の大きさによらない一定量にしてください。例では、木を <code>(左の部分木 値 右の部分木)</code> で、空の木を <code>.</code> で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>kth(((. 1 .) 2 ((. 3 .) 4 .)), 2)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>3</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>kth((. 7 .), 0)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>kth(((. 1 (. 2 .)) 3 .), 2)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>3</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は木の節点の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stddef.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">node</span> {</span>
+<span class="code-line">    <span class="ty">int</span> value;</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">node</span>* left;</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">node</span>* right;</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">node</span>* parent;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">kth</span>(<span class="kw">const</span> <span class="kw">struct</span> <span class="ty">node</span>* t, <span class="ty">size_t</span> k) {</span>
+<span class="code-line ins">    <span class="kw">while</span> (t-&gt;left)</span>
+<span class="code-line ins">        t = t-&gt;left;</span>
+<span class="code-line ins">    <span class="kw">while</span> (k-- &gt; <span class="nu">0</span>) {</span>
+<span class="code-line ins">        <span class="kw">if</span> (t-&gt;right) {</span>
+<span class="code-line ins">            t = t-&gt;right;</span>
+<span class="code-line ins">            <span class="kw">while</span> (t-&gt;left)</span>
+<span class="code-line ins">                t = t-&gt;left;</span>
+<span class="code-line ins">        } <span class="kw">else</span> {</span>
+<span class="code-line ins">            <span class="kw">while</span> (t == t-&gt;parent-&gt;right)</span>
+<span class="code-line ins">                t = t-&gt;parent;</span>
+<span class="code-line ins">            t = t-&gt;parent;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> t-&gt;value;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        再帰で書けば、左の部分木、自分、右の部分木の順に潜っていくだけで済みます。ただし呼び出しが戻るまでフレームはコールスタックに残るので、高さ <var>h</var> の木では <var>h</var> 個のフレームが積まれます。高さに上限がないので、たとえば右の子だけが100万段続く木ではスタックがあふれます。再帰のフレームが覚えていたのは「この部分木を終えたら、どこへ戻って続きをするか」で、この木では各節点の <code>parent</code> がその戻り先をすでに持っています。
+      </p>
+      <p>
+        参考実装は、まず左の子をたどっていちばん左にある最初の節点に行き、そこから「次の節点」へ <code>k</code> 回進みます。右の子があれば、次は右の部分木のいちばん左の節点です。右の子がなければ、自分を根とする部分木は終わったので親へ戻ります。右の子として戻った先の親は、自分より前に数え終えた節点なので、左の子として戻れる親が見つかるまで登り続け、その親を次の節点にします。入力例 3 では、2 を数えたあと右の子として 1 へ戻り、1 も数え終えているのでさらに登って、1 を左の子に持つ 3 に着きます。
+      </p>
+      <p>
+        登る <code>while</code> が <code>t-&gt;parent</code> を <code>NULL</code> と比べていないのは、<code>k</code> が節点の個数より小さいからです。次の節点が無いのは最後の節点だけで、そこからは先へ進みません。どの辺も下りと上りで1回ずつしかたどらないので、時間は節点の個数に比例し、使うメモリは <code>t</code> と <code>k</code> だけです。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。1つ前にいた節点を覚えておき、左の子から戻ったのか右の子から戻ったのかで分ける書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
