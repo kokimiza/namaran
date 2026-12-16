@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="全体の期限 2.5 秒から 1 秒の試行を Duration::checked_sub で引いていき、丸ごと入る試行の回数と残りの時間を出力する。2026-12-16のRust READ。">
+<title>期限に丸ごと入る試行</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "期限に丸ごと入る試行" },
+      "keywords": "timeout, checked-arithmetic, optional, loop",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "全体の期限 2.5 秒から 1 秒の試行を Duration::checked_sub で引いていき、丸ごと入る試行の回数と残りの時間を出力する。2026-12-16のRust READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-16">C23</a>
+  <a href="/cpp/read/2026-12-16">C++26</a>
+  <a href="/rust/read/2026-12-16" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-16">Haskell 2010</a>
+  <a href="/zig/read/2026-12-16">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-16" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-16">WRITE</a>
+  <a href="/rust/debug/2026-12-16">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="期限に丸ごと入る試行"
+  data-tags="timeout checked-arithmetic optional loop"
+  data-concepts="Duration, checked_sub, 期限, タイムアウト, 残り時間, while let, deadline, time budget"
+  data-level="hedgehog"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">budget.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::time::<span class="ty">Duration</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> per_try = <span class="ty">Duration</span>::<span class="fn">from_secs</span>(<span class="nu">1</span>);</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> left =</span>
+<span class="code-line">        <span class="ty">Duration</span>::<span class="fn">from_millis</span>(<span class="nu">2500</span>);</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> tries = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> <span class="kw">let</span> <span class="fn">Some</span>(rest) =</span>
+<span class="code-line">        left.<span class="fn">checked_sub</span>(per_try)</span>
+<span class="code-line">    {</span>
+<span class="code-line">        left = rest;</span>
+<span class="code-line">        tries += <span class="nu">1</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{tries} {}"</span>, left.<span class="fn">as_millis</span>());</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>2 500
+</samp></pre>
+      </div>
+      <p>
+        <code>Duration::checked_sub</code> は、引いた結果が0未満になるときに <code>None</code> を返し、そうでなければ差を <code>Some</code> に包んで返します。<code>Duration</code> は負の長さを表せないので、足りないときは「引けなかった」ことを <code>None</code> で知らせるわけです。<code>while let Some(rest) = ...</code> は <code>Some</code> が返る間だけ本体を回し、<code>None</code> が返った時点でループを抜けます。
+      </p>
+      <p>
+        <code>left</code> は 2500 ミリ秒から始まります。1周目は 1 秒を引いて 1500 ミリ秒、2周目は 500 ミリ秒になり、<code>tries</code> は 2 になります。3周目に 500 ミリ秒から 1 秒を引こうとすると0未満になるので <code>None</code> が返り、<code>left</code> は 500 ミリ秒のまま残ります。<code>as_millis</code> はこれをミリ秒の整数で返すので、出力は <code>2 500</code> です。
+      </p>
+      <p>
+        2.5 秒を 1 秒で割った 2.5 を切り上げて 3 回と答えると、3回目の試行に 1 秒を丸ごと与えられないことを見落とします。このループが数えるのは、1 秒の試行が期限の中に丸ごと収まる回数です。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

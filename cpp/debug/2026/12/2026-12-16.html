@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="unique_ptr でつないだ100万要素の単方向リストを捨てると、暗黙のデストラクタが次のノードのデストラクタを呼ぶ入れ子になり、スタックを使い切って落ちる。2026-12-16のC++ DEBUG。">
+<title>長いリストを壊す深さ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "長いリストを壊す深さ" },
+      "keywords": "smart-pointer, destructor, linked-list, call-stack, recursion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "unique_ptr でつないだ100万要素の単方向リストを捨てると、暗黙のデストラクタが次のノードのデストラクタを呼ぶ入れ子になり、スタックを使い切って落ちる。2026-12-16のC++ DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-16">C23</a>
+  <a href="/cpp/debug/2026-12-16" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-16">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-16">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-16">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-16">READ</a>
+  <a href="/cpp/write/2026-12-16">WRITE</a>
+  <a href="/cpp/debug/2026-12-16" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="長いリストを壊す深さ"
+  data-tags="smart-pointer destructor linked-list call-stack recursion"
+  data-concepts="unique_ptr, 連結リストの破棄, デストラクタの再帰, スタックオーバーフロー, linked list destruction, recursive destructor, stack overflow"
+  data-level="peacock"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">stack.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;memory&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Node</span> {</span>
+<span class="code-line">    <span class="ty">int</span> value;</span>
+<span class="code-line">    std::<span class="ty">unique_ptr</span>&lt;<span class="ty">Node</span>&gt; next;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">push_all</span>(<span class="ty">int</span> n) {</span>
+<span class="code-line">    std::<span class="ty">unique_ptr</span>&lt;<span class="ty">Node</span>&gt; head;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; ++i) {</span>
+<span class="code-line">        head = std::make_unique&lt;<span class="ty">Node</span>&gt;(</span>
+<span class="code-line">            i, std::<span class="fn">move</span>(head));</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> head-&gt;value;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>push_all(n)</code> は、0 から <code>n - 1</code> までの整数を順に単方向リストの先頭へ積み、最後に積んだ値を返すつもりの関数です。<code>main</code> は <code>push_all(1'000'000)</code> の結果を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>std::println("{}", push_all(1'000'000));</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに Segmentation fault で落ちる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>999999</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="ty">Node</span> {</span>
+<span class="code-line">    <span class="ty">int</span> value;</span>
+<span class="code-line">    std::<span class="ty">unique_ptr</span>&lt;<span class="ty">Node</span>&gt; next;</span>
+<span class="code-line">};</span>
+</code></pre>
+      <p>
+        <code>push_all</code> が <code>head-&gt;value</code> を返したあと、局所変数の <code>head</code> が壊れます。<code>head</code> の <code>std::unique_ptr</code> は先頭のノードを <code>delete</code> し、そのノードの暗黙のデストラクタはメンバの <code>next</code> を壊すので、2番目のノードが <code>delete</code> されます。2番目のノードのデストラクタは3番目を、3番目は4番目を、と続き、どのデストラクタも次のノードのデストラクタが返ってくるまで終われません。
+      </p>
+      <p>
+        デストラクタの呼び出しは、リストの長さと同じ100万段まで重なります。1段がわずかなバイト数でも、100万段では多くの環境の既定のスタック(Linux では 8 MiB が多い)に収まらず、<code>main</code> が値を受け取って出力する前にプログラムが落ちます。短いリストで試しても段が浅いので、この欠陥は見えません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は積む整数の個数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="ty">Node</span> {</span>
+<span class="code-line">    <span class="ty">int</span> value;</span>
+<span class="code-line">    std::<span class="ty">unique_ptr</span>&lt;<span class="ty">Node</span>&gt; next;</span>
+<span class="code-line ins">    ~<span class="fn">Node</span>() {</span>
+<span class="code-line ins">        <span class="kw">while</span> (next) {</span>
+<span class="code-line ins">            next = std::<span class="fn">move</span>(next-&gt;next);</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">};</span>
+</code></pre>
+      <p>
+        デストラクタの中で、後ろのノードをループで1つずつ外します。<code>next = std::move(next-&gt;next)</code> は、まず次のノードから <code>next-&gt;next</code> の所有権を取り上げて <code>next</code> に入れ、それから元の次のノードを <code>delete</code> します。そのノードの <code>next</code> はもう空なので、デストラクタは何も壊さずにすぐ戻ります。呼び出しは1段より深くならず、ループがリストの長さだけ回って終わります。
+      </p>
+      <p>
+        ノードの数と同じだけ確保したリストそのものは残るので、空間計算量は <var>n</var> に比例しますが、スタックの深さはリストの長さに依らなくなります。<code>main</code> は最後に積んだ <code>999999</code> を受け取って出力します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="単品、まとめ買い、割引券の3種類の明細をタグ付き union で表し、switch で場合分けして合計する。まとめ買いの積を u64 に広げ、割引で0未満にならないようにする。2026-12-16のZig WRITE。">
+<title>3種類の明細を合計する</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "3種類の明細を合計する" },
+      "keywords": "union, switch, capture, integer-overflow, saturation-arithmetic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "単品、まとめ買い、割引券の3種類の明細をタグ付き union で表し、switch で場合分けして合計する。まとめ買いの積を u64 に広げ、割引で0未満にならないようにする。2026-12-16のZig WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-16">C23</a>
+  <a href="/cpp/write/2026-12-16">C++26</a>
+  <a href="/rust/write/2026-12-16">Rust 2024</a>
+  <a href="/haskell/write/2026-12-16">Haskell 2010</a>
+  <a href="/zig/write/2026-12-16" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-16">READ</a>
+  <a href="/zig/write/2026-12-16" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-16">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="3種類の明細を合計する"
+  data-tags="union switch capture integer-overflow saturation-arithmetic"
+  data-concepts="タグ付きunion, union(enum), ペイロード, 積のオーバーフロー, 飽和減算, tagged union, payload capture, saturating subtraction, widening multiplication"
+  data-level="bison"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">total.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="ty">Line</span> = <span class="kw">union</span>(<span class="kw">enum</span>) {</span>
+<span class="code-line">    item: <span class="ty">u32</span>,</span>
+<span class="code-line">    bulk: <span class="kw">struct</span> { qty: <span class="ty">u32</span>, each: <span class="ty">u32</span> },</span>
+<span class="code-line">    coupon: <span class="ty">u32</span>,</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">total</span>(lines: []<span class="kw">const</span> <span class="ty">Line</span>) <span class="ty">u64</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>lines</code> は買い物の明細を先頭から順に並べたものです。<code>.item</code> は値段がその数の品物1つ、<code>.bulk</code> は値段 <code>each</code> の品物を <code>qty</code> 個まとめて買ったもの、<code>.coupon</code> はその時点までの合計からその数を引く割引券です。割引券で合計が0より小さくなるときは、0にします。明細を先頭から順に当てはめた最後の合計を返す <code>total</code> を書いてください。明細が無ければ0です。明細の数に上限はありませんが、どの時点の合計も <code>u64</code> に収まるものとします。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>total(&amp;.{ .{ .item = 300 }, .{ .coupon = 500 }, .{ .item = 200 } })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>200</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>total(&amp;.{ .{ .bulk = .{ .qty = 100_000, .each = 100_000 } } })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>10000000000</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>total(&amp;.{})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>lines</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="ty">Line</span> = <span class="kw">union</span>(<span class="kw">enum</span>) {</span>
+<span class="code-line">    item: <span class="ty">u32</span>,</span>
+<span class="code-line">    bulk: <span class="kw">struct</span> { qty: <span class="ty">u32</span>, each: <span class="ty">u32</span> },</span>
+<span class="code-line">    coupon: <span class="ty">u32</span>,</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">total</span>(lines: []<span class="kw">const</span> <span class="ty">Line</span>) <span class="ty">u64</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> sum: <span class="ty">u64</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (lines) |line| <span class="kw">switch</span> (line) {</span>
+<span class="code-line ins">        .item =&gt; |price| sum += price,</span>
+<span class="code-line ins">        .bulk =&gt; |b| {</span>
+<span class="code-line ins">            sum += <span class="mc">@as</span>(<span class="ty">u64</span>, b.qty) * b.each;</span>
+<span class="code-line ins">        },</span>
+<span class="code-line ins">        .coupon =&gt; |off| sum -|= off,</span>
+<span class="code-line ins">    };</span>
+<span class="code-line ins">    <span class="kw">return</span> sum;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>for</code> で明細を順に取り出し、<code>switch</code> で今のタグの腕に分けます。腕の <code>|price|</code>、<code>|b|</code>、<code>|off|</code> にはタグごとの payload が入り、<code>.bulk</code> の <code>b</code> は <code>qty</code> と <code>each</code> を持つ構造体です。3つのタグを全部書いておけば <code>else</code> は要らず、あとで明細の種類を足したときには、腕の書き忘れがコンパイルエラーとして見つかります。
+      </p>
+      <p>
+        まとめ買いの腕では、掛ける前に <code>@as(u64, b.qty)</code> で片方を <code>u64</code> に広げます。<code>b.qty * b.each</code> と書くと、掛け算は2つの <code>u32</code> の型のまま行われ、入力例 2 の 100 億は <code>u32</code> の上限の約 43 億を超えるので、Debug ビルドでは安全検査が止めます。<code>u64</code> を <code>+=</code> の左辺に置いても、右辺の掛け算の型は変わりません。片方を広げれば積は <code>u64</code> で計算され、<code>u32</code> の最大値どうしの積も <code>u64</code> に収まります。
+      </p>
+      <p>
+        割引券の腕の <code>-|=</code> は飽和減算で、引いた結果が0未満になるところを0で止めます<sup class="fn-ref">1</sup>。ふつうの <code>-=</code> では、入力例 1 の 300 から 500 を引いた時点で符号なしの整数が0を下回り、安全検査が止めます。<code>-|=</code> なら合計は0になり、そのあと 200 を足して 200 を返します。明細が無ければループは回らず、最初の0を返します。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。割引の腕を <code>sum = if (off &gt; sum) 0 else sum - off</code> と書いても同じ結果になります。
+      </p>
+      <ol class="footnotes">
+        <li>飽和(saturation)は、結果が型の範囲を外れるとき、範囲の端の値に張り付かせる計算のことです。Zig には足し算の <code>+|</code>、引き算の <code>-|</code>、掛け算の <code>*|</code>、左シフトの <code>&lt;&lt;|</code> があり、それぞれ代入つきの形も使えます。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

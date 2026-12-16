@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="格子の上で、あるマスから上下左右にたどれる空きマスの数を数える。100万マスが一続きになる格子でも、呼び出しスタックを使い切らない形で書く。2026-12-16のC++ WRITE。">
+<title>深さに上限のない塗りつぶし</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "深さに上限のない塗りつぶし" },
+      "keywords": "depth-first-search, stack, call-stack, recursion, vector",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "格子の上で、あるマスから上下左右にたどれる空きマスの数を数える。100万マスが一続きになる格子でも、呼び出しスタックを使い切らない形で書く。2026-12-16のC++ WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-16">C23</a>
+  <a href="/cpp/write/2026-12-16" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-16">Rust 2024</a>
+  <a href="/haskell/write/2026-12-16">Haskell 2010</a>
+  <a href="/zig/write/2026-12-16">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-16">READ</a>
+  <a href="/cpp/write/2026-12-16" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-16">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="深さに上限のない塗りつぶし"
+  data-tags="depth-first-search stack call-stack recursion vector"
+  data-concepts="塗りつぶし, flood fill, 明示的なスタック, 再帰をループに直す, スタックオーバーフロー, explicit stack, stack overflow, 深さ優先探索"
+  data-level="peacock"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">area.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstddef&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">size_t</span> <span class="fn">area</span>(std::<span class="ty">vector</span>&lt;std::<span class="ty">string</span>&gt; g,</span>
+<span class="code-line">                 std::<span class="ty">size_t</span> r,</span>
+<span class="code-line">                 std::<span class="ty">size_t</span> c) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>g</code> は格子で、<code>g[y][x]</code> が <code>'.'</code> のマスは空き、<code>'#'</code> のマスは壁です。どの行も同じ長さです。マス <code>(r, c)</code> から、上下左右に隣り合う空きマスだけを通ってたどり着ける空きマスの数を、<code>(r, c)</code> 自身も含めて返す <code>area</code> を書いてください。<code>(r, c)</code> が壁か格子の外なら 0 を返します。格子の大きさに上限はなく、1000×1000 マスがすべて空きの格子や、1本の通路が100万マス続く格子も渡されます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>area({"..#", ".#.", "..."}, 0, 0)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>area({".#."}, 0, 2)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>area({"#"}, 0, 0)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>h</var> <var>w</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>h</var> <var>w</var>)</span>
+        <span class="complexity-where"><var>h</var> は <code>g</code> の行数、<var>w</var> は1行の長さ</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstddef&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></span>
+<span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;utility&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">size_t</span> <span class="fn">area</span>(std::<span class="ty">vector</span>&lt;std::<span class="ty">string</span>&gt; g,</span>
+<span class="code-line">                 std::<span class="ty">size_t</span> r,</span>
+<span class="code-line">                 std::<span class="ty">size_t</span> c) {</span>
+<span class="code-line ins">    <span class="kw">using</span> <span class="ty">Cell</span> =</span>
+<span class="code-line ins">        std::<span class="ty">pair</span>&lt;std::<span class="ty">size_t</span>, std::<span class="ty">size_t</span>&gt;;</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;<span class="ty">Cell</span>&gt; todo{{r, c}};</span>
+<span class="code-line ins">    std::<span class="ty">size_t</span> n = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">while</span> (!todo.<span class="fn">empty</span>()) {</span>
+<span class="code-line ins">        <span class="kw">auto</span> [y, x] = todo.<span class="fn">back</span>();</span>
+<span class="code-line ins">        todo.<span class="fn">pop_back</span>();</span>
+<span class="code-line ins">        <span class="kw">if</span> (y &gt;= g.<span class="fn">size</span>() ||</span>
+<span class="code-line ins">            x &gt;= g[y].<span class="fn">size</span>() ||</span>
+<span class="code-line ins">            g[y][x] != <span class="st">'.'</span>) {</span>
+<span class="code-line ins">            <span class="kw">continue</span>;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">        g[y][x] = <span class="st">'#'</span>;</span>
+<span class="code-line ins">        ++n;</span>
+<span class="code-line ins">        todo.<span class="fn">push_back</span>({y - <span class="nu">1</span>, x});</span>
+<span class="code-line ins">        todo.<span class="fn">push_back</span>({y + <span class="nu">1</span>, x});</span>
+<span class="code-line ins">        todo.<span class="fn">push_back</span>({y, x - <span class="nu">1</span>});</span>
+<span class="code-line ins">        todo.<span class="fn">push_back</span>({y, x + <span class="nu">1</span>});</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> n;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        見慣れた書き方は、空きマスを <code>'#'</code> で埋めてから上下左右の4マスについて <code>area</code> を呼び直す再帰です。この再帰の深さは、通路の長さだけ伸びます。1本の通路が100万マス続く格子では呼び出しが100万段重なり、C++ は呼び出しの段を減らすことを保証しないので、多くの環境で既定の大きさのスタックを使い切って落ちます。ここでは、これから調べるマスを <code>std::vector</code> の <code>todo</code> に積み、末尾から1つずつ取り出して調べます。積んだマスはヒープに置かれるので、たどる道がどれだけ長くても、増えるのはこの配列の大きさだけです。
+      </p>
+      <p>
+        取り出したマスが格子の外か空きでなければ、何もせずに次へ進みます。空きなら <code>'#'</code> で埋めて数え、上下左右の4マスを積みます。埋めたマスは二度と空きとして数えられないので、各マスは1回しか数えられず、取り出す回数は、たどり着ける空きマスの数の4倍に1を足した回数で終わります。座標は <code>std::size_t</code> なので、0 行目の上の <code>y - 1</code> は最大値に巻き戻りますが、その値は <code>g.size()</code> 以上なので、範囲の確認で格子の外として捨てられます。入力例 1 では <code>(1, 1)</code> の壁を回り込んで7マスを数え、入力例 3 は最初のマスが壁なので 0 です。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<code>std::queue</code> で幅優先にたどっても、積む先がヒープである限り同じように動きます。<code>g</code> を値で受け取っているので、埋めて印を付けても呼び出し側の格子は変わりません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

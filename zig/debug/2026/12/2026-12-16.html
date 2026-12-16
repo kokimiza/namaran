@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="タグ付き union の値を自分の payload から作った別のタグの値で上書きすると、代入の右辺が左辺に直接書かれるため、payload を読む前にタグが変わって安全検査で止まる。2026-12-16のZig DEBUG。">
+<title>書き込み先で読む古い中身</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "書き込み先で読む古い中身" },
+      "keywords": "union, state-machine, aliasing, capture",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "タグ付き union の値を自分の payload から作った別のタグの値で上書きすると、代入の右辺が左辺に直接書かれるため、payload を読む前にタグが変わって安全検査で止まる。2026-12-16のZig DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-16">C23</a>
+  <a href="/cpp/debug/2026-12-16">C++26</a>
+  <a href="/rust/debug/2026-12-16">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-16">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-16" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-16">READ</a>
+  <a href="/zig/write/2026-12-16">WRITE</a>
+  <a href="/zig/debug/2026-12-16" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="書き込み先で読む古い中身"
+  data-tags="union state-machine aliasing capture"
+  data-concepts="タグ付きunion, union(enum), 結果の位置, result location semantics, 状態遷移, 非アクティブなフィールドへのアクセス, inactive union field, payload capture"
+  data-level="whale"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">conn.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="ty">Conn</span> = <span class="kw">union</span>(<span class="kw">enum</span>) {</span>
+<span class="code-line">    open: <span class="ty">u64</span>,</span>
+<span class="code-line">    closed: <span class="ty">u64</span>,</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">close</span>(c: *<span class="ty">Conn</span>, last: <span class="ty">u64</span>) <span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">switch</span> (c.*) {</span>
+<span class="code-line">        .open =&gt; c.* = .{</span>
+<span class="code-line">            .closed = c.open + last,</span>
+<span class="code-line">        },</span>
+<span class="code-line">        .closed =&gt; {},</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Conn</code> は接続の状態で、<code>.open</code> は接続中にそれまで受け取ったバイト数を、<code>.closed</code> は閉じたあとの受け取った総バイト数を持ちます。<code>close(c, last)</code> は、接続中の <code>c</code> に最後に受け取った <code>last</code> バイトを足して、閉じた状態に変えるつもりの関数です。閉じた接続に対しては何もしません。<code>main</code> は <code>.{ .open = 3 }</code> の接続を <code>close(&amp;c, 4)</code> で閉じ、<code>c.closed</code> を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに panic で止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">switch</span> (c.*) {</span>
+<span class="code-line del">        .open =&gt; c.* = .{</span>
+<span class="code-line del">            .closed = <span class="chg">c.open</span> + last,</span>
+<span class="code-line">        },</span>
+</code></pre>
+      <p>
+        Zig の代入 <code>c.* = .{ ... }</code> は、右辺の値をどこか別の場所に作ってから写すのではありません。右辺の無名の初期化式は、左辺の <code>c.*</code> を書き込み先(result location)として、そこへ直接組み立てられます。union の初期化式なら、まず <code>c.*</code> のタグを <code>closed</code> にし、それから <code>closed</code> の payload を <code>c.open + last</code> で計算して書き込みます。
+      </p>
+      <p>
+        <code>c.open</code> を読む時点で、<code>c.*</code> のタグはもう <code>closed</code> です。タグと違うフィールドを読むのは illegal behavior で、Debug ビルドでは安全検査が「access of union field 'open' while field 'closed' is active」と言って止めます。<code>open</code> と <code>closed</code> は同じ <code>u64</code> なので、安全検査の無いビルドではたまたま 7 が出ることもありますが、それは保証されない動作です。読んでいるのは「これから書き換える場所」の古い中身で、書き換えの途中で読むことになります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">switch</span> (c.*) {</span>
+<span class="code-line ins">        .open =&gt; <span class="chg">|n|</span> c.* = .{</span>
+<span class="code-line ins">            .closed = <span class="chg">n</span> + last,</span>
+<span class="code-line">        },</span>
+</code></pre>
+      <p>
+        <code>switch</code> の腕で payload を <code>|n|</code> に取り出しておきます。値で取り出したキャプチャは <code>c.*</code> とは別の値なので、代入の途中で <code>c.*</code> のタグが <code>closed</code> に変わっても <code>n</code> は 3 のままです。右辺は <code>n + last</code> だけを読み、書き込み先の古い中身には触れないので、<code>c.closed</code> は 7 になります。
+      </p>
+      <p>
+        同じことは struct でも起きます。<code>p = .{ .x = p.y, .y = p.x }</code> は <code>p.x = p.y; p.y = p.x;</code> と同じ順に書き込まれるので、2つのフィールドは入れ替わらずに両方とも元の <code>y</code> になります。代入の右辺で左辺の古い値を使うときは、先に別の変数へ取り出しておくと、書き込み先と読む場所が重なりません<sup class="fn-ref">1</sup>。
+      </p>
+      <ol class="footnotes">
+        <li>言語リファレンスの Result Location Semantics の節は、<code>foo = .{ .a = x, .b = y }</code> を <code>foo.a = x; foo.b = y;</code> の2文に書き換えたものと同じだと説明しています。<code>Conn{ .closed = c.open + last }</code> のように型名を書いた初期化式は書き込み先を中へ伝えないので、この場合は止まりませんが、無名の <code>.{}</code> と見分けにくく、取り出してから使うほうが読み違えません。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

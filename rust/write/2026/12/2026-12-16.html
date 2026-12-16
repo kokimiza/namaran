@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="試行ごとの応答時間の記録から、送り直しの打ち切り時間をどう選べば成功までの合計時間が最短になるかを求める。調べる候補を応答時間の一部に絞る。2026-12-16のRust WRITE。">
+<title>最短で終わる打ち切り時間</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "最短で終わる打ち切り時間" },
+      "keywords": "timeout, retry, greedy-algorithm, checked-arithmetic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "試行ごとの応答時間の記録から、送り直しの打ち切り時間をどう選べば成功までの合計時間が最短になるかを求める。調べる候補を応答時間の一部に絞る。2026-12-16のRust WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-16">C23</a>
+  <a href="/cpp/write/2026-12-16">C++26</a>
+  <a href="/rust/write/2026-12-16" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-16">Haskell 2010</a>
+  <a href="/zig/write/2026-12-16">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-16">READ</a>
+  <a href="/rust/write/2026-12-16" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-16">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="最短で終わる打ち切り時間"
+  data-tags="timeout retry greedy-algorithm checked-arithmetic"
+  data-concepts="タイムアウトの選び方, 再試行, 送り直し, 合計時間の最小化, 打ち切り時間, retry timeout, per-attempt timeout, prefix minimum"
+  data-level="whale"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">best_total.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">best_total</span>(lat: &amp;[<span class="ty">u64</span>]) -&gt; <span class="ty">Option</span>&lt;<span class="ty">u64</span>&gt; {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    同じ要求を、打ち切り時間 <var>p</var> ミリ秒を決めて送り直し続けるクライアントがあります。<code>lat[i]</code> は <code>i</code> 回目(0 始まり)の試行でサーバーが応答を返すまでにかかるミリ秒数です。<code>lat[i]</code> が <var>p</var> 以下の試行は <code>lat[i]</code> ミリ秒で成功して終わり、<var>p</var> より大きい試行は <var>p</var> ミリ秒待ったところで打ち切られ、すぐ次の試行が始まります。<var>p</var> には0以上の好きな整数を選べます。最初の試行を始めてから成功するまでの合計時間を最も短くする <var>p</var> を選んだときの、その合計時間を返す <code>best_total</code> を書いてください。<code>lat</code> が空なら <code>None</code> です。要素の数と値に上限はありませんが、<var>p</var> を <code>lat</code> の最大値にすれば最初の試行で成功するので、答えは <code>lat[0]</code> 以下です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>best_total(&amp;[900, 300, 500, 100])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Some(400)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>best_total(&amp;[200, 300, 100])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Some(200)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>best_total(&amp;[])</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>None</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>lat</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">best_total</span>(lat: &amp;[<span class="ty">u64</span>]) -&gt; <span class="ty">Option</span>&lt;<span class="ty">u64</span>&gt; {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> best = *lat.<span class="fn">first</span>()?;</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> low = best;</span>
+<span class="code-line ins">    <span class="kw">for</span> (i, &amp;l) <span class="kw">in</span> lat.<span class="fn">iter</span>().<span class="fn">enumerate</span>() {</span>
+<span class="code-line ins">        <span class="kw">if</span> l &lt; low {</span>
+<span class="code-line ins">            low = l;</span>
+<span class="code-line ins">            <span class="kw">if</span> <span class="kw">let</span> <span class="fn">Some</span>(t) =</span>
+<span class="code-line ins">                l.<span class="fn">checked_mul</span>(i <span class="kw">as</span> <span class="ty">u64</span> + <span class="nu">1</span>)</span>
+<span class="code-line ins">            {</span>
+<span class="code-line ins">                best = best.<span class="fn">min</span>(t);</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="fn">Some</span>(best)</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <var>p</var> は整数ならどれでも選べるので、そのまま全部を試すことはできません。突破口は、どの試行で成功するかを決めてから <var>p</var> を考えることです。<code>j</code> 回目で成功させるには、<code>lat[j]</code> が <var>p</var> 以下で、それより前の試行の応答時間はどれも <var>p</var> より大きくなければなりません。このとき合計時間は、打ち切られた <code>j</code> 回分の <var>p</var> に <code>lat[j]</code> を足した値で、<var>p</var> が小さいほど短くなります。<var>p</var> を下げられる限界は <code>lat[j]</code> なので、<code>j</code> 回目で成功する選び方の中では <var>p</var> = <code>lat[j]</code> が最短で、合計は <code>lat[j]</code> の <code>j + 1</code> 倍です。
+      </p>
+      <p>
+        ただし <var>p</var> = <code>lat[j]</code> で本当に <code>j</code> 回目まで打ち切られ続けるのは、<code>lat[j]</code> がそれより前のどの応答時間よりも小さいときだけです。前に同じかもっと小さい値があれば、そちらの試行で先に成功してしまいます。そのため、候補になるのは先頭からの最小値を更新した位置だけで、参考実装は <code>low</code> にそれまでの最小値を持ち、更新した <code>i</code> で <code>(i + 1) * lat[i]</code> を候補にします。入力例 1 では 900、300、100 が最小値を更新し、合計はそれぞれ 900、600、400 なので、答えは 400 です。入力例 2 の 100 は合計 300 になり、最初の 200 に負けます。
+      </p>
+      <p>
+        値に上限がないので、<code>(i + 1) * lat[i]</code> は <code>u64</code> を超えることがあります。答えは <code>lat[0]</code> 以下で <code>u64</code> に収まるので、掛け算があふれた候補は答えになりえず、<code>checked_mul</code> が <code>None</code> を返したら候補から外すだけで足ります。先頭の要素で <code>best</code> と <code>low</code> を初期化するのは、<code>lat[0]</code> が <code>u64::MAX</code> でも候補から落とさないためです。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<var>p</var> の候補を <code>lat</code> のそれぞれの値に絞り、候補ごとに試行を先頭からたどっても、同じ答えが <var>n</var><sup>2</sup> に比例する時間で出ます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

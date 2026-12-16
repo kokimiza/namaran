@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="期限までの残り時間を checked_duration_since で求めて set_read_timeout に渡すと、期限を過ぎたときの None が「待ち時間の制限なし」と読まれ、read が戻らなくなる。2026-12-16のRust DEBUG。">
+<title>期限切れのNone</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "期限切れのNone" },
+      "keywords": "timeout, optional, monotonic-clock, io",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "期限までの残り時間を checked_duration_since で求めて set_read_timeout に渡すと、期限を過ぎたときの None が「待ち時間の制限なし」と読まれ、read が戻らなくなる。2026-12-16のRust DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-16">C23</a>
+  <a href="/cpp/debug/2026-12-16">C++26</a>
+  <a href="/rust/debug/2026-12-16" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-16">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-16">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-16">READ</a>
+  <a href="/rust/write/2026-12-16">WRITE</a>
+  <a href="/rust/debug/2026-12-16" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="期限切れのNone"
+  data-tags="timeout optional monotonic-clock io"
+  data-concepts="読み取りタイムアウト, 期限, set_read_timeout, checked_duration_since, Noneの意味, deadline, read timeout, blocking read"
+  data-level="whale"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">read_by.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::io::{<span class="kw">self</span>, <span class="ty">Read</span>};</span>
+<span class="code-line"><span class="kw">use</span> std::net::<span class="ty">TcpStream</span>;</span>
+<span class="code-line"><span class="kw">use</span> std::time::<span class="ty">Instant</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">read_by</span>(</span>
+<span class="code-line">    s: &amp;<span class="kw">mut</span> <span class="ty">TcpStream</span>,</span>
+<span class="code-line">    buf: &amp;<span class="kw">mut</span> [<span class="ty">u8</span>],</span>
+<span class="code-line">    end: <span class="ty">Instant</span>,</span>
+<span class="code-line">) -&gt; io::<span class="ty">Result</span>&lt;<span class="ty">usize</span>&gt; {</span>
+<span class="code-line">    <span class="kw">let</span> now = <span class="ty">Instant</span>::<span class="fn">now</span>();</span>
+<span class="code-line">    s.<span class="fn">set_read_timeout</span>(</span>
+<span class="code-line">        end.<span class="fn">checked_duration_since</span>(now),</span>
+<span class="code-line">    )?;</span>
+<span class="code-line">    s.<span class="fn">read</span>(buf)</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>read_by</code> は、期限 <code>end</code> までに相手から届いたデータを <code>buf</code> に読んで、読んだバイト数を返すつもりの関数です。期限までに何も届かなければ、エラーを返して戻ります。<code>main</code> は、つないだまま何も送ってこない相手との接続 <code>s</code> で、10 ミリ秒前の時刻を <code>end</code> にして <code>read_by</code> を呼び、結果を <code>r.map_err(|e| e.kind())</code> の形で出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに止まらない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>Err(TimedOut)</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del">    <span class="chg"><span class="kw">let</span> now =</span> <span class="ty">Instant</span>::<span class="fn">now</span>()<span class="chg">;</span></span>
+<span class="code-line del">    s.<span class="fn">set_read_timeout</span>(</span>
+<span class="code-line del">        end.<span class="fn">checked_duration_since</span>(now),</span>
+<span class="code-line del">    )?;</span>
+</code></pre>
+      <p>
+        <code>Instant::checked_duration_since</code> は、<code>end</code> が <code>now</code> より後なら残り時間を <code>Some</code> で返し、<code>end</code> がもう過ぎていれば <code>None</code> を返します。この <code>None</code> は「残り時間が無い」という意味です。一方、<code>TcpStream::set_read_timeout</code> は <code>None</code> を受け取ると読み取りの待ち時間の制限を外し、その後の <code>read</code> はデータが届くか接続が閉じるまで待ち続けます。
+      </p>
+      <p>
+        どちらも <code>Option&lt;Duration&gt;</code> なので、型は合い、コンパイラは何も言いません。期限の中で呼べば <code>Some</code> が渡って正しく打ち切られ、期限を過ぎてから呼んだときだけ、「もう待てない」という <code>None</code> が「いくらでも待つ」に読み替えられます。<code>main</code> の相手は何も送らずに接続を開いたままなので、<code>read</code> は戻りません。期限ぎりぎりまで読み続けるループの中で使うと、前の <code>read</code> が期限の直前に戻ってきた回だけ止まるので、普段のテストではまず見つかりません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>buf</code> の長さ</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">    <span class="kw">let</span> left = end</span>
+<span class="code-line ins">        .<span class="fn">checked_duration_since</span>(</span>
+<span class="code-line ins">            <span class="ty">Instant</span>::<span class="fn">now</span>()<span class="chg">,</span></span>
+<span class="code-line ins">        )</span>
+<span class="code-line ins">        .<span class="fn">filter</span>(|d| !d.<span class="fn">is_zero</span>())</span>
+<span class="code-line ins">        .<span class="fn">ok_or</span>(io::<span class="ty">ErrorKind</span>::<span class="ty">TimedOut</span>)?;</span>
+<span class="code-line ins">    s.<span class="fn">set_read_timeout</span>(<span class="chg"><span class="fn">Some</span>(left))?;</span></span>
+</code></pre>
+      <p>
+        残り時間が無いことを、<code>set_read_timeout</code> に渡す前に自分で扱います。期限を過ぎていれば <code>checked_duration_since</code> が <code>None</code> を、ちょうど期限なら <code>filter</code> が <code>None</code> を返し、<code>ok_or</code> がそれを <code>TimedOut</code> のエラーに変えて <code>?</code> で返します。0 を外すのは、<code>set_read_timeout</code> が <code>Some(Duration::ZERO)</code> を受け付けずにエラーを返すからです。残った時間は必ず0より長いので <code>Some(left)</code> で渡し、制限なしの <code>None</code> が <code>set_read_timeout</code> に届く道は無くなります。<code>main</code> の呼び出しは <code>Err(TimedOut)</code> で戻ります。
+      </p>
+      <p>
+        同じ取り違えは、<code>None</code> を「制限なし」と読む API に、期限の計算から出てきた <code>Option</code> をそのまま渡すところならどこでも起きます。期限は <code>Instant</code> のまま持ち、API に渡す直前に、期限切れを先に処理してから残り時間へ変えると、2つの <code>None</code> が出会う場所がなくなります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

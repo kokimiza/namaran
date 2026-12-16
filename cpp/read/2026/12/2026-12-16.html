@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="return 文の最後で自分を呼ぶ再帰関数に、デストラクタで出力する局所オブジェクトを置く。デストラクタが壊れる順と、戻り値が出力される位置を追う。2026-12-16のC++ READ。">
+<title>末尾に見える呼び出し</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "末尾に見える呼び出し" },
+      "keywords": "tail-call, destructor, raii, call-stack, recursion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "return 文の最後で自分を呼ぶ再帰関数に、デストラクタで出力する局所オブジェクトを置く。デストラクタが壊れる順と、戻り値が出力される位置を追う。2026-12-16のC++ READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-16">C23</a>
+  <a href="/cpp/read/2026-12-16" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-16">Rust 2024</a>
+  <a href="/haskell/read/2026-12-16">Haskell 2010</a>
+  <a href="/zig/read/2026-12-16">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-16" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-16">WRITE</a>
+  <a href="/cpp/debug/2026-12-16">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="末尾に見える呼び出し"
+  data-tags="tail-call destructor raii call-stack recursion"
+  data-concepts="末尾呼び出し, 末尾再帰, デストラクタの呼ばれる順, スタックの深さ, tail call, tail recursion, destructor order, RAII"
+  data-level="bison"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">sum_log.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Log</span> {</span>
+<span class="code-line">    <span class="ty">int</span> n;</span>
+<span class="code-line">    ~<span class="fn">Log</span>() {</span>
+<span class="code-line">        std::<span class="fn">print</span>(<span class="st">"{} "</span>, n);</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">sum</span>(<span class="ty">int</span> n, <span class="ty">int</span> acc) {</span>
+<span class="code-line">    <span class="ty">Log</span> log{n};</span>
+<span class="code-line">    <span class="kw">return</span> n == <span class="nu">0</span> ? acc</span>
+<span class="code-line">                  : <span class="fn">sum</span>(n - <span class="nu">1</span>, acc + n);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="fn">println</span>(<span class="st">"{}"</span>, <span class="fn">sum</span>(<span class="nu">3</span>, <span class="nu">0</span>));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>0 1 2 3 6
+</samp></pre>
+      </div>
+      <p>
+        <code>sum(3, 0)</code> は <code>sum(2, 3)</code>、<code>sum(1, 5)</code>、<code>sum(0, 6)</code> と呼び進み、<code>n</code> が 0 の呼び出しが <code>acc</code> の 6 を返します。どの呼び出しも、関数の先頭で自分の <code>log</code> を作っています。<code>log</code> のデストラクタが走るのは、<code>return</code> の式を評価して戻り値が決まり、関数を抜けるときです。<code>n</code> が 3 の呼び出しでは、戻り値を決める式は <code>sum(2, 3)</code> の呼び出しそのものなので、その呼び出しが返ってくるまで <code>log</code> は壊れません。
+      </p>
+      <p>
+        そのため、4つの <code>log</code> は4つとも、<code>n</code> が 0 の呼び出しの中で同時に生きています。いちばん深い呼び出しが 6 を返すときに <code>0 </code> が出て、そこから呼び出しが1段ずつ戻るたびに <code>1 </code>、<code>2 </code>、<code>3 </code> が出ます。壊れる順は作った順の逆で、深い方からになります。
+      </p>
+      <p>
+        <code>std::println</code> が出力するのは、引数の <code>sum(3, 0)</code> を最後まで評価し終えてからです。4つのデストラクタはこの評価の途中で出力を済ませているので、戻り値の <code>6</code> は行の最後に来ます。
+      </p>
+      <p>
+        <code>sum(n - 1, acc + n)</code> は <code>return</code> の最後にあるので、呼び出し元の仕事はもう残っていない、と読むと誤ります。その読み方では、呼ぶ前に自分の <code>log</code> を片付けることになり、出力は <code>3 2 1 0 6</code> になるはずです。実際には、呼び出しから戻ったあとに <code>log</code> のデストラクタという仕事が残っているので、この呼び出しは末尾の呼び出しになりません。最適化しても、呼び出し元の段を先に捨てて呼び出しに置き換えることはできず、スタックは <code>n</code> の深さまで積み上がります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

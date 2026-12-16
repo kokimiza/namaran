@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ハイフンを読み飛ばして文字を数えるループで、continue の通り道だけポインタが進まず、ハイフンを含む文字列で止まらなくなる。2026-12-16のC DEBUG。">
+<title>continueが飛ばすs++</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-16">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-16" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-16",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-16",
+      "datePublished": "2026-12-16",
+      "dateModified": "2026-12-16",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "continueが飛ばすs++" },
+      "keywords": "continue-break, infinite-loop, loop, pointer",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ハイフンを読み飛ばして文字を数えるループで、continue の通り道だけポインタが進まず、ハイフンを含む文字列で止まらなくなる。2026-12-16のC DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-16" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-16">C++26</a>
+  <a href="/rust/debug/2026-12-16">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-16">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-16">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-16">READ</a>
+  <a href="/c/write/2026-12-16">WRITE</a>
+  <a href="/c/debug/2026-12-16" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="continueが飛ばすs++"
+  data-tags="continue-break infinite-loop loop pointer"
+  data-concepts="continue, 無限ループ, ループの停止, ポインタを進め忘れる, infinite loop, loop termination, for loop increment"
+  data-level="hedgehog"
+>
+  <h2>2026-12-16</h2>
+  <div class="code-frame">
+    <p class="code-filename">count_digits.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">count_digits</span>(<span class="kw">const</span> <span class="ty">char</span>* s) {</span>
+<span class="code-line">    <span class="ty">int</span> n = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (*s != <span class="st">'\0'</span>) {</span>
+<span class="code-line">        <span class="kw">if</span> (*s == <span class="st">'-'</span>) {</span>
+<span class="code-line">            <span class="kw">continue</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        n++;</span>
+<span class="code-line">        s++;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> n;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d\n"</span>, <span class="fn">count_digits</span>(<span class="st">"090-1234"</span>));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>count_digits</code> は、電話番号の文字列 <code>s</code> から区切りのハイフン <code>-</code> を除いた文字の数を返すつもりの関数です。<code>main</code> は <code>"090-1234"</code> で呼び、結果を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに止まらない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del">    <span class="chg"><span class="kw">while</span></span> (*s != <span class="st">'\0'</span>) {</span>
+<span class="code-line">        <span class="kw">if</span> (*s == <span class="st">'-'</span>) {</span>
+<span class="code-line">            <span class="kw">continue</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        n++;</span>
+<span class="code-line del">        s++;</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        <code>s</code> を進める <code>s++</code> は、ループ本体の最後にしかありません。<code>continue</code> は本体の残りを飛ばして条件 <code>*s != '\0'</code> へ戻るので、<code>*s</code> が <code>'-'</code> の周では <code>s++</code> も飛ばされます。<code>"090-1234"</code> では、先頭の3文字を数えたあと <code>s</code> がハイフンを指したまま動かなくなり、同じ文字を調べて <code>continue</code> する周が永遠に続きます。
+      </p>
+      <p>
+        ループが止まるには、どの通り道を通っても、残りの文字数が1周ごとに減らなければなりません。この関数で残りの文字数を減らすのは <code>s++</code> だけで、<code>continue</code> の通り道ではそれが減りません。ハイフンのない文字列ならこの通り道を一度も通らないので、数字だけの番号で試しても欠陥は見えません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>s</code> の文字数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">    <span class="chg"><span class="kw">for</span> (;</span> *s != <span class="st">'\0'</span><span class="chg">; s++</span>) {</span>
+<span class="code-line">        <span class="kw">if</span> (*s == <span class="st">'-'</span>) {</span>
+<span class="code-line">            <span class="kw">continue</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        n++;</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        <code>for</code> の3つ目の式に置いた <code>s++</code> は、<code>continue</code> で本体を抜けた周にも実行されます。<code>s</code> はどの周でも1文字進み、残りの文字数が1周ごとに1減るので、ループは <code>s</code> の文字数だけ回って止まります。<code>"090-1234"</code> ではハイフン以外の7文字を数えて 7 を返します。
+      </p>
+      <p>
+        <code>if</code> の中で <code>continue</code> の前に <code>s++</code> を足しても直りますが、進める場所が2か所になり、通り道を足すたびに書き忘れる余地が残ります。進める処理を <code>for</code> の見出しに1か所だけ置けば、本体の中にどんな通り道を足しても進め忘れは起きません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

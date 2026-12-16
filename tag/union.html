@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「共用体」を扱ったNamaranのコーディングドリル11問。タグ付きunion、union(enum)、switch、error union、try、std.math.divTrunc。">
+<meta name="description" content="「共用体」を扱ったNamaranのコーディングドリル14問。タグ付きunion、union(enum)、ペイロード、積のオーバーフロー、飽和減算、tagged union。">
 <title>共用体</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/union">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>共用体</h2>
 
   <p class="lede">
-    「共用体」を扱った11問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「共用体」を扱った14問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/write/2026-12-16">Zig / WRITE · 2026-12-16</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">3種類の明細を合計する</span> <span class="past-concepts">タグ付きunion, union(enum), ペイロード, 積のオーバーフロー, 飽和減算, tagged union, payload capture, saturating subtraction, widening multiplication</span></li>
+    <li><a href="/zig/read/2026-12-16">Zig / READ · 2026-12-16</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">同じu32を持つ2つのタグ</span> <span class="past-concepts">タグ付きunion, union(enum), switchのペイロード取り出し, 整数の割り算, tagged union, payload capture, active tag</span></li>
+    <li><a href="/zig/debug/2026-12-16">Zig / DEBUG · 2026-12-16</a> <span class="level" data-level="whale" role="img" aria-label="クジラ（特級）" title="クジラ（特級）"></span> <span class="past-topic">書き込み先で読む古い中身</span> <span class="past-concepts">タグ付きunion, union(enum), 結果の位置, result location semantics, 状態遷移, 非アクティブなフィールドへのアクセス, inactive union field, payload capture</span></li>
     <li><a href="/zig/write/2026-11-27">Zig / WRITE · 2026-11-27</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">割り算の木を評価する</span> <span class="past-concepts">タグ付きunion, union(enum), switch, error union, try, std.math.divTrunc, 0への切り捨て, 式の木, tagged union, expression tree</span></li>
     <li><a href="/zig/debug/2026-11-27">Zig / DEBUG · 2026-11-27</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">いま有効でないフィールド</span> <span class="past-concepts">タグ付きunion, union(enum), 有効でないフィールドへのアクセス, illegal behavior, switch, 網羅性, inactive union field, tagged union</span></li>
     <li><a href="/zig/write/2026-11-07">Zig / WRITE · 2026-11-07</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">図形ごとの面積</span> <span class="past-concepts">タグ付きunion, union(enum), switchのキャプチャ, ペイロード, 網羅的なswitch, tagged union, payload capture, exhaustive switch</span></li>
