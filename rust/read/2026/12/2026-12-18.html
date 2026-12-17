@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="メモリマップを Drop で解除する型を使い、let _ で受けた値、シャドーイングで隠れた変数、スコープの終わりの値が、それぞれいつ drop されるかを追います。">
+<title>いつ unmap されるか</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "いつ unmap されるか" },
+      "keywords": "memory-mapped-file, drop-scope, raii, shadowing, binding",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "メモリマップを Drop で解除する型を使い、let _ で受けた値、シャドーイングで隠れた変数、スコープの終わりの値が、それぞれいつ drop されるかを追います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-18">C23</a>
+  <a href="/cpp/read/2026-12-18">C++26</a>
+  <a href="/rust/read/2026-12-18" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-18">Haskell 2010</a>
+  <a href="/zig/read/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-18" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-18">WRITE</a>
+  <a href="/rust/debug/2026-12-18">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="いつ unmap されるか"
+  data-tags="memory-mapped-file drop-scope raii shadowing binding"
+  data-concepts="Dropの順序, let _ の即時drop, シャドーイング, メモリマップの解除, drop order, let underscore, shadowing, munmap, RAII"
+  data-level="bison"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">unmap.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="fn">Map</span>(&amp;<span class="lt">'static</span> <span class="ty">str</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">impl</span> <span class="ty">Drop</span> <span class="kw">for</span> <span class="ty">Map</span> {</span>
+<span class="code-line">    <span class="kw">fn</span> <span class="fn">drop</span>(&amp;<span class="kw">mut</span> <span class="kw">self</span>) {</span>
+<span class="code-line">        <span class="mc">println!</span>(<span class="st">"unmap {}"</span>, <span class="kw">self</span>.<span class="nu">0</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> m = <span class="fn">Map</span>(<span class="st">"a"</span>);</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"open {}"</span>, m.<span class="nu">0</span>);</span>
+<span class="code-line">    <span class="kw">let</span> _ = <span class="fn">Map</span>(<span class="st">"b"</span>);</span>
+<span class="code-line">    <span class="kw">let</span> m = <span class="fn">Map</span>(<span class="st">"c"</span>);</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"open {}"</span>, m.<span class="nu">0</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>open a
+unmap b
+open c
+unmap c
+unmap a
+</samp></pre>
+      </div>
+      <p>
+        <code>Map</code> はメモリマップした領域を表すつもりの型で、<code>drop</code> が領域の解除に当たります。出力の順は、3つの規則で決まります。1つ目は <code>let _</code> で、<code>_</code> は変数を作らないパターンなので、<code>Map("b")</code> はどの変数にも持たれず、その文の終わりで一時的な値として drop されます。<code>unmap b</code> が <code>open c</code> より前に出るのはこのためです。
+      </p>
+      <p>
+        2つ目はシャドーイングです。2つ目の <code>let m</code> は同じ名前の新しい変数を作るだけで、1つ目の <code>m</code> は名前で呼べなくなっても値はスコープの終わりまで生きています。代入とは違い、ここでは何も drop されません。3つ目は、スコープの終わりで変数が宣言と逆の順に drop される規則で、後から宣言した <code>c</code> が先に、最初の <code>a</code> が最後に解除されます。
+      </p>
+      <p>
+        どれか1つを取り違えると、出力の順がずれます。<code>let _</code> も値を持ち続けると読むと <code>unmap b</code> が <code>unmap c</code> と <code>unmap a</code> の間に移り、シャドーイングで前の値が drop されると読むと <code>unmap a</code> が <code>open c</code> の前に来ます。実際のメモリマップでは、解除された領域を指すスライスは使えなくなります。<code>let _ = map(...)</code> と書くと、その文が終わった時点で領域が消えるので、マップを持ち続けたいなら <code>let _map</code> のように名前を付けます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

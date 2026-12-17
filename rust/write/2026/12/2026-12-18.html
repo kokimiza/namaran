@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="メモリマップしたファイルのバイト列から、指定した位置のリトルエンディアンの u32 を読む関数を書きます。範囲外なら None を返し、スライスの get と from_le_bytes で境界を安全に扱います。">
+<title>マップから u32 を読む</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "マップから u32 を読む" },
+      "keywords": "memory-mapped-file, slice, endianness, boundary, optional",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "メモリマップしたファイルのバイト列から、指定した位置のリトルエンディアンの u32 を読む関数を書きます。範囲外なら None を返し、スライスの get と from_le_bytes で境界を安全に扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-18">C23</a>
+  <a href="/cpp/write/2026-12-18">C++26</a>
+  <a href="/rust/write/2026-12-18" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-18">Haskell 2010</a>
+  <a href="/zig/write/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-18">READ</a>
+  <a href="/rust/write/2026-12-18" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-18">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="マップから u32 を読む"
+  data-tags="memory-mapped-file slice endianness boundary optional"
+  data-concepts="メモリマップトファイル, バイト列から整数を読む, リトルエンディアン, スライスの範囲外アクセス, memory-mapped file, from_le_bytes, slice get, first_chunk"
+  data-level="hedgehog"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">le_u32.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">le_u32</span>(</span>
+<span class="code-line">    map: &amp;[<span class="ty">u8</span>],</span>
+<span class="code-line">    off: <span class="ty">usize</span>,</span>
+<span class="code-line">) -&gt; <span class="ty">Option</span>&lt;<span class="ty">u32</span>&gt; {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>map</code> は、ファイル全体をメモリマップした領域のバイト列です。<code>off</code> バイト目から始まる4バイトを、先頭のバイトがいちばん下の桁になる順(リトルエンディアン)で並べた <code>u32</code> を返す <code>le_u32</code> を書いてください。4バイトが <code>map</code> の中に収まらないときは、<code>off</code> がどれほど大きくても <code>None</code> を返し、パニックしないようにします。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>le_u32(&amp;[1, 0, 0, 0, 9], 0)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Some(1)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>le_u32(&amp;[1, 2, 3, 4, 5], 1)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Some(84148994)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>le_u32(&amp;[1, 2, 3, 4], 2)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>None</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">le_u32</span>(</span>
+<span class="code-line">    map: &amp;[<span class="ty">u8</span>],</span>
+<span class="code-line">    off: <span class="ty">usize</span>,</span>
+<span class="code-line">) -&gt; <span class="ty">Option</span>&lt;<span class="ty">u32</span>&gt; {</span>
+<span class="code-line ins">    <span class="kw">let</span> b = map.<span class="fn">get</span>(off..)?.<span class="fn">first_chunk</span>()?;</span>
+<span class="code-line ins">    <span class="fn">Some</span>(<span class="ty">u32</span>::<span class="fn">from_le_bytes</span>(*b))</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>map[off..off + 4]</code> と添字で切り出すと、範囲が <code>map</code> からはみ出したときにパニックします。スライスの <code>get</code> は同じ範囲を受け取り、はみ出したときは <code>None</code> を返すので、<code>?</code> でそのまま関数から返せます。参考実装は <code>off..</code> で残りを取り、<code>first_chunk</code> で先頭の4バイトを <code>&amp;[u8; 4]</code> として取り出します。4バイトに満たなければ、ここも <code>None</code> です。<code>off + 4</code> を計算しないので、<code>off</code> が <code>usize::MAX</code> でも足し算はあふれません。
+      </p>
+      <p>
+        <code>u32::from_le_bytes</code> は長さ4の配列を受け取り、先頭のバイトを最下位に置いて並べます。入力例 2 では <code>[2, 3, 4, 5]</code> から 0x05040302(10進数で 84148994)ができます。<code>from_be_bytes</code> を使うと 0x02030405 になり、ファイルの形式が決めたバイト順と食い違います。掲載したのは参考実装で、唯一の正解ではありません。<code>get(off..off.checked_add(4)?)</code> で範囲を作り、<code>try_into</code> で配列に変える書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

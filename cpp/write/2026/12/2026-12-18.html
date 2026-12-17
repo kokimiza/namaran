@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="型推論の結果の型を、型変数に a, b, c と出現順の名前を付け、右結合の -&gt; の括弧を最小限にして文字列にする関数を書きます。再帰をまたいで名前の表を共有し、左から右の順に巡ることを扱います。">
+<title>型を文字列に戻す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "型を文字列に戻す" },
+      "keywords": "type-inference, recursion, associativity, evaluation-order, string",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "型推論の結果の型を、型変数に a, b, c と出現順の名前を付け、右結合の -> の括弧を最小限にして文字列にする関数を書きます。再帰をまたいで名前の表を共有し、左から右の順に巡ることを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-18">C23</a>
+  <a href="/cpp/write/2026-12-18" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-18">Rust 2024</a>
+  <a href="/haskell/write/2026-12-18">Haskell 2010</a>
+  <a href="/zig/write/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-18">READ</a>
+  <a href="/cpp/write/2026-12-18" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-18">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="型を文字列に戻す"
+  data-tags="type-inference recursion associativity evaluation-order string"
+  data-concepts="Hindley-Milner型推論, 型の表示, 型変数の名前付け, 関数型の右結合, pretty printing, type variable naming, right associativity"
+  data-level="bison"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">show_type.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Type</span> {</span>
+<span class="code-line">    <span class="ty">int</span> var;</span>
+<span class="code-line">    <span class="kw">const</span> <span class="ty">Type</span>* from;</span>
+<span class="code-line">    <span class="kw">const</span> <span class="ty">Type</span>* to;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">string</span> <span class="fn">show</span>(<span class="kw">const</span> <span class="ty">Type</span>&amp; t) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Type</code> は型推論の結果の型で、<code>var</code> が0以上なら番号 <code>var</code> の型変数を、−1 なら引数の型が <code>*from</code>、結果の型が <code>*to</code> の関数型を表します。この型を文字列にする <code>show</code> を書いてください。型変数には、文字列の左から現れた順に <code>a</code>, <code>b</code>, <code>c</code>, … と名前を付け、同じ番号には同じ名前を使います。関数型は <code>A -&gt; B</code> と書きます。<code>-&gt;</code> は右から結び付くので、<code>a -&gt; b -&gt; c</code> は <code>a -&gt; (b -&gt; c)</code> のことです。括弧は、そう読めない箇所にだけ付けてください。型変数は26種類以下で、型の入れ子は1000段以下です。例では、番号 <var>n</var> の型変数を <var>n</var> で、関数型を <code>[引数の型, 結果の型]</code> で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>show([7, [3, 7]])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>a -&gt; b -&gt; a</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>show([[7, 3], 7])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>(a -&gt; b) -&gt; a</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>show(5)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>a</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は型を書き下したときの型変数と関数型の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;map&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;string&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Type</span> {</span>
+<span class="code-line">    <span class="ty">int</span> var;</span>
+<span class="code-line">    <span class="kw">const</span> <span class="ty">Type</span>* from;</span>
+<span class="code-line">    <span class="kw">const</span> <span class="ty">Type</span>* to;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line ins"><span class="ty">void</span> <span class="fn">put</span>(<span class="kw">const</span> <span class="ty">Type</span>&amp; t,</span>
+<span class="code-line ins">         std::<span class="ty">map</span>&lt;<span class="ty">int</span>, <span class="ty">char</span>&gt;&amp; names,</span>
+<span class="code-line ins">         std::<span class="ty">string</span>&amp; out) {</span>
+<span class="code-line ins">    <span class="kw">if</span> (t.var &gt;= <span class="nu">0</span>) {</span>
+<span class="code-line ins">        names.<span class="fn">try_emplace</span>(</span>
+<span class="code-line ins">            t.var, <span class="ty">char</span>(<span class="st">'a'</span> + names.<span class="fn">size</span>()));</span>
+<span class="code-line ins">        out += names[t.var];</span>
+<span class="code-line ins">        <span class="kw">return</span>;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="ty">bool</span> paren = t.from-&gt;var &lt; <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">if</span> (paren)</span>
+<span class="code-line ins">        out += <span class="st">'('</span>;</span>
+<span class="code-line ins">    <span class="fn">put</span>(*t.from, names, out);</span>
+<span class="code-line ins">    <span class="kw">if</span> (paren)</span>
+<span class="code-line ins">        out += <span class="st">')'</span>;</span>
+<span class="code-line ins">    out += <span class="st">" -&gt; "</span>;</span>
+<span class="code-line ins">    <span class="fn">put</span>(*t.to, names, out);</span>
+<span class="code-line ins">}</span>
+<span class="code-line ins"></span>
+<span class="code-line">std::<span class="ty">string</span> <span class="fn">show</span>(<span class="kw">const</span> <span class="ty">Type</span>&amp; t) {</span>
+<span class="code-line ins">    std::<span class="ty">map</span>&lt;<span class="ty">int</span>, <span class="ty">char</span>&gt; names;</span>
+<span class="code-line ins">    std::<span class="ty">string</span> out;</span>
+<span class="code-line ins">    <span class="fn">put</span>(t, names, out);</span>
+<span class="code-line ins">    <span class="kw">return</span> out;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        この問題では2つの規則が同じ再帰の中で働きます。1つは括弧の規則で、<code>-&gt;</code> が右から結び付くので、結果の側に来た関数型は括弧なしで続けられ、引数の側に来た関数型だけを括弧で包みます。入力例 2 の <code>[7, 3]</code> は引数の側にあるので <code>(a -&gt; b)</code> になり、入力例 1 の <code>[3, 7]</code> は結果の側にあるので括弧が付きません。両方に括弧を付けると、入力例 1 は <code>a -&gt; (b -&gt; a)</code> になってしまいます。
+      </p>
+      <p>
+        もう1つは名前の規則で、名前は番号ではなく文字列に現れた順で決まります。入力例 1 では番号 7 が先に現れるので <code>a</code>、3 が <code>b</code> です。そのため、名前の表は再帰のすべての呼び出しで1つを共有しなければならず、参考実装は <code>names</code> を参照で渡しています。さらに、引数の側を結果の側より先に巡る必要があります。<code>put(*t.from, …) + " -&gt; " + put(*t.to, …)</code> のように文字列を返す関数を <code>+</code> でつなぐと、C++ は <code>+</code> の左右のどちらを先に評価するかを決めていないので、名前の振られる順も決まりません。参考実装は1つの <code>out</code> に左から順に書き足すことで、巡る順と文字列の順を揃えています。
+      </p>
+      <p>
+        <code>try_emplace</code> は、番号がまだ表に無いときだけ <code>'a'</code> に表の大きさを足した文字を登録します。どの節点も1度ずつ訪れ、表は26項目以下なので、時間は型の大きさに比例します。掲載したのは参考実装で、唯一の正解ではありません。先に型を1度巡って名前の表だけを作り、2度目の巡回で文字列を組み立てる書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

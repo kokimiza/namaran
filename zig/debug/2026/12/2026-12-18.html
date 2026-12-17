@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="連結リストから指定した値の節点をすべて外す Zig の関数で、*?*Node の「次を指す欄へのポインタ」を外した節点の中へ進めてしまい、続けて並んだ節点の半分が消え残る欠陥を直します。">
+<title>続く節点が消え残る</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "続く節点が消え残る" },
+      "keywords": "optional, linked-list, pointer, invariant",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "連結リストから指定した値の節点をすべて外す Zig の関数で、*?*Node の「次を指す欄へのポインタ」を外した節点の中へ進めてしまい、続けて並んだ節点の半分が消え残る欠陥を直します。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-18">C23</a>
+  <a href="/cpp/debug/2026-12-18">C++26</a>
+  <a href="/rust/debug/2026-12-18">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-18">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-18" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-18">READ</a>
+  <a href="/zig/write/2026-12-18">WRITE</a>
+  <a href="/zig/debug/2026-12-18" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="続く節点が消え残る"
+  data-tags="optional linked-list pointer invariant"
+  data-concepts="オプショナル型のポインタ, 連結リストからの削除, ポインタへのポインタ, ループ不変条件, optional pointer, linked list removal, pointer to pointer, loop invariant, Zig"
+  data-level="whale"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">remove_all.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="ty">Node</span> = <span class="kw">struct</span> {</span>
+<span class="code-line">    val: <span class="ty">u8</span>,</span>
+<span class="code-line">    next: ?*<span class="ty">Node</span>,</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">removeAll</span>(head: *?*<span class="ty">Node</span>, x: <span class="ty">u8</span>) <span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> link = head;</span>
+<span class="code-line">    <span class="kw">while</span> (link.*) |n| : (link = &amp;n.next) {</span>
+<span class="code-line">        <span class="kw">if</span> (n.val == x) link.* = n.next;</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>removeAll</code> は、<code>head</code> から <code>next</code> をたどる連結リストから、値が <code>x</code> の節点をすべて外し、残った節点を元の順につなぎ直すつもりの関数です。<code>head</code> は先頭の節点を指す変数へのポインタで、リストが空になれば <code>head.*</code> は <code>null</code> になります。例では、リストを先頭から値を並べて <code>[…]</code> で書き、出力には呼び出したあとのリストを書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>head = [0, 0, 0, 0, 0, 0, 1, 0, 0]
+removeAll(&amp;head, 0)</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>[0, 0, 0, 1, 0]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[1]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">var</span> link = head;</span>
+<span class="code-line del">    <span class="kw">while</span> (link.*) |n| <span class="chg">: (link = &amp;n.next)</span> {</span>
+<span class="code-line del">        <span class="chg"><span class="kw">if</span> (n.val == x)</span> link.* = n.next;</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        <code>link</code> は、いま見ている節点を指している欄(最初は <code>head</code>、そのあとは直前の節点の <code>next</code>)へのポインタです。この書き方が正しく動くのは、<code>link</code> がいつもリストに残っている欄を指している間だけです。ところが <code>while</code> の <code>: (link = &amp;n.next)</code> は、本体で <code>n</code> を外したときにも実行されるので、<code>link</code> は外したばかりの節点の <code>next</code> へ進みます。外した節点はもうリストからたどれないので、次の節点を外そうとして <code>link.*</code> に書き込んでも、その書き込みはリストに届きません。
+      </p>
+      <p>
+        こう見ると、値が <code>x</code> の節点が続く区間では、外すことに成功した節点と、書き込みが空振りして残る節点が交互に並ぶことが分かります。空振りした節点はリストに残っているので、そこから <code>link</code> は再びリストの中の欄を指し、次の節点は外れます。入力例の6個の 0 は1個目、3個目、5個目だけが外れて3個残り、<code>1</code> のあとの2個の 0 は1個目だけが外れて1個残ります。続けて並んだ <var>k</var> 個は、半分を切り捨てた個数だけ残ります。値が1つずつ離れて並んでいるリストでは空振りが起きないので、そうした入力だけで確かめていると見落とします。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> はリストの節点の個数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">var</span> link = head;</span>
+<span class="code-line ins">    <span class="kw">while</span> (link.*) |n| {</span>
+<span class="code-line ins">        <span class="kw">if</span> (n.val == x) {</span>
+<span class="code-line ins"><span class="chg">            </span>link.* = n.next;</span>
+<span class="code-line ins">        } <span class="kw">else</span> {</span>
+<span class="code-line ins">            link = &amp;n.next;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        外したときは <code>link</code> を動かさず、同じ欄に新しくつながった次の節点を、次の回でもう一度調べます。<code>link</code> を進めるのは節点を残したときだけなので、<code>link</code> が指すのはいつも、<code>head</code> か、リストに残った節点の <code>next</code> です。どの書き込みもリストに届き、入力例は <code>[1]</code> になります。末尾の節点を外せば <code>link.*</code> が <code>null</code> になってループが終わり、すべての節点を外せば <code>head.*</code> が <code>null</code> になります。各節点を1回ずつ調べるので、時間は節点の個数に比例します。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="純粋な式の 1 `div` 0 を try で包むとき、return で返すと例外が捕まらず、evaluate なら捕まるのはなぜか。遅延評価で例外が起きる時点を追います。">
+<title>returnは評価しない</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "returnは評価しない" },
+      "keywords": "exception, laziness, thunk, io",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "純粋な式の 1 `div` 0 を try で包むとき、return で返すと例外が捕まらず、evaluate なら捕まるのはなぜか。遅延評価で例外が起きる時点を追います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-18">C23</a>
+  <a href="/cpp/read/2026-12-18">C++26</a>
+  <a href="/rust/read/2026-12-18">Rust 2024</a>
+  <a href="/haskell/read/2026-12-18" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-18" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-18">WRITE</a>
+  <a href="/haskell/debug/2026-12-18">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="returnは評価しない"
+  data-tags="exception laziness thunk io"
+  data-concepts="純粋なコードの例外, try, return, evaluate, 遅延評価, サンク, exception in pure code, lazy evaluation, Control.Exception"
+  data-level="hedgehog"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">TryReturn.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Control.Exception</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">label</span> <span class="op">::</span> <span class="ty">Either</span> <span class="ty">ArithException</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">String</span></span>
+<span class="code-line"><span class="fn">label</span> = either (const <span class="st">"Left"</span>) (const <span class="st">"Right"</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = <span class="kw">do</span></span>
+<span class="code-line">  a <span class="op">&lt;-</span> try (return (<span class="nu">1</span> `div` <span class="nu">0</span>))</span>
+<span class="code-line">  b <span class="op">&lt;-</span> try (evaluate (<span class="nu">1</span> `div` <span class="nu">0</span>))</span>
+<span class="code-line">  putStrLn (label a ++ <span class="st">" "</span> ++ label b)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>Right Left
+</samp></pre>
+      </div>
+      <p>
+        <code>try</code> が捕まえるのは、渡された IO アクションを実行している間に起きた例外だけです。<code>return (1 `div` 0)</code> は、割り算を評価せずに「まだ評価していない式」(サンク)をそのまま結果として返すアクションなので、実行しても例外は起きません。<code>a</code> は <code>Right</code> に包まれたサンクになります。
+      </p>
+      <p>
+        <code>evaluate (1 `div` 0)</code> は、実行されたときに引数を評価するアクションです。<code>try</code> の中で割り算が行われ、0 による割り算の <code>ArithException</code> が投げられるので、<code>b</code> は <code>Left</code> になります。<code>label</code> は <code>Left</code> か <code>Right</code> かだけを見て中身を評価しないので、<code>a</code> の中のサンクは最後まで評価されず、プログラムはそのまま終わります。<code>a</code> の中身を <code>print</code> していたら、その時点で例外が起き、<code>try</code> の外なので捕まらずに止まっていました。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

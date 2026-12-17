@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="負の数を含む範囲を二分探索する関数が、(lo + hi) / 2 の丸めの向きのせいで止まらなくなる欠陥を直します。C の整数除算が0の方向へ切り捨てることと、中点の書き方の関係を扱います。">
+<title>負の範囲で止まらない二分探索</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "負の範囲で止まらない二分探索" },
+      "keywords": "binary-search, division, rounding, infinite-loop",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "負の数を含む範囲を二分探索する関数が、(lo + hi) / 2 の丸めの向きのせいで止まらなくなる欠陥を直します。C の整数除算が0の方向へ切り捨てることと、中点の書き方の関係を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-18" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-18">C++26</a>
+  <a href="/rust/debug/2026-12-18">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-18">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-18">READ</a>
+  <a href="/c/write/2026-12-18">WRITE</a>
+  <a href="/c/debug/2026-12-18" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="負の範囲で止まらない二分探索"
+  data-tags="binary-search division rounding infinite-loop"
+  data-concepts="二分探索, 整数除算の切り捨て, 0方向への丸め, 無限ループ, binary search, truncation toward zero, lower bound, infinite loop"
+  data-level="peacock"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">ceil_cbrt.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">ceil_cbrt</span>(<span class="ty">int</span> n) {</span>
+<span class="code-line">    <span class="ty">int</span> lo = -<span class="nu">30</span>, hi = <span class="nu">30</span>;</span>
+<span class="code-line">    <span class="kw">while</span> (lo &lt; hi) {</span>
+<span class="code-line">        <span class="ty">int</span> mid = (lo + hi) / <span class="nu">2</span>;</span>
+<span class="code-line">        <span class="kw">if</span> (mid * mid * mid &gt;= n)</span>
+<span class="code-line">            hi = mid;</span>
+<span class="code-line">        <span class="kw">else</span></span>
+<span class="code-line">            lo = mid + <span class="nu">1</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">return</span> lo;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d\n"</span>, <span class="fn">ceil_cbrt</span>(-<span class="nu">8</span>));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>ceil_cbrt(n)</code> は、3乗すると <code>n</code> 以上になる整数のうち最小のものを、二分探索で求めるつもりの関数です。<code>n</code> は −27000 以上 27000 以下で、答えは −30 以上 30 以下に収まります。<code>main</code> は <code>ceil_cbrt(-8)</code> を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずに止まらない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>-2</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">while</span> (lo &lt; hi) {</span>
+<span class="code-line del">        <span class="ty">int</span> mid = <span class="chg">(</span>lo + hi) / <span class="nu">2</span>;</span>
+<span class="code-line">        <span class="kw">if</span> (mid * mid * mid &gt;= n)</span>
+<span class="code-line">            hi = mid;</span>
+<span class="code-line">        <span class="kw">else</span></span>
+<span class="code-line">            lo = mid + <span class="nu">1</span>;</span>
+</code></pre>
+      <p>
+        この探索は、<code>hi</code> がいつも条件を満たす側にあり、<code>lo</code> と <code>hi</code> が重なったところを答えにします。進むためには、<code>lo &lt; hi</code> の間は <code>mid</code> が <code>hi</code> より小さくなければなりません。<code>mid</code> が <code>hi</code> と等しいと、条件を満たすので <code>hi = mid</code> が選ばれ、<code>lo</code> も <code>hi</code> も変わらないまま同じ判定を繰り返すからです。
+      </p>
+      <p>
+        C の整数の割り算は、商の小数部を0の方向へ切り捨てます。<code>lo + hi</code> が0以上なら切り捨ては下向きで <code>mid</code> は <code>hi</code> より小さくなりますが、負なら上向きになります。<code>ceil_cbrt(-8)</code> では、範囲が −30〜30 から −30〜0、−14〜0、−6〜0 と縮みます。−6〜0 での <code>mid</code> = −3 は条件を満たさないので <code>lo</code> = −2 になります。続く <code>mid</code> = −1 で <code>hi</code> = −1 となり、<code>lo</code> = −2、<code>hi</code> = −1 のとき <code>(lo + hi) / 2</code> は −1.5 を0の方向へ切り捨てた −1 で、<code>hi</code> と同じ値です。ここからループは抜けられません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(log <var>r</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>r</var> は探索する範囲の幅(ここでは 60)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">while</span> (lo &lt; hi) {</span>
+<span class="code-line ins">        <span class="ty">int</span> mid = lo + <span class="chg">(</span>hi <span class="chg">- lo</span>) / <span class="nu">2</span>;</span>
+<span class="code-line">        <span class="kw">if</span> (mid * mid * mid &gt;= n)</span>
+<span class="code-line">            hi = mid;</span>
+<span class="code-line">        <span class="kw">else</span></span>
+<span class="code-line">            lo = mid + <span class="nu">1</span>;</span>
+</code></pre>
+      <p>
+        <code>hi - lo</code> は <code>lo &lt; hi</code> の間ずっと正なので、<code>(hi - lo) / 2</code> の切り捨ては下向きです。<code>mid</code> は <code>lo</code> 以上 <code>hi</code> 未満に収まり、どちらの枝を通っても範囲は必ず狭まります。止まっていた <code>lo</code> = −2、<code>hi</code> = −1 では <code>mid</code> が −2 になり、(−2)<sup>3</sup> = −8 は −8 以上なので <code>hi</code> = −2 となって、−2 を返します。範囲の幅は毎回半分ほどになるので、判定は7回ほどで終わります。<code>mid</code> の絶対値は30以下なので、3乗も 27000 以下で <code>int</code> に収まります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

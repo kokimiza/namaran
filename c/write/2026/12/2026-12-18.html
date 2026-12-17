@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="intmax_t の任意の2数の中点を、和も差もあふれさせずに求める関数を書きます。二分探索の (lo + hi) / 2 が使えない範囲で、符号なし整数の差を使う方法を考えます。">
+<title>どんな2数でも中点</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "どんな2数でも中点" },
+      "keywords": "binary-search, integer-overflow, signed-unsigned, twos-complement, rounding",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "intmax_t の任意の2数の中点を、和も差もあふれさせずに求める関数を書きます。二分探索の (lo + hi) / 2 が使えない範囲で、符号なし整数の差を使う方法を考えます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-18" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-18">C++26</a>
+  <a href="/rust/write/2026-12-18">Rust 2024</a>
+  <a href="/haskell/write/2026-12-18">Haskell 2010</a>
+  <a href="/zig/write/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-18">READ</a>
+  <a href="/c/write/2026-12-18" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-18">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="どんな2数でも中点"
+  data-tags="binary-search integer-overflow signed-unsigned twos-complement rounding"
+  data-concepts="中点のオーバーフロー, 符号なし整数の差, intmax_t, 二分探索, midpoint overflow, unsigned difference, std::midpoint"
+  data-level="whale"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">midpoint.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdint.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">intmax_t</span> <span class="fn">midpoint</span>(<span class="ty">intmax_t</span> a, <span class="ty">intmax_t</span> b) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>a</code> と <code>b</code> の平均 (<code>a</code> + <code>b</code>) / 2 にいちばん近い整数を返す <code>midpoint</code> を書いてください。平均が整数でなく、近い整数が2つあるときは、<code>a</code> に近いほうを返します。<code>a</code> と <code>b</code> は <code>intmax_t</code> のどの値でもよく、<code>a</code> と <code>b</code> の大小も決まっていません。<code>intmax_t</code> より広い整数型はありません。浮動小数点数は使わないでください。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>midpoint(0, 3)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>midpoint(3, 0)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>midpoint(INTMAX_MIN, INTMAX_MAX)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>-1</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdint.h&gt;</span></span>
+<span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">intmax_t</span> <span class="fn">midpoint</span>(<span class="ty">intmax_t</span> a, <span class="ty">intmax_t</span> b) {</span>
+<span class="code-line ins">    <span class="ty">uintmax_t</span> ua = (<span class="ty">uintmax_t</span>)a;</span>
+<span class="code-line ins">    <span class="ty">uintmax_t</span> ub = (<span class="ty">uintmax_t</span>)b;</span>
+<span class="code-line ins">    <span class="kw">if</span> (a &lt;= b)</span>
+<span class="code-line ins">        <span class="kw">return</span> a + (<span class="ty">intmax_t</span>)((ub - ua) / <span class="nu">2</span>);</span>
+<span class="code-line ins">    <span class="kw">return</span> a - (<span class="ty">intmax_t</span>)((ua - ub) / <span class="nu">2</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        二分探索でおなじみの <code>(a + b) / 2</code> は、和が <code>intmax_t</code> を超えた時点で符号付き整数のオーバーフローになり、未定義動作です。添字なら <code>0 &lt;= a &lt;= b</code> なので <code>a + (b - a) / 2</code> と書き換えれば済みますが、この問題では <code>a</code> と <code>b</code> の符号が違ってもよく、入力例 3 の差 <code>INTMAX_MAX - INTMAX_MIN</code> は <code>intmax_t</code> の最大値のほぼ2倍です。和も差も、符号付きのままでは計算できません。
+      </p>
+      <p>
+        差は、<code>uintmax_t</code> で測れば正しく表せます。<code>intmax_t</code> の値を <code>uintmax_t</code> へ変換すると、元の値と 2<sup><var>N</var></sup>(<var>N</var> は <code>uintmax_t</code> のビット数)で割った余りが等しい値になり、符号なしの引き算も本当の差を 2<sup><var>N</var></sup> で割った余りを返します。<code>a &lt;= b</code> なら本当の差 <code>b - a</code> は 0 以上 2<sup><var>N</var></sup> − 1 以下に収まるので、<code>ub - ua</code> はその差をちょうど表します。その半分は <code>INTMAX_MAX</code> 以下なので <code>intmax_t</code> に戻せ、<code>a</code> に足した結果は <code>a</code> と <code>b</code> の間にあるので、足し算もあふれません。
+      </p>
+      <p>
+        符号なしの割り算は切り捨てなので、差が奇数のとき半分は小さいほうに丸まり、<code>a</code> から歩いた距離が短くなります。これで、近い整数が2つあるときに <code>a</code> 寄りを返す条件が、<code>a</code> と <code>b</code> の大小によらず満たされます。<code>a &gt; b</code> のときは向きを逆にして <code>ua - ub</code> を測り、<code>a</code> から引きます。入力例 3 では差が 2<sup>64</sup> − 1、半分が 2<sup>63</sup> − 1 で、<code>INTMAX_MIN</code> に足すと −1 になります(<code>intmax_t</code> が64ビットの場合)。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<code>a</code> と <code>b</code> をそれぞれ2で割ってから足し、落とした余りの分を補正する書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

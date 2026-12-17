@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="空白で区切られた文字列の最後の単語を返し、単語が1つも無ければ null を返す関数を Zig で書きます。オプショナル型 ?[]const u8 を返り値に使い、while (it.next()) |w| で null になるまで取り出します。">
+<title>最後の単語を ?T で返す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "最後の単語を ?T で返す" },
+      "keywords": "optional, iterator, string, slice",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "空白で区切られた文字列の最後の単語を返し、単語が1つも無ければ null を返す関数を Zig で書きます。オプショナル型 ?[]const u8 を返り値に使い、while (it.next()) |w| で null になるまで取り出します。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-18">C23</a>
+  <a href="/cpp/write/2026-12-18">C++26</a>
+  <a href="/rust/write/2026-12-18">Rust 2024</a>
+  <a href="/haskell/write/2026-12-18">Haskell 2010</a>
+  <a href="/zig/write/2026-12-18" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-18">READ</a>
+  <a href="/zig/write/2026-12-18" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-18">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="最後の単語を ?T で返す"
+  data-tags="optional iterator string slice"
+  data-concepts="オプショナル型, while とペイロードの取り出し, トークナイズ, 最後の単語, optional type, while capture, tokenizeScalar, Zig"
+  data-level="hedgehog"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">last_word.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">lastWord</span>(s: []<span class="kw">const</span> <span class="ty">u8</span>) ?[]<span class="kw">const</span> <span class="ty">u8</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    文字列 <code>s</code> を空白 <code>' '</code> で区切ったときの最後の単語を返す <code>lastWord</code> を書いてください。空白が続いたところや、先頭と末尾の空白は区切りとして読み飛ばし、空の単語は数えません。単語が1つも無いとき(<code>s</code> が空、または空白だけのとき)は <code>null</code> を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>lastWord("a bb cc")</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>"cc"</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>lastWord("  go  ")</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>"go"</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>lastWord("   ")</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>s</code> のバイト数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line ins"><span class="kw">const</span> mem = std.mem;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">lastWord</span>(s: []<span class="kw">const</span> <span class="ty">u8</span>) ?[]<span class="kw">const</span> <span class="ty">u8</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> it = mem.<span class="fn">tokenizeScalar</span>(<span class="ty">u8</span>, s, <span class="st">' '</span>);</span>
+<span class="code-line ins">    <span class="kw">var</span> last: ?[]<span class="kw">const</span> <span class="ty">u8</span> = <span class="nu">null</span>;</span>
+<span class="code-line ins">    <span class="kw">while</span> (it.<span class="fn">next</span>()) |w| last = w;</span>
+<span class="code-line ins">    <span class="kw">return</span> last;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>std.mem.tokenizeScalar</code> は、区切りの文字を読み飛ばして空でない単語だけを順に返すイテレータを作ります。その <code>next</code> の返り値は <code>?[]const u8</code> で、単語が尽きると <code>null</code> を返します。<code>while (it.next()) |w|</code> は、毎回 <code>next</code> を呼んで、値があれば中身を <code>w</code> に取り出して本体を実行し、<code>null</code> が返ったところでループを終えます。
+      </p>
+      <p>
+        <code>last</code> は「まだ単語を見ていない」ことを <code>null</code> で表す変数で、単語を見るたびに上書きします。<code>[]const u8</code> の値を代入すると、自動で <code>?[]const u8</code> に包まれます。ループが1回も回らなければ <code>last</code> は <code>null</code> のまま返るので、入力例 3 のような空白だけの文字列でも、別の分岐を書かずに <code>null</code> になります。返すのは <code>s</code> の一部を指すスライスで、メモリは確保しません。掲載したのは参考実装で、唯一の正解ではありません。<code>std.mem.splitBackwardsScalar</code> で後ろから空でない単語を探す書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

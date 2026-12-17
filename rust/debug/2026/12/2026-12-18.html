@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="ファイルの途中をメモリマップで読むとき、オフセットをページの大きさの倍数に切り下げたのに、マップする長さをずらした分だけ伸ばし忘れてパニックする欠陥を直します。">
+<title>ページ境界とマップの長さ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "ページ境界とマップの長さ" },
+      "keywords": "memory-mapped-file, slice, panic, boundary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "ファイルの途中をメモリマップで読むとき、オフセットをページの大きさの倍数に切り下げたのに、マップする長さをずらした分だけ伸ばし忘れてパニックする欠陥を直します。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-18">C23</a>
+  <a href="/cpp/debug/2026-12-18">C++26</a>
+  <a href="/rust/debug/2026-12-18" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-18">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-18">READ</a>
+  <a href="/rust/write/2026-12-18">WRITE</a>
+  <a href="/rust/debug/2026-12-18" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="ページ境界とマップの長さ"
+  data-tags="memory-mapped-file slice panic boundary"
+  data-concepts="メモリマップトファイル, mmapのオフセットのページ境界, スライスの範囲外, パニック, memory-mapped file, page alignment, mmap offset, slice index out of range"
+  data-level="peacock"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">page_view.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> <span class="nu">PAGE</span>: <span class="ty">usize</span> = <span class="nu">4096</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">view</span>(</span>
+<span class="code-line">    file: &amp;[<span class="ty">u8</span>],</span>
+<span class="code-line">    off: <span class="ty">usize</span>,</span>
+<span class="code-line">    len: <span class="ty">usize</span>,</span>
+<span class="code-line">) -&gt; &amp;[<span class="ty">u8</span>] {</span>
+<span class="code-line">    <span class="kw">let</span> start = off / <span class="nu">PAGE</span> * <span class="nu">PAGE</span>;</span>
+<span class="code-line">    <span class="kw">let</span> map = <span class="fn">mmap</span>(file, start, len);</span>
+<span class="code-line">    &amp;map[off - start..][..len]</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> file = [<span class="nu">7u8</span>; <span class="nu">9000</span>];</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{:?}"</span>, <span class="fn">view</span>(&amp;file, <span class="nu">5000</span>, <span class="nu">3</span>));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>view(file, off, len)</code> は、ファイルの <code>off</code> バイト目から <code>len</code> バイトを、メモリマップを通して読むつもりの関数です。<code>mmap(file, start, n)</code> は OS のメモリマップの代わりで、ファイルの <code>start</code> バイト目から <code>n</code> バイトだけを写した領域を返します。OS と同じく、<code>start</code> はページの大きさ <code>PAGE</code> の倍数でなければなりません。<code>off + len</code> はファイルの長さ以下です。<code>main</code> は、すべてのバイトが 7 のファイルの 5000 バイト目から3バイトを読んで出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（パニックして止まる）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[7, 7, 7]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">let</span> start = off / <span class="nu">PAGE</span> * <span class="nu">PAGE</span>;</span>
+<span class="code-line del">    <span class="chg"><span class="kw">let</span> map =</span> <span class="fn">mmap</span>(file, start, len);</span>
+<span class="code-line">    &amp;map[off - start..][..len]</span>
+</code></pre>
+      <p>
+        <code>off</code> がページの倍数とは限らないので、<code>view</code> はマップを始める位置を <code>start</code> に切り下げています。5000 なら <code>start</code> は 4096 で、読みたいデータはマップの先頭から <code>off - start</code> = 904 バイト進んだところにあります。ところが <code>mmap</code> に渡す長さは <code>len</code> の 3 のままなので、マップされるのは 4096〜4098 バイト目だけです。
+      </p>
+      <p>
+        最後の行の <code>&amp;map[904..]</code> は、長さ3のスライスの904番目から切り出そうとして、範囲外のためパニックします。<code>off</code> がページの倍数のときは <code>off - start</code> が 0 になって正しく読めるので、先頭や4096バイト目のような位置だけで確かめていると見落とします。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">let</span> start = off / <span class="nu">PAGE</span> * <span class="nu">PAGE</span>;</span>
+<span class="code-line ins">    <span class="kw">let</span> map =</span>
+<span class="code-line ins"><span class="chg">        </span><span class="fn">mmap</span>(file, start, <span class="chg">off - start +</span> len);</span>
+<span class="code-line">    &amp;map[off - start..][..len]</span>
+</code></pre>
+      <p>
+        マップする範囲は、切り下げた <code>start</code> から読みたいデータの終わり <code>off + len</code> までです。長さを <code>off - start + len</code> にすると、マップの中で <code>off - start</code> から <code>len</code> バイトが必ず収まり、5000 バイト目からの3バイトが返ります。<code>off + len</code> がファイルの長さ以下なので、伸ばした範囲もファイルからはみ出しません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

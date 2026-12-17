@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="中身の分からない純粋な関数 f が、リストのどの要素を評価するかを調べる関数を書きます。純粋なコードの error が評価されたときにだけ投げられ、try と evaluate で捕まえられることを、目印として使います。">
+<title>どの要素を読んだか</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-18">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-18" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-18",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-18",
+      "datePublished": "2026-12-18",
+      "dateModified": "2026-12-18",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "どの要素を読んだか" },
+      "keywords": "exception, laziness, higher-order, list, bottom",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "中身の分からない純粋な関数 f が、リストのどの要素を評価するかを調べる関数を書きます。純粋なコードの error が評価されたときにだけ投げられ、try と evaluate で捕まえられることを、目印として使います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-18">C23</a>
+  <a href="/cpp/write/2026-12-18">C++26</a>
+  <a href="/rust/write/2026-12-18">Rust 2024</a>
+  <a href="/haskell/write/2026-12-18" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-18">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-18">READ</a>
+  <a href="/haskell/write/2026-12-18" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-18">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="どの要素を読んだか"
+  data-tags="exception laziness higher-order list bottom"
+  data-concepts="純粋なコードのerror, 遅延評価, try, evaluate, 評価されたかを調べる, exception as probe, lazy evaluation, strictness analysis"
+  data-level="whale"
+>
+  <h2>2026-12-18</h2>
+  <div class="code-frame">
+    <p class="code-filename">Probe.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Control.Exception</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">uses</span> <span class="op">::</span> ([<span class="ty">Int</span>] <span class="op">-&gt;</span> <span class="ty">Int</span>) <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">IO</span> [<span class="ty">Bool</span>]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>f</code> は中身の分からない純粋な関数です。長さ <code>n</code> のリストを0から順に数え、各 <code>i</code> について「要素がすべて 0 のリストを <code>f</code> に渡したとき、<code>f</code> の結果を求める途中で <code>i</code> 番目の要素が評価されるか」を調べ、その答えを <code>i</code> の順に並べたリストを返す <code>uses f n</code> を書いてください。<code>n</code> は0以上で、0 のときは空リストを返します。<code>f</code> は、要素がすべて 0 の長さ <code>n</code> のリストに対して、例外を起こさずに結果を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>uses (\xs -&gt; xs !! 1 + last xs) 4</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>[False,True,False,True]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>uses length 3</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>[False,False,False]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>uses sum 0</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>[]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var><sup>2</sup> + <var>n</var> <var>t</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var> + <var>s</var>)</span>
+        <span class="complexity-where"><var>n</var> は引数 <code>n</code> の値、<var>t</var> は <code>f</code> の結果を1回求める時間、<var>s</var> はそのときに <code>f</code> が使うメモリ</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Control.Exception</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">uses</span> <span class="op">::</span> ([<span class="ty">Int</span>] <span class="op">-&gt;</span> <span class="ty">Int</span>) <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">IO</span> [<span class="ty">Bool</span>]</span>
+<span class="code-line ins"><span class="fn">uses</span> f n = mapM probe [<span class="nu">0</span> .. n - <span class="nu">1</span>]</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  probe i = <span class="kw">do</span></span>
+<span class="code-line ins">    r <span class="op">&lt;-</span> try (evaluate (f (poisoned i)))</span>
+<span class="code-line ins">    return (either caught (const <span class="ty">False</span>) r)</span>
+<span class="code-line ins">  poisoned i = map (pick i) [<span class="nu">0</span> .. n - <span class="nu">1</span>]</span>
+<span class="code-line ins">  pick i j</span>
+<span class="code-line ins">    | i == j = error <span class="st">"probe"</span></span>
+<span class="code-line ins">    | otherwise = <span class="nu">0</span></span>
+<span class="code-line ins">  caught <span class="op">::</span> <span class="ty">ErrorCall</span> <span class="op">-&gt;</span> <span class="ty">Bool</span></span>
+<span class="code-line ins">  caught _ = <span class="ty">True</span></span>
+</code></pre>
+      </div>
+      <p>
+        <code>f</code> の定義は読めないので、要素が評価されたかどうかは外から観測するしかありません。手がかりになるのは、純粋なコードの <code>error</code> が、その値が評価されたときに初めて例外を投げることです。評価されない <code>error</code> は、リストの中にあっても何も起こしません。そこで <code>i</code> 番目だけを <code>error "probe"</code> にし、残りを 0 にしたリストを <code>f</code> に渡します。<code>f</code> の結果を求める途中でその要素が評価されれば例外が起き、評価されなければ、すべて 0 のときと同じように結果が返ります。
+      </p>
+      <p>
+        例外は IO の中でしか捕まえられないので、<code>f</code> の結果は <code>try</code> の中で <code>evaluate</code> によって評価させ、<code>ErrorCall</code> が返ったら <code>True</code> とします。入力例 1 では、<code>xs !! 1</code> が1番目の要素を、<code>last xs</code> が最後の要素を評価し、<code>!!</code> と <code>last</code> がたどるだけの0番目と2番目は評価されません。入力例 2 の <code>length</code> はリストの長さを数えるだけで、どの要素も評価しません。<code>f</code> は全部 0 のリストでは例外を起こさないので、捕まった例外は仕込んだ目印から来たものに限られます。
+      </p>
+      <p>
+        どの <code>i</code> でも、目印の位置以外は同じ 0 のリストなので、<code>f</code> が目印にたどり着くまでの評価は、すべて 0 のときと変わりません。そのため、この方法で得た答えは問題の「すべて 0 のときに評価されるか」とちょうど一致します。掲載したのは参考実装で、唯一の正解ではありません。目印のリストは <code>take i (repeat 0) ++ …</code> のように組み立ててもかまいません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
