@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="代入文の列を、変数ごとに代入のたびに番号を増やした名前へ書き換え、どの変数にも代入が1度だけになる形にする関数を書くドリルです。右辺の変数にはその文の代入より前の番号を付けることと、HashMap で変数ごとの番号を数えることを扱います。">
+<title>代入ごとに名前を付け直す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-19">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-19" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-19",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-19",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "代入ごとに名前を付け直す" },
+      "keywords": "ssa-form, hash-table, string, entry-api",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "代入文の列を、変数ごとに代入のたびに番号を増やした名前へ書き換え、どの変数にも代入が1度だけになる形にする関数を書くドリルです。右辺の変数にはその文の代入より前の番号を付けることと、HashMap で変数ごとの番号を数えることを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-19">C23</a>
+  <a href="/cpp/write/2026-12-19">C++26</a>
+  <a href="/rust/write/2026-12-19" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-19">Haskell 2010</a>
+  <a href="/zig/write/2026-12-19">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-19">READ</a>
+  <a href="/rust/write/2026-12-19" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-19">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="代入ごとに名前を付け直す"
+  data-tags="ssa-form hash-table string entry-api"
+  data-concepts="SSA形式, 静的単一代入, 変数の版, 名前の付け直し, static single assignment, variable renaming, HashMap entry"
+  data-level="peacock"
+>
+  <h2>2026-12-19</h2>
+  <div class="code-frame">
+    <p class="code-filename">to_ssa.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">to_ssa</span>(</span>
+<span class="code-line">    prog: &amp;[(<span class="ty">char</span>, &amp;<span class="ty">str</span>)],</span>
+<span class="code-line">) -&gt; <span class="ty">Vec</span>&lt;<span class="ty">String</span>&gt; {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>prog</code> は代入文の列で、各要素は (代入先の変数, 右辺の式) の組です。変数は英小文字1文字で、式に出てくる英小文字はすべて変数、それ以外の文字はそのまま残します。各変数の後ろに番号を付けて書き換え、<code>"x2 = x1*x1"</code> の形の文字列にした文を順に並べて返す <code>to_ssa</code> を書いてください。番号は変数ごとに数え、代入されるたびに1ずつ増やします。式の中の変数には、その文よりも前で最後に付いた番号を付け、まだ一度も代入されていない変数には 0 を付けます。<code>prog</code> が空なら、空の <code>Vec</code> を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>to_ssa(&amp;[('x', "a+1"), ('x', "x*x"), ('y', "x-a")])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>["x1 = a0+1", "x2 = x1*x1", "y1 = x2-a0"]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>to_ssa(&amp;[('i', "i+1"), ('i', "i+1")])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>["i1 = i0+1", "i2 = i1+1"]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>to_ssa(&amp;[])</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>[]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> log <var>n</var> + <var>m</var> log <var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var> log <var>n</var> + <var>m</var> log <var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は文の個数、<var>m</var> は右辺の式の文字数の合計</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">use</span> std::collections::<span class="ty">HashMap</span>;</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">to_ssa</span>(</span>
+<span class="code-line">    prog: &amp;[(<span class="ty">char</span>, &amp;<span class="ty">str</span>)],</span>
+<span class="code-line">) -&gt; <span class="ty">Vec</span>&lt;<span class="ty">String</span>&gt; {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> ver: <span class="ty">HashMap</span>&lt;<span class="ty">char</span>, <span class="ty">usize</span>&gt; =</span>
+<span class="code-line ins">        <span class="ty">HashMap</span>::<span class="fn">new</span>();</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="ty">Vec</span>::<span class="fn">new</span>();</span>
+<span class="code-line ins">    <span class="kw">for</span> &amp;(dst, expr) <span class="kw">in</span> prog {</span>
+<span class="code-line ins">        <span class="kw">let</span> <span class="kw">mut</span> rhs = <span class="ty">String</span>::<span class="fn">new</span>();</span>
+<span class="code-line ins">        <span class="kw">for</span> c <span class="kw">in</span> expr.<span class="fn">chars</span>() {</span>
+<span class="code-line ins">            rhs.<span class="fn">push</span>(c);</span>
+<span class="code-line ins">            <span class="kw">if</span> c.<span class="fn">is_ascii_lowercase</span>() {</span>
+<span class="code-line ins">                <span class="kw">let</span> n = ver</span>
+<span class="code-line ins">                    .<span class="fn">get</span>(&amp;c)</span>
+<span class="code-line ins">                    .<span class="fn">unwrap_or</span>(&amp;<span class="nu">0</span>);</span>
+<span class="code-line ins">                rhs += &amp;n.<span class="fn">to_string</span>();</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">        <span class="kw">let</span> n = ver.<span class="fn">entry</span>(dst).<span class="fn">or_insert</span>(<span class="nu">0</span>);</span>
+<span class="code-line ins">        *n += <span class="nu">1</span>;</span>
+<span class="code-line ins">        out.<span class="fn">push</span>(<span class="mc">format!</span>(</span>
+<span class="code-line ins">            <span class="st">"{dst}{n} = {rhs}"</span></span>
+<span class="code-line ins">        ));</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    out</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>ver</code> は、変数ごとに最後に付けた番号を覚えておく表です。1つの文を処理する順番が答えを決めます。<code>x = x * x</code> の右辺の <code>x</code> が指すのは、この代入より前に作られた値です。そこで先に右辺の各文字を書き換え、そのあとで <code>entry</code> を使って代入先の番号を1つ増やします。順番を逆にすると、入力例 2 の2文目が <code>"i2 = i2+1"</code> になり、まだ作られていない値を右辺で使う文になってしまいます。
+      </p>
+      <p>
+        表にない変数を <code>get</code> で引くと <code>None</code> が返るので、<code>unwrap_or(&amp;0)</code> で番号 0 にしています。入力例 1 の <code>a</code> がそうで、一度も代入されないまま使われる変数は、外から与えられた最初の値 <code>a0</code> を指します。番号の型は <code>usize</code> で、同じ変数への代入は多くても <code>prog</code> の長さまでなので、あふれません。計算量の log <var>n</var> は、番号の桁数の分です。
+      </p>
+      <p>
+        こうして書き換えた文の列では、どの変数にも代入が1度だけになります<sup class="fn-ref">1</sup>。掲載したのは参考実装で、唯一の正解ではありません。右辺を <code>chars().map(...).collect()</code> で組み立てる書き方もあります。
+      </p>
+      <ol class="footnotes">
+        <li>この形を静的単一代入形式(static single assignment form、SSA形式)と呼びます。コンパイラは最適化の前にプログラムをこの形に直し、変数の名前を見るだけで、どの代入で作られた値かが分かるようにします。分岐が合流する場所の扱いも要りますが、この問題は分岐のない文の列だけを扱っています。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

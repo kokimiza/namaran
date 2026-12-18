@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="問い合わせの回数を IORef で数えながら、let で名前を付けた IO アクションを2回実行するコードの出力を読むドリルです。let が束縛するのは結果ではなくアクションそのもので、実行するたびに作用が起きることを扱います。">
+<title>二度走る問い合わせ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-19">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-19" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-19",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-19",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "二度走る問い合わせ" },
+      "keywords": "ioref, side-effect, n-plus-one-query, monad",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "問い合わせの回数を IORef で数えながら、let で名前を付けた IO アクションを2回実行するコードの出力を読むドリルです。let が束縛するのは結果ではなくアクションそのもので、実行するたびに作用が起きることを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-19">C23</a>
+  <a href="/cpp/read/2026-12-19">C++26</a>
+  <a href="/rust/read/2026-12-19">Rust 2024</a>
+  <a href="/haskell/read/2026-12-19" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-19">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-19" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-19">WRITE</a>
+  <a href="/haskell/debug/2026-12-19">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="二度走る問い合わせ"
+  data-tags="ioref side-effect n-plus-one-query monad"
+  data-concepts="IOアクション, let と &lt;- の違い, 作用の再実行, 問い合わせ回数, IO action, side effect, query count, N+1"
+  data-level="hedgehog"
+>
+  <h2>2026-12-19</h2>
+  <div class="code-frame">
+    <p class="code-filename">Queries.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.IORef</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = <span class="kw">do</span></span>
+<span class="code-line">  count <span class="op">&lt;-</span> newIORef (<span class="nu">0</span> <span class="op">::</span> <span class="ty">Int</span>)</span>
+<span class="code-line">  <span class="kw">let</span> fetch i = <span class="kw">do</span></span>
+<span class="code-line">        modifyIORef count (+ <span class="nu">1</span>)</span>
+<span class="code-line">        return (i * <span class="nu">10</span>)</span>
+<span class="code-line">      authors = mapM fetch [<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span> <span class="op">::</span> <span class="ty">Int</span>]</span>
+<span class="code-line">  xs <span class="op">&lt;-</span> authors</span>
+<span class="code-line">  ys <span class="op">&lt;-</span> authors</span>
+<span class="code-line">  n <span class="op">&lt;-</span> readIORef count</span>
+<span class="code-line">  print (sum xs + sum ys, n)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>(120,6)
+</samp></pre>
+      </div>
+      <p>
+        <code>let</code> で <code>authors</code> に束縛されるのは、<code>fetch</code> を3回呼ぶ IO アクションそのもので、その実行結果ではありません。アクションは <code>do</code> の中で <code>&lt;-</code> の右に置かれるたびに実行されます。<code>xs &lt;- authors</code> で1回目が走り、<code>count</code> は 3 に、<code>xs</code> は <code>[10,20,30]</code> になります。<code>ys &lt;- authors</code> でもう一度走り、<code>count</code> は 6 に、<code>ys</code> も <code>[10,20,30]</code> になります。和は 60 + 60 = 120 で、出力は <code>(120,6)</code> です。
+      </p>
+      <p>
+        Haskell では一度評価した値は共有されるので、<code>authors</code> も1度だけ問い合わせて結果を使い回すと読むと、回数は 3 だと答えてしまいます。共有されるのは「3回問い合わせる」というアクションの値のほうで、実行は <code>&lt;-</code> のたびに起きます。問い合わせを1度で済ませたいなら、<code>xs</code> を受け取ったあとはそれを使い回し、2度目の <code>&lt;-</code> を書かないようにします。回数を数えるカウンタを置くと、こうした見えにくい問い合わせの重なりが数字で見えます。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

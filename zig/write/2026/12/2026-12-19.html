@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="u8 の列を u8 のまま足し、途中で 255 を超えたら null を返す関数を書くドリルです。@addWithOverflow が返す、結果とあふれの印の組の使い方を扱います。">
+<title>あふれたら null の合計</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-19">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-19" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-19",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-19",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "あふれたら null の合計" },
+      "keywords": "integer-overflow, builtin-function, checked-arithmetic, optional",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "u8 の列を u8 のまま足し、途中で 255 を超えたら null を返す関数を書くドリルです。@addWithOverflow が返す、結果とあふれの印の組の使い方を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-19">C23</a>
+  <a href="/cpp/write/2026-12-19">C++26</a>
+  <a href="/rust/write/2026-12-19">Rust 2024</a>
+  <a href="/haskell/write/2026-12-19">Haskell 2010</a>
+  <a href="/zig/write/2026-12-19" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-19">READ</a>
+  <a href="/zig/write/2026-12-19" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-19">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="あふれたら null の合計"
+  data-tags="integer-overflow builtin-function checked-arithmetic optional"
+  data-concepts="オーバーフローの検出, @addWithOverflow, 組込み関数, オプショナル型, overflow detection, checked addition, optional"
+  data-level="hedgehog"
+>
+  <h2>2026-12-19</h2>
+  <div class="code-frame">
+    <p class="code-filename">sum_checked.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">sumChecked</span>(xs: []<span class="kw">const</span> <span class="ty">u8</span>) ?<span class="ty">u8</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>xs</code> の値を先頭から順に <code>u8</code> のまま足していき、途中の合計が一度でも 255 を超えたら <code>null</code> を、最後まで超えなければ合計を返す <code>sumChecked</code> を書いてください。<code>xs</code> が空なら 0 を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>sumChecked(&amp;.{ 100, 100, 50 })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>250</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>sumChecked(&amp;.{ 200, 100 })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>sumChecked(&amp;.{})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>xs</code> の要素の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">sumChecked</span>(xs: []<span class="kw">const</span> <span class="ty">u8</span>) ?<span class="ty">u8</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> sum: <span class="ty">u8</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (xs) |x| {</span>
+<span class="code-line ins">        <span class="kw">const</span> r = <span class="mc">@addWithOverflow</span>(sum, x);</span>
+<span class="code-line ins">        <span class="kw">if</span> (r[<span class="nu">1</span>] != <span class="nu">0</span>) <span class="kw">return</span> <span class="nu">null</span>;</span>
+<span class="code-line ins">        sum = r[<span class="nu">0</span>];</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> sum;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>@addWithOverflow(a, b)</code> は、足し算の結果と、あふれたかどうかを表す <code>u1</code> の組(tuple)を返す組み込み関数です。<code>r[0]</code> は範囲を超えたときに 256 で割った余りへ折り返した値、<code>r[1]</code> はあふれたときに 1、収まったときに 0 です。<code>r[1]</code> が 1 になった時点で <code>null</code> を返し、0 のときだけ <code>r[0]</code> を新しい合計にします。戻り値の型が <code>?u8</code> なので、<code>u8</code> の <code>sum</code> はそのまま <code>return</code> でき、<code>null</code> も同じ型として返せます。
+      </p>
+      <p>
+        入力例 1 では合計が 100、200、250 と進み、どこでも 255 を超えないので 250 です。入力例 2 では 200 + 100 = 300 で <code>r[1]</code> が 1 になり、<code>null</code> を返します。このとき <code>r[0]</code> には折り返した 44 が入っていますが、使いません。空の <code>xs</code> ではループが一度も回らず、初期値の 0 を返します。<code>sum</code> は <code>u8</code> の範囲に収まる値しか持たないので、<code>xs</code> がどれだけ長くても正しく動きます。印のない <code>+</code> で足すと、あふれたところで illegal behavior になり、Debug ビルドではパニックで止まります。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。あふれると <code>error.Overflow</code> を返す <code>std.math.add</code> を使い、<code>catch return null</code> で受ける書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

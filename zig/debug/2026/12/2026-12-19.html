@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="u8 の幅と高さから画素数を u32 で返すつもりの関数が、掛け算を u8 のまま行ってパニックする欠陥を直すドリルです。演算の型は代入先や戻り値の型ではなくオペランドの型で決まることを扱います。">
+<title>u8 の積は u8 のまま</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-19">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-19" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-19",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-19",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "u8 の積は u8 のまま" },
+      "keywords": "integer-overflow, type-conversion, implicit-conversion, panic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "u8 の幅と高さから画素数を u32 で返すつもりの関数が、掛け算を u8 のまま行ってパニックする欠陥を直すドリルです。演算の型は代入先や戻り値の型ではなくオペランドの型で決まることを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-19">C23</a>
+  <a href="/cpp/debug/2026-12-19">C++26</a>
+  <a href="/rust/debug/2026-12-19">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-19">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-19" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-19">READ</a>
+  <a href="/zig/write/2026-12-19">WRITE</a>
+  <a href="/zig/debug/2026-12-19" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="u8 の積は u8 のまま"
+  data-tags="integer-overflow type-conversion implicit-conversion panic"
+  data-concepts="演算の型, オペランドの型, 整数オーバーフロー, @as, 型の拡張, peer type resolution, integer overflow, widening"
+  data-level="hedgehog"
+>
+  <h2>2026-12-19</h2>
+  <div class="code-frame">
+    <p class="code-filename">pixels.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">pixels</span>(w: <span class="ty">u8</span>, h: <span class="ty">u8</span>) <span class="ty">u32</span> {</span>
+<span class="code-line">    <span class="kw">return</span> w * h;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">const</span> out = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = out.<span class="fn">writer</span>(init.io, &amp;.{});</span>
+<span class="code-line">    <span class="kw">const</span> n = <span class="fn">pixels</span>(<span class="nu">20</span>, <span class="nu">30</span>);</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{n});</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>pixels</code> は、それぞれ 255 以下の幅 <code>w</code> と高さ <code>h</code> から、画像の画素数 <code>w</code> × <code>h</code> を <code>u32</code> で返すつもりの関数です。<code>main</code> は幅 20、高さ 30 の画素数を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（integer overflow のパニックで止まり、何も出力しない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>600</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">pixels</span>(w: <span class="ty">u8</span>, h: <span class="ty">u8</span>) <span class="ty">u32</span> {</span>
+<span class="code-line del">    <span class="kw">return</span> w * h;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        戻り値の型は <code>u32</code> でも、<code>w * h</code> の掛け算はオペランドの型で行われます。<code>w</code> も <code>h</code> も <code>u8</code> なので、積の型も <code>u8</code> で、表せるのは 255 までです。20 × 30 = 600 はこの範囲を超え、Zig では範囲を超えた掛け算が illegal behavior になります。Debug ビルドでは実行時の検査がこれを捕まえ、<code>panic: integer overflow</code> で止まるので、<code>print</code> まで届きません。<code>u32</code> への変換は、掛け算が終わった後の <code>return</code> で初めて起きます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">pixels</span>(w: <span class="ty">u8</span>, h: <span class="ty">u8</span>) <span class="ty">u32</span> {</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="chg"><span class="mc">@as</span>(<span class="ty">u32</span>, w)</span> * h;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>@as(u32, w)</code> で片方を先に <code>u32</code> へ広げると、<code>u32</code> と <code>u8</code> の掛け算になります。Zig は2つのオペランドが両方とも変換できる型に揃えるので、<code>h</code> も <code>u32</code> に広がり、掛け算そのものが <code>u32</code> で行われます。積が最も大きくなるのは 255 × 255 = 65025 で、<code>u32</code> に十分収まります。<code>@as(u32, w * h)</code> と書いても、<code>u8</code> の掛け算が先に起きるので直りません。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

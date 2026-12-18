@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="正方形の中に打った点の列から、四分円に入った点の割合を数えて円周率を見積もる関数を書くドリルです。個数どうしの割り算を浮動小数点数で行うことを扱います。">
+<title>点の割合から円周率</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-19">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-19" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-19",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-19",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "点の割合から円周率" },
+      "keywords": "sampling, division, floating-point, range-for",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "正方形の中に打った点の列から、四分円に入った点の割合を数えて円周率を見積もる関数を書くドリルです。個数どうしの割り算を浮動小数点数で行うことを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-19">C23</a>
+  <a href="/cpp/write/2026-12-19" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-19">Rust 2024</a>
+  <a href="/haskell/write/2026-12-19">Haskell 2010</a>
+  <a href="/zig/write/2026-12-19">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-19">READ</a>
+  <a href="/cpp/write/2026-12-19" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-19">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="点の割合から円周率"
+  data-tags="sampling division floating-point range-for"
+  data-concepts="モンテカルロ法, 円周率の推定, 整数除算, 浮動小数点数, Monte Carlo method, estimating pi, integer division"
+  data-level="hedgehog"
+>
+  <h2>2026-12-19</h2>
+  <div class="code-frame">
+    <p class="code-filename">estimate_pi.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Point</span> {</span>
+<span class="code-line">    <span class="ty">double</span> x, y;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">double</span></span>
+<span class="code-line"><span class="fn">estimate_pi</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">Point</span>&gt;&amp; pts) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>pts</code> は、0 ≤ <code>x</code> ≤ 1、0 ≤ <code>y</code> ≤ 1 の正方形の中から選んだ点の列で、1点以上あります。そのうち原点を中心とする半径 1 の円の内側(円周の上も含む)にある点の割合を求め、それを4倍した値を返す <code>estimate_pi</code> を書いてください。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>estimate_pi({{0.5, 0.5}, {0.8, 0.8}})</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>estimate_pi({{0.1, 0.1}, {0.6, 0.7}, {1, 1}})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>2.6666666666666665</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>estimate_pi({{1, 0}})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>4</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>pts</code> の点の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;cstddef&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Point</span> {</span>
+<span class="code-line">    <span class="ty">double</span> x, y;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">double</span></span>
+<span class="code-line"><span class="fn">estimate_pi</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">Point</span>&gt;&amp; pts) {</span>
+<span class="code-line ins">    std::<span class="ty">size_t</span> hits = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">Point</span> p : pts)</span>
+<span class="code-line ins">        <span class="kw">if</span> (p.x * p.x + p.y * p.y &lt;= <span class="nu">1</span>)</span>
+<span class="code-line ins">            hits++;</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="nu">4.0</span> * hits / pts.<span class="fn">size</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        円の内側かどうかは、原点からの距離の2乗 <code>p.x * p.x + p.y * p.y</code> を 1 と比べれば決まり、平方根は要りません。円周の上も内側に数えるので、比較は <code>&lt;=</code> です。正方形のうち円の内側にあるのは半径 1 の円の4分の1で、面積は π/4 です。正方形の面積は 1 なので、点が正方形にまんべんなく打たれていれば、内側の点の割合は π/4 に近づき、4倍すると π の見積もりになります。
+      </p>
+      <p>
+        <code>hits</code> も <code>pts.size()</code> も整数なので、<code>4 * hits / pts.size()</code> と書くと整数の割り算になり、小数部が切り捨てられます。入力例 2 では内側の点が2個で、整数のままなら 8 / 3 = 2 です。参考実装は先頭を <code>4.0</code> にして、掛け算の時点で <code>double</code> に変換しています。割り算も <code>double</code> で行われ、8.0 / 3 = 2.6666666666666665 になります。入力例 3 の (1, 0) は円周の上にあり、内側に数えて 4 です。<code>hits</code> は <code>std::size_t</code> なので、<code>pts</code> の点がいくつあっても数えきれます。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<code>std::ranges::count_if</code> にラムダ式を渡して数える書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

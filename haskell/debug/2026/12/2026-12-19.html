@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="投稿ごとの著者を1回の問い合わせでまとめて取得したあと、結果を位置で対応させてしまい、著者が抜けたりずれたりする欠陥を直すドリルです。まとめて取った行は表の順に1件ずつしか返らないので、id で引き直す必要があることを扱います。">
+<title>まとめて取った行の並び順</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-19">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-19" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-19",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-19",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "まとめて取った行の並び順" },
+      "keywords": "n-plus-one-query, list, maybe",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "投稿ごとの著者を1回の問い合わせでまとめて取得したあと、結果を位置で対応させてしまい、著者が抜けたりずれたりする欠陥を直すドリルです。まとめて取った行は表の順に1件ずつしか返らないので、id で引き直す必要があることを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-19">C23</a>
+  <a href="/cpp/debug/2026-12-19">C++26</a>
+  <a href="/rust/debug/2026-12-19">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-19" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-19">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-19">READ</a>
+  <a href="/haskell/write/2026-12-19">WRITE</a>
+  <a href="/haskell/debug/2026-12-19" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="まとめて取った行の並び順"
+  data-tags="n-plus-one-query list maybe"
+  data-concepts="N+1クエリ, まとめて取得, IN 句の結果の順序, lookup, 位置ではなくキーで対応, batch loading, N+1 query, join by key"
+  data-level="hedgehog"
+>
+  <h2>2026-12-19</h2>
+  <div class="code-frame">
+    <p class="code-filename">Authors.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">users</span> <span class="op">::</span> [(<span class="ty">Int</span>, <span class="ty">String</span>)]</span>
+<span class="code-line"><span class="fn">users</span> = [(<span class="nu">1</span>, <span class="st">"ann"</span>), (<span class="nu">2</span>, <span class="st">"bob"</span>), (<span class="nu">3</span>, <span class="st">"cy"</span>)]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">fetchMany</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [(<span class="ty">Int</span>, <span class="ty">String</span>)]</span>
+<span class="code-line"><span class="fn">fetchMany</span> ids =</span>
+<span class="code-line">  filter ((`elem` ids) . fst) users</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">authors</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">String</span>]</span>
+<span class="code-line"><span class="fn">authors</span> ids = map snd (fetchMany ids)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (authors [<span class="nu">3</span>, <span class="nu">1</span>, <span class="nu">3</span>])</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>authors</code> は、投稿ごとの著者の id を投稿の順に並べた <code>ids</code> を受け取り、同じ順に著者の名前を並べて返すつもりの関数です。投稿ごとに1回ずつ問い合わせる代わりに、<code>fetchMany</code> で <code>users</code> 表から必要な行を1回でまとめて取得しています。<code>ids</code> の id は、どれも <code>users</code> にあります。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>authors [3, 1, 3]</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>["ann","cy"]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>["cy","ann","cy"]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">authors</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">String</span>]</span>
+<span class="code-line del"><span class="chg"><span class="fn">authors</span> ids = map snd (</span>fetchMany ids<span class="chg">)</span></span>
+</code></pre>
+      <p>
+        <code>fetchMany</code> は <code>users</code> を先頭から <code>filter</code> するので、返す行は表の並び順で、条件に合う行が1件ずつです。<code>ids</code> の順番も、同じ id が何度出てくるかも、結果には残りません。<code>fetchMany [3, 1, 3]</code> は <code>[(1,"ann"),(3,"cy")]</code> を返し、<code>authors</code> はその名前を前から並べるだけなので、<code>["ann","cy"]</code> になります。
+      </p>
+      <p>
+        <code>ids</code> に重複がなく、表と同じ順に並んでいるときだけは正しい結果になります。入力例では、投稿1件目の著者が 3 なのに "ann" が付き、3件目の著者は消えています。結果の位置を、そのまま投稿の位置として使ったことが原因です。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> <var>u</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var> + <var>u</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>ids</code> の個数、<var>u</var> は <code>users</code> の行数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">import</span> <span class="ty">Data.Maybe</span> (mapMaybe)</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="fn">authors</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">String</span>]</span>
+<span class="code-line ins"><span class="fn">authors</span> ids = mapMaybe (`lookup` rows) ids</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  <span class="chg">rows</span> = fetchMany ids</span>
+</code></pre>
+      <p>
+        まとめて取った <code>rows</code> は、id から名前を引く表として使います。<code>ids</code> を先頭から順にたどり、各 id で <code>lookup</code> すれば、結果は <code>ids</code> と同じ順と同じ個数になり、同じ id が2度出てくれば同じ名前が2度並びます。<code>mapMaybe</code> は <code>Nothing</code> を捨てますが、<code>ids</code> の id はどれも <code>users</code> にあるので、捨てられる要素はありません。問い合わせは <code>fetchMany</code> の1回のままです。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

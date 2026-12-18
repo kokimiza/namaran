@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="初期値なしで宣言した不変の変数に、loop の中で代入してから break するコードが、コンパイルできるかと何を出力するかを読むドリルです。コンパイラが制御の流れの経路ごとに代入の回数を確かめる仕組みを扱います。">
+<title>ループの中で一度だけ代入</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-19">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-19" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-19",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-19",
+      "datePublished": "2026-12-19",
+      "dateModified": "2026-12-19",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "ループの中で一度だけ代入" },
+      "keywords": "immutability, initialization, loop, control-flow, ssa-form",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "初期値なしで宣言した不変の変数に、loop の中で代入してから break するコードが、コンパイルできるかと何を出力するかを読むドリルです。コンパイラが制御の流れの経路ごとに代入の回数を確かめる仕組みを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-19">C23</a>
+  <a href="/cpp/read/2026-12-19">C++26</a>
+  <a href="/rust/read/2026-12-19" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-19">Haskell 2010</a>
+  <a href="/zig/read/2026-12-19">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-19" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-19">WRITE</a>
+  <a href="/rust/debug/2026-12-19">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="ループの中で一度だけ代入"
+  data-tags="immutability initialization loop control-flow ssa-form"
+  data-concepts="初期値なしのlet, 遅延初期化, 不変の変数への代入, 定義済みの代入, deferred initialization, definite assignment, cannot assign twice, E0384, E0381"
+  data-level="bison"
+>
+  <h2>2026-12-19</h2>
+  <div class="code-frame">
+    <p class="code-filename">parity.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> parity;</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> i = <span class="nu">7</span>;</span>
+<span class="code-line">    <span class="kw">loop</span> {</span>
+<span class="code-line">        <span class="kw">if</span> i &lt; <span class="nu">2</span> {</span>
+<span class="code-line">            parity = i;</span>
+<span class="code-line">            <span class="kw">break</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        i -= <span class="nu">2</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{parity}"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>1
+</samp></pre>
+      </div>
+      <p>
+        このコードはコンパイルでき、7 から 2 ずつ引いて 2 未満になった値 1 を出力します。<code>let parity;</code> のように初期値なしで宣言した <code>mut</code> でない変数には、あとから1度だけ代入できます。コンパイラはこの「1度だけ」を、条件の値を計算せずに、制御が流れうるすべての経路について確かめます。代入より前に読む経路があれば未初期化の使用(E0381)、2度目の代入に届く経路があれば不変の変数への再代入(E0384)としてエラーにします。
+      </p>
+      <p>
+        代入は <code>loop</code> の中にありますが、<code>parity = i;</code> の直後は必ず <code>break</code> でループを出ます。代入を通った経路はループの先頭へ戻らないので、2度目の代入に届く経路はありません。ループの先頭へ戻るのは <code>if</code> の条件が偽だった経路だけで、そこでは <code>parity</code> はまだ代入されていません。そして <code>loop</code> を抜ける方法は <code>break</code> しかないので、<code>println!</code> に届く経路は、どれも代入を1度だけ通っています。
+      </p>
+      <p>
+        2つの規則のどちらかだけで考えると、どちらもコンパイルエラーと答えてしまいます。「ループの中で不変の変数に代入すると2度目がありうる」とだけ考えると E0384、「ループが1度も代入せずに終わるかもしれない」とだけ考えると E0381 です。前者は代入の直後に <code>break</code> があることを、後者は <code>loop</code> が <code>while</code> と違って条件で終わらないことを見落としています。コンパイラは値を見ないので、<code>break</code> を代入から離して別の <code>if i &lt; 2</code> に移すと、同じ条件でも両方のエラーになります。
+      </p>
+      <p>
+        どの経路でも代入がちょうど1度という形は、変数への代入を1度に限ったプログラムの表し方<sup class="fn-ref">1</sup>と同じ考え方です。Rust は <code>mut</code> を付けない変数に、この形をコンパイル時に強制しています。
+      </p>
+      <ol class="footnotes">
+        <li>静的単一代入形式(static single assignment form、SSA形式)と呼びます。コンパイラが最適化のために、どの変数にも代入が1度しかないようプログラムを書き換えた形です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
