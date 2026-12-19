@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="夏時間が終わる夜のログを、現地時刻と時差の組から起きた順に並べるつもりのコード。時計が1時間戻ると同じ現地時刻が2回現れ、現地時刻の順は起きた順と食い違う。2026-12-20のC++ DEBUG。">
+<title>戻る1時間のログの並び</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-20">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-20" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-20",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-20",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "戻る1時間のログの並び" },
+      "keywords": "time-zone, date-time, sorting",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "夏時間が終わる夜のログを、現地時刻と時差の組から起きた順に並べるつもりのコード。時計が1時間戻ると同じ現地時刻が2回現れ、現地時刻の順は起きた順と食い違う。2026-12-20のC++ DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-20">C23</a>
+  <a href="/cpp/debug/2026-12-20" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-20">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-20">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-20">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-20">READ</a>
+  <a href="/cpp/write/2026-12-20">WRITE</a>
+  <a href="/cpp/debug/2026-12-20" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="戻る1時間のログの並び"
+  data-tags="time-zone date-time sorting"
+  data-concepts="夏時間の終わり, 二度現れる時刻, 現地時刻で並べる, ログの時系列, daylight saving time, ambiguous local time, sort by UTC, std::ranges::sort projection"
+  data-level="hedgehog"
+>
+  <h2>2026-12-20</h2>
+  <div class="code-frame">
+    <p class="code-filename">log_order.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;algorithm&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Log</span> {</span>
+<span class="code-line">    <span class="ty">int</span> local;</span>
+<span class="code-line">    <span class="ty">int</span> offset;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">Log</span>&gt; logs{</span>
+<span class="code-line">        {<span class="nu">90</span>, -<span class="nu">240</span>}, {<span class="nu">75</span>, -<span class="nu">300</span>}, {<span class="nu">80</span>, -<span class="nu">240</span>}};</span>
+<span class="code-line">    std::ranges::<span class="fn">sort</span>(logs, {}, &amp;<span class="ty">Log</span>::local);</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="kw">const</span> <span class="ty">Log</span>&amp; l : logs)</span>
+<span class="code-line">        std::cout &lt;&lt; l.local &lt;&lt; <span class="st">' '</span>;</span>
+<span class="code-line">    std::cout &lt;&lt; <span class="st">'\n'</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Log</code> は、夏時間が終わって時計が1時間戻る夜に記録したログで、<code>local</code> は現地時刻(その日の0時からの分)、<code>offset</code> はそのときの時差(現地時刻 − UTC、分)です。<code>main</code> は3件のログを起きた順に並べ、現地時刻を出力するつもりです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>75 80 90 </code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>80 90 75 </code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del">std::ranges::<span class="fn">sort</span>(<span class="chg">logs, {}, &amp;<span class="ty">Log</span>::local);</span></span>
+</code></pre>
+      <p>
+        射影に <code>&amp;Log::local</code> を渡しているので、ログは現地時刻の小さい順に並びます。時計が1時間戻る夜は、現地の 1 時台が2回現れます。<code>{75, -300}</code> は時計が戻った後の 1:15 で、UTC に直すと 75 + 300 = 375 分(6:15)です。<code>{90, -240}</code> と <code>{80, -240}</code> は戻る前の 1:30 と 1:20 で、UTC では 330 分(5:30)と 320 分(5:20)になります。いちばん後に起きた 1:15 が、現地時刻だけで比べると先頭に来てしまいます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> log <var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(log <var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> はログの件数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">std::ranges::<span class="fn">sort</span>(</span>
+<span class="code-line ins">    logs, {}, [](<span class="kw">const</span> <span class="ty">Log</span>&amp; l) {</span>
+<span class="code-line ins">        <span class="kw">return</span> l.local - l.offset;</span>
+<span class="code-line ins">    });</span>
+</code></pre>
+      <p>
+        <code>local - offset</code> は UTC の時刻で、時計を戻しても後戻りしないので、この値で並べれば起きた順になります。3件は UTC で 320、330、375 分なので、現地時刻は 80、90、75 の順に出ます。現地時刻は1日に2回同じ値を取ることも、一度も取らないこともあるので、時刻の前後を比べるときは UTC に直してから比べます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

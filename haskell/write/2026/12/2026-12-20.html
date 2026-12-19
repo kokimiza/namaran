@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="両隣より大きい要素を順に返す関数を書く。両端の欠けた隣を番兵で埋めて式を1つにまとめ、どの Int とも衝突しない番兵として Nothing を使う。2026-12-20のHaskell WRITE。">
+<title>端も同じ式で山を探す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-20">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-20" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-20",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-20",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "端も同じ式で山を探す" },
+      "keywords": "sentinel, maybe, list-comprehension, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "両隣より大きい要素を順に返す関数を書く。両端の欠けた隣を番兵で埋めて式を1つにまとめ、どの Int とも衝突しない番兵として Nothing を使う。2026-12-20のHaskell WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-20">C23</a>
+  <a href="/cpp/write/2026-12-20">C++26</a>
+  <a href="/rust/write/2026-12-20">Rust 2024</a>
+  <a href="/haskell/write/2026-12-20" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-20">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-20">READ</a>
+  <a href="/haskell/write/2026-12-20" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-20">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="端も同じ式で山を探す"
+  data-tags="sentinel maybe list-comprehension list"
+  data-concepts="番兵, 極大値, Maybe の順序, Nothing は最小, zip3, 両端の扱い, local maximum, sentinel value, Ord Maybe"
+  data-level="bison"
+>
+  <h2>2026-12-20</h2>
+  <div class="code-frame">
+    <p class="code-filename">Peaks.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">peaks</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    リストの要素のうち、隣にある要素のどれよりも大きいものを、元の順に並べて返す <code>peaks</code> を書いてください。先頭と末尾の要素は片側の隣とだけ比べ、要素が1つなら隣が無いのでその要素を返します。等しい隣があれば、その要素は大きいとは言えません。要素は <code>Int</code> のどの値でもかまいません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>peaks [1, 3, 2, 5]</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>[3,5]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>peaks [4, 4, 1]</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>[]</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>peaks [-7]</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>[-7]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> はリストの要素の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">peaks</span> <span class="op">::</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line ins"><span class="fn">peaks</span> xs =</span>
+<span class="code-line ins">  [ x</span>
+<span class="code-line ins">  | (l, x, r) <span class="op">&lt;-</span></span>
+<span class="code-line ins">      zip3</span>
+<span class="code-line ins">        (<span class="ty">Nothing</span> : ys)</span>
+<span class="code-line ins">        xs</span>
+<span class="code-line ins">        (drop <span class="nu">1</span> ys ++ [<span class="ty">Nothing</span>])</span>
+<span class="code-line ins">  , <span class="ty">Just</span> x &gt; l</span>
+<span class="code-line ins">  , <span class="ty">Just</span> x &gt; r</span>
+<span class="code-line ins">  ]</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  ys = map <span class="ty">Just</span> xs</span>
+</code></pre>
+      </div>
+      <p>
+        各要素を左右の隣と組にするには、リストを1つずらしたものと <code>zip3</code> で並べます。右に1つずらした <code>Nothing : ys</code> は各要素の左隣を、<code>drop 1 ys</code> は右隣を並べたもので、先頭の左隣と末尾の右隣が欠けます。その欠けた場所に置いた <code>Nothing</code> が番兵で、これで両端の要素も途中の要素と同じ <code>Just x &gt; l</code> と <code>Just x &gt; r</code> で判定できます。3つのリストの長さは <code>n</code> + 1、<code>n</code>、<code>n</code> で、<code>zip3</code> は短いものに合わせて止まるので、組はちょうど <code>n</code> 個です。
+      </p>
+      <p>
+        番兵に要るのは、どの要素よりも小さいことです。<code>minBound</code> を番兵にすると、要素が <code>minBound</code> のときに番兵と等しくなり、<code>peaks [minBound]</code> が空になってしまいます。要素は <code>Int</code> のどの値でもよいので、<code>Int</code> の中に番兵の席はありません。そこで要素を <code>Just</code> で包み、番兵を <code>Nothing</code> にします。<code>Maybe</code> の <code>Ord</code> は <code>Nothing</code> をどの <code>Just</code> よりも小さいと決めているので、<code>Just x &gt; Nothing</code> はどの <code>x</code> でも真になり、隣と比べるときは <code>Just x &gt; Just y</code> が <code>x &gt; y</code> と同じ結果を返します。
+      </p>
+      <p>
+        入力例 1 の組は <code>(Nothing, 1, Just 3)</code>、<code>(Just 1, 3, Just 2)</code>、<code>(Just 3, 2, Just 5)</code>、<code>(Just 2, 5, Nothing)</code> で、両隣より大きいのは 3 と 5 です。入力例 2 の先頭の 4 は右隣の 4 と等しいので外れます。空のリストでは組が1つもできず、空を返します。どの部分も先頭から順に作るので、無限のリストを渡しても、<code>take</code> で取った分だけ答えが出ます。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。両端を場合分けして再帰で書いても、同じ結果になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

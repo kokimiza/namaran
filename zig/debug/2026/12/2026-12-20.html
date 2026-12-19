@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="comptime の型引数から作った固定長スタックの型を undefined で初期化し、1つ積もうとすると範囲外アクセスで止まる。フィールドに書いた既定値がどの初期化で使われるかを直す。2026-12-20のZig DEBUG。">
+<title>既定値の入らない初期化</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-20">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-20" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-20",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-20",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "既定値の入らない初期化" },
+      "keywords": "comptime, default, initialization, panic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "comptime の型引数から作った固定長スタックの型を undefined で初期化し、1つ積もうとすると範囲外アクセスで止まる。フィールドに書いた既定値がどの初期化で使われるかを直す。2026-12-20のZig DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-20">C23</a>
+  <a href="/cpp/debug/2026-12-20">C++26</a>
+  <a href="/rust/debug/2026-12-20">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-20">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-20" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-20">READ</a>
+  <a href="/zig/write/2026-12-20">WRITE</a>
+  <a href="/zig/debug/2026-12-20" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="既定値の入らない初期化"
+  data-tags="comptime default initialization panic"
+  data-concepts="フィールドの既定値, undefined での初期化, .{} での初期化, 型を返す関数, default field value, undefined initialization, index out of bounds"
+  data-level="peacock"
+>
+  <h2>2026-12-20</h2>
+  <div class="code-frame">
+    <p class="code-filename">stack.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">Stack</span>(<span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>) <span class="ty">type</span> {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="kw">struct</span> {</span>
+<span class="code-line">        items: [<span class="nu">4</span>]<span class="ty">T</span> = <span class="nu">undefined</span>,</span>
+<span class="code-line">        len: <span class="ty">usize</span> = <span class="nu">0</span>,</span>
+<span class="code-line">    };</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">var</span> s: <span class="ty">Stack</span>(<span class="ty">u8</span>) = <span class="nu">undefined</span>;</span>
+<span class="code-line">    s.items[s.len] = <span class="nu">7</span>;</span>
+<span class="code-line">    s.len += <span class="nu">1</span>;</span>
+<span class="code-line">    <span class="kw">const</span> out = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = out.<span class="fn">writer</span>(init.io, &amp;.{});</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{s.len});</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Stack</code> は、型 <code>T</code> の要素を4つまで積めるスタックの型を返す関数です。<code>main</code> は空のスタックを作って 7 を1つ積み、積んだ個数を出力するつもりです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（index out of bounds のパニックで止まり、何も出力しない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="kw">var</span> s: <span class="ty">Stack</span>(<span class="ty">u8</span>) = <span class="chg"><span class="nu">undefined</span></span>;</span>
+</code></pre>
+      <p>
+        <code>len: usize = 0</code> の <code>= 0</code> はフィールドの既定値(default field value)で、struct のリテラルでそのフィールドを書かなかったときに使われます。<code>= undefined</code> はリテラルではないので、既定値は使われず、<code>s</code> 全体の中身が決まらないままになります。Debug ビルドでは決まっていないメモリを 0xaa のバイトで埋めるので、<code>s.len</code> は 0 ではなく 0xaaaaaaaaaaaaaaaa という大きな数です。次の行の <code>s.items[s.len]</code> は長さ4の配列をこの位置で読み書きしようとし、実行時の範囲検査が <code>index out of bounds</code> のパニックで止めます。<sup class="fn-ref">1</sup>
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">var</span> s: <span class="ty">Stack</span>(<span class="ty">u8</span>) = <span class="chg">.{}</span>;</span>
+</code></pre>
+      <p>
+        <code>.{}</code> は、フィールドを1つも書かない struct のリテラルです。型は左の <code>Stack(u8)</code> から決まり、書かなかった <code>items</code> と <code>len</code> にはどちらも既定値が入ります。<code>len</code> が 0 から始まるので、7 は <code>items[0]</code> に入り、<code>len</code> は 1 になります。<code>items</code> の既定値は <code>undefined</code> のままですが、<code>len</code> より前の要素しか読まないので問題になりません。
+      </p>
+      <ol class="footnotes">
+        <li>0xaa で埋めるのは、決まっていない値を使ったことに気付きやすくするための Debug ビルドの振る舞いです。ReleaseFast ビルドでは埋めず、範囲検査もしないので、<code>s.len</code> に残っていた値しだいで、パニックせずにほかのメモリを壊すこともあります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

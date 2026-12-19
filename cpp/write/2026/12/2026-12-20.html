@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="時差が1回だけ切り替わる地域で、現地時刻に当たる UTC の時刻をすべて返す関数を書く。夏時間の始まりに飛ばされて存在しない時刻は0個、終わりに二度現れる時刻は2個になる。2026-12-20のC++ WRITE。">
+<title>現地時刻をUTCに戻す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-20">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-20" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-20",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-20",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "現地時刻をUTCに戻す" },
+      "keywords": "time-zone, date-time, vector",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "時差が1回だけ切り替わる地域で、現地時刻に当たる UTC の時刻をすべて返す関数を書く。夏時間の始まりに飛ばされて存在しない時刻は0個、終わりに二度現れる時刻は2個になる。2026-12-20のC++ WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-20">C23</a>
+  <a href="/cpp/write/2026-12-20" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-20">Rust 2024</a>
+  <a href="/haskell/write/2026-12-20">Haskell 2010</a>
+  <a href="/zig/write/2026-12-20">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-20">READ</a>
+  <a href="/cpp/write/2026-12-20" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-20">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="現地時刻をUTCに戻す"
+  data-tags="time-zone date-time vector"
+  data-concepts="夏時間, 存在しない時刻, 二度現れる時刻, 現地時刻から UTC, daylight saving time, nonexistent local time, ambiguous local time, UTC offset"
+  data-level="hedgehog"
+>
+  <h2>2026-12-20</h2>
+  <div class="code-frame">
+    <p class="code-filename">to_utc.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Rule</span> {</span>
+<span class="code-line">    <span class="ty">long</span> at;</span>
+<span class="code-line">    <span class="ty">int</span> before;</span>
+<span class="code-line">    <span class="ty">int</span> after;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">vector</span>&lt;<span class="ty">long</span>&gt; <span class="fn">to_utc</span>(<span class="kw">const</span> <span class="ty">Rule</span>&amp; r,</span>
+<span class="code-line">                         <span class="ty">long</span> local) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    時刻はすべて、ある基準からの分単位の整数で表し、現地時刻は UTC の時刻に時差を足したものとします。<code>Rule</code> の地域では、UTC の時刻が <code>at</code> より前なら時差は <code>before</code> 分、<code>at</code> 以後なら <code>after</code> 分です。現地時刻 <code>local</code> になる UTC の時刻をすべて、小さい順に並べた <code>std::vector</code> で返す <code>to_utc</code> を書いてください。そうなる UTC の時刻が1つも無ければ空の <code>std::vector</code> を返します。<code>before</code> と <code>after</code> の差は1日より小さく、計算は <code>long</code> に収まるものとします。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>to_utc({600, 540, 600}, 1130)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>{590}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>to_utc({600, 540, 600}, 1150)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>{}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>to_utc({600, 600, 540}, 1150)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>{550, 610}</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Rule</span> {</span>
+<span class="code-line">    <span class="ty">long</span> at;</span>
+<span class="code-line">    <span class="ty">int</span> before;</span>
+<span class="code-line">    <span class="ty">int</span> after;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">vector</span>&lt;<span class="ty">long</span>&gt; <span class="fn">to_utc</span>(<span class="kw">const</span> <span class="ty">Rule</span>&amp; r,</span>
+<span class="code-line">                         <span class="ty">long</span> local) {</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;<span class="ty">long</span>&gt; found;</span>
+<span class="code-line ins">    <span class="kw">if</span> (local - r.before &lt; r.at) {</span>
+<span class="code-line ins">        found.<span class="fn">push_back</span>(local - r.before);</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">if</span> (local - r.after &gt;= r.at) {</span>
+<span class="code-line ins">        found.<span class="fn">push_back</span>(local - r.after);</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> found;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        時差は <code>before</code> と <code>after</code> の2通りしかないので、答えの候補も2つです。時差が <code>before</code> だと仮定すると UTC は <code>local - r.before</code> になり、この時刻が本当に <code>before</code> の期間(<code>at</code> より前)にあるときだけ答えになります。<code>after</code> についても同じく、<code>local - r.after</code> が <code>at</code> 以後にあるかを確かめます。前者は <code>at</code> より小さく、後者は <code>at</code> 以上なので、この順に入れれば小さい順に並びます。
+      </p>
+      <p>
+        入力例 1 と 2 の地域は、UTC 600 分で時差が 540 分から 600 分に増え、時計が1時間進みます。切り替わる直前の現地時刻は 1140 分、直後は 1200 分で、その間の現地時刻は現れません。1130 分は <code>before</code> の候補 590 分だけが <code>at</code> より前にあります。1150 分では、<code>before</code> の候補 610 分は <code>at</code> 以後、<code>after</code> の候補 550 分は <code>at</code> より前で、どちらも外れて空になります。入力例 3 は逆に時差が 60 分減る地域で、現地時刻の 1140 分から 1200 分の手前までが2回現れます。1150 分の候補 550 分と 610 分は、どちらもそれぞれの期間に入るので、2つとも返します。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。C++20 の <code>&lt;chrono&gt;</code> では、タイムゾーンのデータベースを使う <code>std::chrono::zoned_time</code> がこの判定を行い、存在しない時刻と二度現れる時刻をどう扱うかを <code>std::chrono::choose</code> で選べます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

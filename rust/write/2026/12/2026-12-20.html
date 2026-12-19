@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="文字列の配列から qty= で始まり、続きが u32 として読める行だけを選んで数を合計する関数を書く。読めない行を let-else と continue で飛ばし、束縛を後ろの文で使う。2026-12-20のRust WRITE。">
+<title>qty=の行だけを足す</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-20">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-20" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-20",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-20",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "qty=の行だけを足す" },
+      "keywords": "let-else, pattern-matching, parsing, string",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "文字列の配列から qty= で始まり、続きが u32 として読める行だけを選んで数を合計する関数を書く。読めない行を let-else と continue で飛ばし、束縛を後ろの文で使う。2026-12-20のRust WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-20">C23</a>
+  <a href="/cpp/write/2026-12-20">C++26</a>
+  <a href="/rust/write/2026-12-20" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-20">Haskell 2010</a>
+  <a href="/zig/write/2026-12-20">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-20">READ</a>
+  <a href="/rust/write/2026-12-20" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-20">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="qty=の行だけを足す"
+  data-tags="let-else pattern-matching parsing string"
+  data-concepts="let-else と continue, 発散する else, 早期に次の行へ, strip_prefix, parse, let else continue, diverging else block"
+  data-level="hedgehog"
+>
+  <h2>2026-12-20</h2>
+  <div class="code-frame">
+    <p class="code-filename">qty_total.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">total</span>(lines: &amp;[&amp;<span class="ty">str</span>]) -&gt; <span class="ty">u32</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>lines</code> のうち、<code>qty=</code> で始まり、その後ろの残り全体が <code>u32</code> として読める行だけを選び、読んだ数の合計を返す <code>total</code> を書いてください。それ以外の行は無視します。当てはまる行が無ければ 0 を返します。合計は <code>u32</code> に収まるものとします。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>total(&amp;["qty=3", "note", "qty=x", "qty=4"])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>total(&amp;["qty=-1", "qty= 2", "qty=10"])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>10</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>total(&amp;[])</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>lines</code> の全行の文字数の合計</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">total</span>(lines: &amp;[&amp;<span class="ty">str</span>]) -&gt; <span class="ty">u32</span> {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> sum = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> line <span class="kw">in</span> lines {</span>
+<span class="code-line ins">        <span class="kw">let</span> <span class="fn">Some</span>(q) =</span>
+<span class="code-line ins">            line.<span class="fn">strip_prefix</span>(<span class="st">"qty="</span>)</span>
+<span class="code-line ins">        <span class="kw">else</span> {</span>
+<span class="code-line ins">            <span class="kw">continue</span>;</span>
+<span class="code-line ins">        };</span>
+<span class="code-line ins">        <span class="kw">let</span> <span class="fn">Ok</span>(n) = q.<span class="fn">parse</span>::&lt;<span class="ty">u32</span>&gt;() <span class="kw">else</span> {</span>
+<span class="code-line ins">            <span class="kw">continue</span>;</span>
+<span class="code-line ins">        };</span>
+<span class="code-line ins">        sum += n;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    sum</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        1行ごとに、条件を2つ順に確かめます。<code>strip_prefix("qty=")</code> は、行が <code>qty=</code> で始まれば残りを <code>Some</code> で、始まらなければ <code>None</code> を返します。<code>let Some(q) = ... else { continue; };</code> は、<code>Some</code> なら中身を <code>q</code> に束縛して次の文へ進み、<code>None</code> なら <code>else</code> の <code>continue</code> で次の行へ移ります。2つ目の <code>let Ok(n) = q.parse::&lt;u32&gt;() else { continue; };</code> も同じ形で、読めなかった行を飛ばします。<code>else</code> のブロックは <code>continue</code>、<code>return</code>、<code>break</code>、<code>panic!</code> のように、その先へ進まない形で終わらなければコンパイルできません。そのおかげで、<code>let</code> の後ろでは <code>q</code> と <code>n</code> が必ず値を持っていて、<code>sum += n;</code> は字下げを深くせずに書けます。
+      </p>
+      <p>
+        入力例 1 では、<code>"note"</code> が1つ目の <code>let</code>-<code>else</code> で、<code>"qty=x"</code> が2つ目で飛ばされ、3 + 4 = 7 です。入力例 2 の <code>"-1"</code> は負の数なので <code>u32</code> として読めず、<code>" 2"</code> は先頭の空白のせいで読めないので、残る 10 だけが合計になります。<code>lines</code> が空ならループが回らず、0 のままです。合計が <code>u32</code> に収まるという条件があるので、<code>sum += n</code> があふれることはありません。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<code>lines.iter().filter_map(|l| l.strip_prefix("qty=")?.parse::&lt;u32&gt;().ok()).sum()</code> のように、<code>?</code> と <code>filter_map</code> で1つの式にまとめる書き方もあります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

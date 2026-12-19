@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="区間ごとに燃料を減らし、足りなければ満タンにして回数を数えるつもりの関数が、給油を一度も数えない。let-else で書いた行が何をしているかを、出力 Some(0) から逆にたどって見つける。2026-12-20のRust DEBUG。">
+<title>減らない残りの燃料</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-20">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-20" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-20",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-20",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "減らない残りの燃料" },
+      "keywords": "let-else, shadowing, scope, checked-arithmetic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "区間ごとに燃料を減らし、足りなければ満タンにして回数を数えるつもりの関数が、給油を一度も数えない。let-else で書いた行が何をしているかを、出力 Some(0) から逆にたどって見つける。2026-12-20のRust DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-20">C23</a>
+  <a href="/cpp/debug/2026-12-20">C++26</a>
+  <a href="/rust/debug/2026-12-20" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-20">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-20">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-20">READ</a>
+  <a href="/rust/write/2026-12-20">WRITE</a>
+  <a href="/rust/debug/2026-12-20" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="減らない残りの燃料"
+  data-tags="let-else shadowing scope checked-arithmetic"
+  data-concepts="let-else の束縛, シャドーイング, ループ本体のスコープ, 代入と新しい束縛, let else shadowing, binding vs assignment, checked_sub"
+  data-level="whale"
+>
+  <h2>2026-12-20</h2>
+  <div class="code-frame">
+    <p class="code-filename">refills.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">refills</span>(</span>
+<span class="code-line">    legs: &amp;[<span class="ty">u32</span>],</span>
+<span class="code-line">    tank: <span class="ty">u32</span>,</span>
+<span class="code-line">) -&gt; <span class="ty">Option</span>&lt;<span class="ty">usize</span>&gt; {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> left = tank;</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> count = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> &amp;d <span class="kw">in</span> legs {</span>
+<span class="code-line">        <span class="kw">if</span> d &gt; left {</span>
+<span class="code-line">            left = tank;</span>
+<span class="code-line">            count += <span class="nu">1</span>;</span>
+<span class="code-line">        }</span>
+<span class="code-line">        <span class="kw">let</span> <span class="fn">Some</span>(left) = left.<span class="fn">checked_sub</span>(d)</span>
+<span class="code-line">        <span class="kw">else</span> {</span>
+<span class="code-line">            <span class="kw">return</span> <span class="ty">None</span>;</span>
+<span class="code-line">        };</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="fn">Some</span>(count)</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>refills</code> は、満タンで <code>tank</code> の燃料を積める車が <code>legs</code> の区間を順に走るとき、満タンにし直す回数を返すつもりの関数です。各区間の前に、残りの燃料がその区間の燃料 <code>d</code> より少なければ満タンにして1回と数え、区間を走ると残りが <code>d</code> だけ減ります。満タンでも走れない区間があれば <code>None</code> を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>refills(&amp;[3, 3, 3], 5)</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>Some(0)</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>Some(2)</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="chg"><span class="kw">let</span> <span class="fn">Some</span>(</span>left<span class="chg">)</span> = left.<span class="fn">checked_sub</span>(d)</span>
+<span class="code-line del"><span class="kw">else</span> {</span>
+<span class="code-line del">    <span class="kw">return</span> <span class="ty">None</span>;</span>
+<span class="code-line del">};</span>
+</code></pre>
+      <p>
+        出力から逆にたどります。<code>count</code> が増えるのは <code>d &gt; left</code> のときだけで、<code>d</code> はどれも 3 です。0 回ということは、3 区間のどの前でも <code>left</code> が 3 以上だったことになります。最初の 5 から 3 を引けば 2 になるはずなので、<code>left</code> は一度も減っていません。燃料を減らしているはずの行は <code>let Some(left) = left.checked_sub(d) else { ... };</code> ですが、これは <code>let</code> 文なので、外の <code>left</code> に代入するのではなく、同じ名前の新しい変数 <code>left</code> を作ります。新しい <code>left</code> の有効範囲は <code>for</code> の本体の終わりまでで、そこでは一度も使われずに消えます。次の区間の <code>if d &gt; left</code> が見るのは外の <code>left</code> で、値は <code>tank</code> の 5 から変わっていません。<sup class="fn-ref">1</sup>
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>legs</code> の区間の数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">left = left.<span class="fn">checked_sub</span>(d)<span class="chg">?;</span></span>
+</code></pre>
+      <p>
+        <code>let</code> をやめて外の <code>left</code> に代入すれば、減った燃料が次の区間に持ち越されます。<code>checked_sub</code> が <code>None</code> を返すのは、満タンにした直後でも <code>d</code> が <code>tank</code> より大きいときだけで、そのとき <code>?</code> が関数から <code>None</code> を返します。入力例では残りが 5 → 2 と減り、2 区間目と 3 区間目の前で 2 &lt; 3 となって満タンにするので、<code>Some(2)</code> です。<code>let</code>-<code>else</code> のまま直すなら、<code>let Some(rest) = ... else { return None; };</code> と別の名前で受けて <code>left = rest;</code> と代入します。<code>count</code> は区間の数を超えないので、<code>usize</code> があふれることはありません。
+      </p>
+      <ol class="footnotes">
+        <li>コンパイラは、内側の <code>left</code> が使われていないことを <code>unused variable</code> の警告で知らせます。<code>if let</code> や <code>match</code> の腕で作る束縛が外の変数を隠すのも、同じ規則です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

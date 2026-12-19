@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="0 から n-1 の整数に対する比較関数 lt が、反射しない・どの2つも一方だけが小さい・推移する、の3つを満たすかを、lt の呼び出し n² 回程度で確かめる関数を書く。三つ組をどう数えるかが鍵になる。2026-12-20のC WRITE。">
+<title>推移律をn²回で確かめる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-20">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-20" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-20",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-20",
+      "datePublished": "2026-12-20",
+      "dateModified": "2026-12-20",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "推移律をn²回で確かめる" },
+      "keywords": "property-based-testing, comparison, combinatorics, strict-weak-ordering, function-pointer",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "0 から n-1 の整数に対する比較関数 lt が、反射しない・どの2つも一方だけが小さい・推移する、の3つを満たすかを、lt の呼び出し n² 回程度で確かめる関数を書く。三つ組をどう数えるかが鍵になる。2026-12-20のC WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-20" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-20">C++26</a>
+  <a href="/rust/write/2026-12-20">Rust 2024</a>
+  <a href="/haskell/write/2026-12-20">Haskell 2010</a>
+  <a href="/zig/write/2026-12-20">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-20">READ</a>
+  <a href="/c/write/2026-12-20" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-20">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="推移律をn²回で確かめる"
+  data-tags="property-based-testing comparison combinatorics strict-weak-ordering function-pointer"
+  data-concepts="順序の性質の全数検査, 推移律, 比較関数の検証, 三つ組の数え上げ, transitivity check, comparator validation, exhaustive property test"
+  data-level="whale"
+>
+  <h2>2026-12-20</h2>
+  <div class="code-frame">
+    <p class="code-filename">strict_order.c</p>
+    <pre class="code"><code><span class="code-line"><span class="ty">bool</span> <span class="fn">is_strict_order</span>(<span class="ty">int</span> n,</span>
+<span class="code-line">                     <span class="ty">bool</span> (*lt)(<span class="ty">int</span>, <span class="ty">int</span>)) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    0 以上 <code>n</code> 未満の整数を比べる関数 <code>lt</code> が次の3つをすべて満たすとき <code>true</code>、1つでも破るとき <code>false</code> を返す <code>is_strict_order</code> を書いてください。(1) どの <code>a</code> でも <code>lt(a, a)</code> は偽。(2) 異なる <code>a</code>、<code>b</code> では <code>lt(a, b)</code> と <code>lt(b, a)</code> のちょうど一方が真。(3) <code>lt(a, b)</code> と <code>lt(b, c)</code> が真なら <code>lt(a, c)</code> も真。<code>n</code> は 0 以上 100000 以下で、<code>n</code> が 0 なら <code>true</code> です。<code>lt</code> は同じ引数にいつも同じ値を返しますが、呼び出しは重いので、呼ぶ回数を <code>n</code><sup>2</sup> に比例する程度に抑えてください。例では <code>lt</code> を <code>lt(a, b) = 式</code> の形で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>n = 4, lt(a, b) = a &gt; b</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>true</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>n = 3, lt(a, b) = b == (a + 1) % 3</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>false</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>n = 0, lt(a, b) = false</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>true</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var><sup>2</sup>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は比べる整数の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="ty">bool</span> <span class="fn">is_strict_order</span>(<span class="ty">int</span> n,</span>
+<span class="code-line">                     <span class="ty">bool</span> (*lt)(<span class="ty">int</span>, <span class="ty">int</span>)) {</span>
+<span class="code-line ins">    <span class="ty">long</span> <span class="ty">long</span> tops = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">int</span> a = <span class="nu">0</span>; a &lt; n; a++) {</span>
+<span class="code-line ins">        <span class="kw">if</span> (<span class="fn">lt</span>(a, a)) {</span>
+<span class="code-line ins">            <span class="kw">return</span> <span class="nu">false</span>;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">        <span class="ty">long</span> <span class="ty">long</span> below = <span class="nu">0</span>;</span>
+<span class="code-line ins">        <span class="kw">for</span> (<span class="ty">int</span> b = <span class="nu">0</span>; b &lt; n; b++) {</span>
+<span class="code-line ins">            <span class="kw">if</span> (b != a &amp;&amp;</span>
+<span class="code-line ins">                <span class="fn">lt</span>(a, b) == <span class="fn">lt</span>(b, a)) {</span>
+<span class="code-line ins">                <span class="kw">return</span> <span class="nu">false</span>;</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">            below += <span class="fn">lt</span>(b, a);</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">        tops += below * (below - <span class="nu">1</span>) / <span class="nu">2</span>;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="ty">long</span> <span class="ty">long</span> m = n;</span>
+<span class="code-line ins">    <span class="kw">return</span> tops == m * (m - <span class="nu">1</span>) * (m - <span class="nu">2</span>) / <span class="nu">6</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        (1) と (2) は1つか2つの値についての条件なので、すべての <code>a</code> と、すべての組 <code>a</code>、<code>b</code> を調べても呼び出しは <code>n</code><sup>2</sup> に比例する回数で済みます。手間がかかるのは (3) で、3つの値の組をすべて試すと <code>n</code><sup>3</sup> 回になります。参考実装は、(1) と (2) が成り立つと分かった上で、(3) を組の数え上げに置き換えています。
+      </p>
+      <p>
+        異なる3つの値 <code>{a, b, c}</code> を考えます。(2) により、3つのペアそれぞれでどちらが小さいかが決まり、組の形は2通りしかありません。1つは「ある1つが残り2つより大きい」形で、このとき (3) はこの組の中で成り立っています。もう1つは a &lt; b &lt; c &lt; a のように一回りする形で、(3) を破ります。前者では残り2つより大きい値がちょうど1つあり、後者には1つもありません。そこで値 <code>a</code> ごとに、<code>lt(b, a)</code> が真になる <code>b</code> の個数 <code>below</code> を数えます。<code>a</code> が残り2つより大きい組は、その <code>below</code> 個から2つ選ぶ数 <code>below</code>C<sub>2</sub> だけあります。これをすべての <code>a</code> で足した <code>tops</code> は、前者の形の組の個数そのものです。(3) が成り立つのはすべての組が前者の形のときなので、確かめることは <code>tops</code> が3つの値の組の総数 <code>n</code>C<sub>3</sub> に等しいかどうかだけになります。
+      </p>
+      <p>
+        入力例 2 では、どの値も <code>lt(b, a)</code> が真になる <code>b</code> を1つだけ持つので、<code>tops</code> は 0 です。<code>n</code>C<sub>3</sub> = 1 と合わず、<code>false</code> になります。入力例 1 の <code>below</code> は 0, 1, 2, 3 で、<code>tops</code> = 0 + 0 + 1 + 3 = 4 が <code>4</code>C<sub>3</sub> = 4 に一致します。<code>n</code> が 0、1、2 なら3つの組が無いので、両辺とも 0 です。<code>n</code> が 100000 のとき <code>n</code>(<code>n</code> − 1)(<code>n</code> − 2) は約 10<sup>15</sup> で、<code>long long</code> に収まります。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。<code>below</code> の値が 0 から <code>n</code> − 1 まで1つずつ現れるかを調べる方法や、<code>lt</code> で並べ替えてから全ペアが並び順と合うかを確かめる方法も、呼び出しは <code>n</code><sup>2</sup> に比例する回数で済みます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
