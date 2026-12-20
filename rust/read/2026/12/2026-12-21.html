@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Arc&lt;Mutex&lt;T&gt;&gt; を持ったスレッドが、ロックを握ったままパニックしたら、その Mutex はどうなるのか。join した後の lock() が返すものを読みます。">
+<title>ロックしたまま落ちた</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "ロックしたまま落ちた" },
+      "keywords": "mutex, panic, thread",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Arc<Mutex<T>> を持ったスレッドが、ロックを握ったままパニックしたら、その Mutex はどうなるのか。join した後の lock() が返すものを読みます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-21">C23</a>
+  <a href="/cpp/read/2026-12-21">C++26</a>
+  <a href="/rust/read/2026-12-21" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-21">Haskell 2010</a>
+  <a href="/zig/read/2026-12-21">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-21" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-21">WRITE</a>
+  <a href="/rust/debug/2026-12-21">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="ロックしたまま落ちた"
+  data-tags="mutex panic thread"
+  data-concepts="Mutex の毒化, PoisonError, ロック中のパニック, Arc&lt;Mutex&gt;, mutex poisoning, lock poisoned, thread panic"
+  data-level="peacock"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">poison.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::sync::{<span class="ty">Arc</span>, <span class="ty">Mutex</span>};</span>
+<span class="code-line"><span class="kw">use</span> std::thread;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> m = <span class="ty">Arc</span>::<span class="fn">new</span>(<span class="ty">Mutex</span>::<span class="fn">new</span>(<span class="nu">0</span>));</span>
+<span class="code-line">    <span class="kw">let</span> m2 = <span class="ty">Arc</span>::<span class="fn">clone</span>(&amp;m);</span>
+<span class="code-line">    <span class="kw">let</span> _ = thread::<span class="fn">spawn</span>(<span class="kw">move</span> || {</span>
+<span class="code-line">        <span class="kw">let</span> <span class="kw">mut</span> g = m2.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span>
+<span class="code-line">        *g += <span class="nu">1</span>;</span>
+<span class="code-line">        <span class="mc">panic!</span>(<span class="st">"oops"</span>);</span>
+<span class="code-line">    })</span>
+<span class="code-line">    .<span class="fn">join</span>();</span>
+<span class="code-line">    <span class="kw">match</span> m.<span class="fn">lock</span>() {</span>
+<span class="code-line">        <span class="fn">Ok</span>(g) =&gt; <span class="mc">println!</span>(<span class="st">"{}"</span>, *g),</span>
+<span class="code-line">        <span class="fn">Err</span>(_) =&gt; <span class="mc">println!</span>(<span class="st">"poisoned"</span>),</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>poisoned
+</samp></pre>
+      </div>
+      <p>
+        生成したスレッドは <code>m2.lock()</code> でロックを取り、ガード <code>g</code> を持ったまま <code>panic!</code> に着きます。パニックはスレッドの関数を巻き戻しながら <code>g</code> を捨てるので、ロックはそこで外れます。ただし <code>MutexGuard</code> は、捨てられるときにスレッドがパニック中かどうかを調べ、パニック中なら <code>Mutex</code> に「毒が入った」という印を付けます。それ以降の <code>lock()</code> は、ロックそのものは取れても、<code>Ok</code> ではなく <code>Err(PoisonError)</code> を返します。そのため <code>main</code> の <code>match</code> は <code>Err</code> の腕に入り、<code>poisoned</code> を出力します。
+      </p>
+      <p>
+        パニックしたスレッドの結果は <code>join()</code> が <code>Err</code> として返し、<code>let _ =</code> がそれを捨てるので、<code>main</code> は止まらずに進みます。ここで「スレッドの失敗は捨てたし、ロックも外れたのだから <code>Ok</code> になって 1 が出る」と読むと誤ります。<code>Mutex</code> は、中身が書き換えの途中で放り出されたかもしれないことを、次にロックを取る人に伝えるために <code>Err</code> を返します。中身を使いたければ、<code>Err</code> の値 <code>e</code> から <code>e.into_inner()</code> でガードを取り出せ、そこにはパニックの前に足した 1 が残っています。ふだん書く <code>lock().unwrap()</code> は、この <code>Err</code> を受け取るとパニックし、失敗をほかのスレッドにも広げます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

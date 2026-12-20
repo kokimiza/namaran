@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="8バイトの名前欄と点数を持つ構造体が等しいかを返す関数を書きます。memcmp と strcmp がそれぞれどの記録で誤るかを踏まえ、メンバごとに比べます。">
+<title>名前と点数の記録を比べる</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "名前と点数の記録を比べる" },
+      "keywords": "struct, comparison, null-terminated-string, padding",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "8バイトの名前欄と点数を持つ構造体が等しいかを返す関数を書きます。memcmp と strcmp がそれぞれどの記録で誤るかを踏まえ、メンバごとに比べます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-21" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-21">C++26</a>
+  <a href="/rust/write/2026-12-21">Rust 2024</a>
+  <a href="/haskell/write/2026-12-21">Haskell 2010</a>
+  <a href="/zig/write/2026-12-21">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-21">READ</a>
+  <a href="/c/write/2026-12-21" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-21">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="名前と点数の記録を比べる"
+  data-tags="struct comparison null-terminated-string padding"
+  data-concepts="構造体の等値比較, 文字配列メンバ, 終端のない文字列, パディング, strncmp, struct equality, char array member"
+  data-level="bison"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">rec_eq.c</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">struct</span> <span class="ty">rec</span> {</span>
+<span class="code-line">    <span class="ty">char</span> name[<span class="nu">6</span>];</span>
+<span class="code-line">    <span class="ty">int</span> score;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">bool</span> <span class="fn">rec_eq</span>(<span class="kw">const</span> <span class="kw">struct</span> <span class="ty">rec</span>* a,</span>
+<span class="code-line">            <span class="kw">const</span> <span class="kw">struct</span> <span class="ty">rec</span>* b) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>struct rec</code> は、6バイトの配列 <code>name</code> に名前を、<code>score</code> に点数を持つ記録です。名前が5文字以下なら <code>name</code> の中で <code>'\0'</code> で終わり、6文字ちょうどなら終端の <code>'\0'</code> を持ちません。<code>'\0'</code> より後ろのバイトには、前に入っていた名前の残りが入っていることがあります。2つの記録の名前と点数がどちらも等しいときに <code>true</code> を、そうでないときに <code>false</code> を返す <code>rec_eq</code> を書いてください。例では、2つの記録を初期化子の形で並べて書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>{"ann", 90}, {"ann\0x", 90}</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>true</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>{"abcdef", 1}, {"abcdef", 1}</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>true</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>{"abcdef", 1}, {"abcde", 1}</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>false</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line ins"><span class="pp">#include</span> <span class="st">&lt;string.h&gt;</span></span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">rec</span> {</span>
+<span class="code-line">    <span class="ty">char</span> name[<span class="nu">6</span>];</span>
+<span class="code-line">    <span class="ty">int</span> score;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">bool</span> <span class="fn">rec_eq</span>(<span class="kw">const</span> <span class="kw">struct</span> <span class="ty">rec</span>* a,</span>
+<span class="code-line">            <span class="kw">const</span> <span class="kw">struct</span> <span class="ty">rec</span>* b) {</span>
+<span class="code-line ins">    <span class="kw">return</span> a-&gt;score == b-&gt;score &amp;&amp;</span>
+<span class="code-line ins">        <span class="fn">strncmp</span>(a-&gt;name,</span>
+<span class="code-line ins">                b-&gt;name,</span>
+<span class="code-line ins">                <span class="kw">sizeof</span> a-&gt;name) == <span class="nu">0</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        2つのメンバを別々に比べます。<code>score</code> は <code>==</code> で比べ、<code>name</code> は <code>strncmp</code> に配列の大きさ 6 を上限として渡します。<code>strncmp</code> は最初に <code>'\0'</code> が現れたところで比べるのをやめるので、入力例 1 の <code>"ann"</code> と <code>"ann\0x"</code> は、4バイト目の <code>'\0'</code> まで一致した時点で等しいと判定され、その後ろの <code>x</code> は見られません。6文字ちょうどの名前には <code>'\0'</code> がありませんが、上限の 6 バイトを比べたところで止まるので、配列の外は読みません。
+      </p>
+      <p>
+        構造体をまるごと <code>memcmp</code> で比べると、2か所で誤ります。1つは <code>name</code> の <code>'\0'</code> より後ろの残りで、入力例 1 が <code>false</code> になります。もう1つは <code>name</code> と <code>score</code> の間です。<code>int</code> を4の倍数の位置に置く処理系では、<code>name</code> の6バイトの後ろに2バイトのパディング(詰め物)が入ります。パディングの中身は決まっていないので、名前と点数がすべて同じでも、<code>memcmp</code> の結果は実行のたびに変わりえます。メンバごとに比べても、<code>name</code> に <code>strcmp</code> を使うと、入力例 2 のように終端の無い6文字の名前で、<code>strcmp</code> が <code>'\0'</code> を探して配列の外まで読み進みます。これは未定義動作です。上限を持つ <code>strncmp</code> なら、どちらの誤りも起きません。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。名前を1バイトずつ比べ、<code>'\0'</code> に当たるか6バイト比べ終えたところで止めるループを書いても、同じ結果になります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

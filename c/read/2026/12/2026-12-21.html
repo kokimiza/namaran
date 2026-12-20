@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="C の構造体は代入や値渡しはできても、等値演算子 == で比べることはできません。メンバの並びとパディングから、言語が比較を用意しなかった理由を確かめます。">
+<title>構造体は==で比べられない</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "構造体は==で比べられない" },
+      "keywords": "struct, comparison, padding",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "C の構造体は代入や値渡しはできても、等値演算子 == で比べることはできません。メンバの並びとパディングから、言語が比較を用意しなかった理由を確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-21" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-21">C++26</a>
+  <a href="/rust/read/2026-12-21">Rust 2024</a>
+  <a href="/haskell/read/2026-12-21">Haskell 2010</a>
+  <a href="/zig/read/2026-12-21">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-21" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-21">WRITE</a>
+  <a href="/c/debug/2026-12-21">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="構造体は==で比べられない"
+  data-tags="struct comparison padding"
+  data-concepts="構造体の比較, 構造体の代入, 等値演算子, パディング, struct equality, struct assignment, invalid operands to binary =="
+  data-level="hedgehog"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">point_equal.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">point</span> {</span>
+<span class="code-line">    <span class="ty">int</span> x, y;</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">point</span> a = {<span class="nu">1</span>, <span class="nu">2</span>};</span>
+<span class="code-line">    <span class="kw">struct</span> <span class="ty">point</span> b = a;</span>
+<span class="code-line">    b.y = <span class="nu">2</span>;</span>
+<span class="code-line">    <span class="fn">puts</span>(a == b ? <span class="st">"same"</span> : <span class="st">"diff"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>コンパイルエラー</samp></pre>
+      </div>
+      <p>
+        C の <code>==</code> が受け取れるのは、算術型どうしかポインタどうしだけです。構造体には <code>==</code> も <code>!=</code> も定義されていないので、<code>a == b</code> の行で「二項演算子 <code>==</code> の被演算子が不正」というエラーになります。<code>b.y = 2</code> で中身がそろっているかどうかは関係なく、型だけで決まります。
+      </p>
+      <p>
+        <code>struct point b = a;</code> の行は通ります。構造体は代入でき、関数に値で渡すことも、値で返すこともできます。代入は中身を丸ごと写せば済みますが、比較はそうはいきません。メンバの間や末尾にはパディング(詰め物)のバイトが入ることがあり、その中身は決まっていないので、バイトを並べて比べると、メンバが同じでも違うと判定されることがあります。メンバごとに比べるのが正しいとしても、配列や共用体、浮動小数点数のメンバをどう比べるかは一通りに決まりません。そこで C は比較を用意せず、<code>a.x == b.x &amp;&amp; a.y == b.y</code> のように、書く側に決めさせています。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

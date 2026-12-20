@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「スライス」を扱ったNamaranのコーディングドリル67問。オプショナル型、while とペイロードの取り出し、トークナイズ、最後の単語、optional type、while capture。">
+<meta name="description" content="「スライス」を扱ったNamaranのコーディングドリル70問。番兵付きスライス、終端の 0、C 文字列、バッファの大きさ、sentinel-terminated slice、null terminator。">
 <title>スライス</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/slice">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>スライス</h2>
 
   <p class="lede">
-    「スライス」を扱った67問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「スライス」を扱った70問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/write/2026-12-21">Zig / WRITE · 2026-12-21</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">バッファにCの文字列を作る</span> <span class="past-concepts">番兵付きスライス, 終端の 0, C 文字列, バッファの大きさ, sentinel-terminated slice, null terminator, buf[0..n :0]</span></li>
+    <li><a href="/zig/read/2026-12-21">Zig / READ · 2026-12-21</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">途中に0がある文字列</span> <span class="past-concepts">番兵, 番兵付きポインタ, 文字列リテラルの型, std.mem.len, sentinel-terminated pointer, many-item pointer, embedded null byte</span></li>
+    <li><a href="/zig/debug/2026-12-21">Zig / DEBUG · 2026-12-21</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">番兵を忘れた戻り値の型</span> <span class="past-concepts">番兵付きスライス, dupeSentinel, Allocator.free, 解放サイズの不一致, 暗黙の型変換, sentinel-terminated slice, free size mismatch, coercion drops sentinel</span></li>
     <li><a href="/zig/write/2026-12-18">Zig / WRITE · 2026-12-18</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">最後の単語を ?T で返す</span> <span class="past-concepts">オプショナル型, while とペイロードの取り出し, トークナイズ, 最後の単語, optional type, while capture, tokenizeScalar, Zig</span></li>
     <li><a href="/rust/write/2026-12-18">Rust / WRITE · 2026-12-18</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">マップから u32 を読む</span> <span class="past-concepts">メモリマップトファイル, バイト列から整数を読む, リトルエンディアン, スライスの範囲外アクセス, memory-mapped file, from_le_bytes, slice get, first_chunk</span></li>
     <li><a href="/rust/debug/2026-12-18">Rust / DEBUG · 2026-12-18</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">ページ境界とマップの長さ</span> <span class="past-concepts">メモリマップトファイル, mmapのオフセットのページ境界, スライスの範囲外, パニック, memory-mapped file, page alignment, mmap offset, slice index out of range</span></li>

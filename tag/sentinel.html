@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「番兵値」を扱ったNamaranのコーディングドリル20問。番兵、極大値、Maybe の順序、Nothing は最小、zip3、両端の扱い。">
+<meta name="description" content="「番兵値」を扱ったNamaranのコーディングドリル23問。番兵付きスライス、終端の 0、C 文字列、バッファの大きさ、sentinel-terminated slice、null terminator。">
 <title>番兵値</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/sentinel">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>番兵値</h2>
 
   <p class="lede">
-    「番兵値」を扱った20問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「番兵値」を扱った23問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/write/2026-12-21">Zig / WRITE · 2026-12-21</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">バッファにCの文字列を作る</span> <span class="past-concepts">番兵付きスライス, 終端の 0, C 文字列, バッファの大きさ, sentinel-terminated slice, null terminator, buf[0..n :0]</span></li>
+    <li><a href="/zig/read/2026-12-21">Zig / READ · 2026-12-21</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">途中に0がある文字列</span> <span class="past-concepts">番兵, 番兵付きポインタ, 文字列リテラルの型, std.mem.len, sentinel-terminated pointer, many-item pointer, embedded null byte</span></li>
+    <li><a href="/zig/debug/2026-12-21">Zig / DEBUG · 2026-12-21</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">番兵を忘れた戻り値の型</span> <span class="past-concepts">番兵付きスライス, dupeSentinel, Allocator.free, 解放サイズの不一致, 暗黙の型変換, sentinel-terminated slice, free size mismatch, coercion drops sentinel</span></li>
     <li><a href="/haskell/write/2026-12-20">Haskell / WRITE · 2026-12-20</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">端も同じ式で山を探す</span> <span class="past-concepts">番兵, 極大値, Maybe の順序, Nothing は最小, zip3, 両端の扱い, local maximum, sentinel value, Ord Maybe</span></li>
     <li><a href="/haskell/read/2026-12-20">Haskell / READ · 2026-12-20</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">見つからない値の位置</span> <span class="past-concepts">番兵, 線形探索, takeWhile, 末尾に足した探索値, sentinel search, linear search, not found index</span></li>
     <li><a href="/haskell/debug/2026-12-20">Haskell / DEBUG · 2026-12-20</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">最初の窓が消える</span> <span class="past-concepts">累積和, 先頭の 0, scanl と scanl1, 区間の和, 番兵, prefix sum, sliding window sum, scanl1 off-by-one</span></li>

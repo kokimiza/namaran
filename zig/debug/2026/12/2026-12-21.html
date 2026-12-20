@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="dupeSentinel で確保した名前を []u8 として返し、あとで free すると、Debug ビルドでパニックします。番兵付きスライスの型変換と、free が解放する大きさの決まり方を結び付けます。">
+<title>番兵を忘れた戻り値の型</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "番兵を忘れた戻り値の型" },
+      "keywords": "sentinel, allocator, slice, implicit-conversion, memory-management",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "dupeSentinel で確保した名前を []u8 として返し、あとで free すると、Debug ビルドでパニックします。番兵付きスライスの型変換と、free が解放する大きさの決まり方を結び付けます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-21">C23</a>
+  <a href="/cpp/debug/2026-12-21">C++26</a>
+  <a href="/rust/debug/2026-12-21">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-21">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-21" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-21">READ</a>
+  <a href="/zig/write/2026-12-21">WRITE</a>
+  <a href="/zig/debug/2026-12-21" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="番兵を忘れた戻り値の型"
+  data-tags="sentinel allocator slice implicit-conversion memory-management"
+  data-concepts="番兵付きスライス, dupeSentinel, Allocator.free, 解放サイズの不一致, 暗黙の型変換, sentinel-terminated slice, free size mismatch, coercion drops sentinel"
+  data-level="bison"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">c_name.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">cName</span>(</span>
+<span class="code-line">    a: std.mem.<span class="ty">Allocator</span>,</span>
+<span class="code-line">    name: []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) ![]<span class="ty">u8</span> {</span>
+<span class="code-line">    <span class="kw">return</span> a.<span class="fn">dupeSentinel</span>(<span class="ty">u8</span>, name, <span class="nu">0</span>);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">const</span> s = <span class="kw">try</span> <span class="fn">cName</span>(init.gpa, <span class="st">"hello"</span>);</span>
+<span class="code-line">    <span class="kw">defer</span> init.gpa.<span class="fn">free</span>(s);</span>
+<span class="code-line">    <span class="kw">const</span> out = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = out.<span class="fn">writer</span>(init.io, &amp;.{});</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{s}\n"</span>, .{s});</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>cName</code> は、C の関数に渡せるよう、名前を 0 で終わる新しい文字列に写して返すつもりの関数です。<code>main</code> はそれで作った名前を出力し、最後に解放します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（hello を出力した後、free でパニックして異常終了する）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>hello</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">cName</span>(</span>
+<span class="code-line">    a: std.mem.<span class="ty">Allocator</span>,</span>
+<span class="code-line">    name: []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line del">) ![]<span class="ty">u8</span> {</span>
+<span class="code-line">    <span class="kw">return</span> a.<span class="fn">dupeSentinel</span>(<span class="ty">u8</span>, name, <span class="nu">0</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        <code>dupeSentinel</code> は <code>"hello"</code> の5バイトと番兵(sentinel)の 0 を合わせた6バイトを確保し、それを <code>[:0]u8</code> として返します。<code>len</code> は番兵を数えないので 5 です。番兵付きスライスは番兵の無い <code>[]u8</code> へ暗黙に変換できるので、戻り値の型が <code>![]u8</code> でもコンパイルは通ります。ただし変換された値は、<code>len</code> が 5 の、ただの5バイトのスライスです。
+      </p>
+      <p>
+        <code>free</code> は、渡されたスライスの型から解放する大きさを決めます。番兵付きの型なら <code>len + 1</code> バイト、番兵の無い型なら <code>len</code> バイトです。<code>s</code> は <code>[]u8</code> なので5バイトを解放しようとしますが、確保したのは6バイトです。<code>init.gpa</code> は Debug ビルドで確保と解放の大きさを照合するので、<code>defer</code> の <code>free</code> で「5バイトの解放は6バイトの確保と食い違う」とパニックします。<code>hello</code> の出力はその前に済んでいます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>name</code> の長さ</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">cName</span>(</span>
+<span class="code-line">    a: std.mem.<span class="ty">Allocator</span>,</span>
+<span class="code-line">    name: []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line ins">) ![<span class="chg">:<span class="nu">0</span></span>]<span class="ty">u8</span> {</span>
+<span class="code-line">    <span class="kw">return</span> a.<span class="fn">dupeSentinel</span>(<span class="ty">u8</span>, name, <span class="nu">0</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        戻り値の型を <code>![:0]u8</code> にすれば、番兵の情報が <code>main</code> の <code>s</code> まで残ります。<code>free</code> は <code>s.len + 1</code> の6バイトを解放し、確保した大きさと一致します。型に番兵が残るので、<code>s.ptr</code> は 0 で終わるポインタ <code>[*:0]u8</code> になり、C の関数にそのまま渡せます。<code>cName</code> の目的がその受け渡しなので、番兵を型から落とさないこの直し方になります。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li>どうしても <code>[]u8</code> で受け取った値を解放するなら、<code>a.free(s.ptr[0 .. s.len + 1])</code> のように番兵の分を自分で足すことになります。標準ライブラリの <code>free</code> の中では、<code>std.mem.absorbSentinel</code> がこの足し算をしています。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

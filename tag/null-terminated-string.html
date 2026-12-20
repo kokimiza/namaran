@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「ヌル終端文字列」を扱ったNamaranのコーディングドリル27問。ヌル文字、埋め込まれたNUL、std::stringのコンストラクタ、ポインタと長さ、embedded null character、null terminator。">
+<meta name="description" content="「ヌル終端文字列」を扱ったNamaranのコーディングドリル30問。番兵付きスライス、終端の 0、C 文字列、バッファの大きさ、sentinel-terminated slice、null terminator。">
 <title>ヌル終端文字列</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/null-terminated-string">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>ヌル終端文字列</h2>
 
   <p class="lede">
-    「ヌル終端文字列」を扱った27問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「ヌル終端文字列」を扱った30問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/zig/write/2026-12-21">Zig / WRITE · 2026-12-21</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">バッファにCの文字列を作る</span> <span class="past-concepts">番兵付きスライス, 終端の 0, C 文字列, バッファの大きさ, sentinel-terminated slice, null terminator, buf[0..n :0]</span></li>
+    <li><a href="/zig/read/2026-12-21">Zig / READ · 2026-12-21</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">途中に0がある文字列</span> <span class="past-concepts">番兵, 番兵付きポインタ, 文字列リテラルの型, std.mem.len, sentinel-terminated pointer, many-item pointer, embedded null byte</span></li>
+    <li><a href="/c/write/2026-12-21">C / WRITE · 2026-12-21</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">名前と点数の記録を比べる</span> <span class="past-concepts">構造体の等値比較, 文字配列メンバ, 終端のない文字列, パディング, strncmp, struct equality, char array member</span></li>
     <li><a href="/cpp/read/2026-12-14">C++ / READ · 2026-12-14</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">途中に0を含む入力</span> <span class="past-concepts">ヌル文字, 埋め込まれたNUL, std::stringのコンストラクタ, ポインタと長さ, embedded null character, null terminator, fuzz target</span></li>
     <li><a href="/cpp/read/2026-12-08">C++ / READ · 2026-12-08</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">0を含む文字列とC関数</span> <span class="past-concepts">ヌル終端文字列, c_str, std::string, 文字列リテラルのs接尾辞, null-terminated string, embedded null character, string literal suffix</span></li>
     <li><a href="/c/read/2026-12-01">C / READ · 2026-12-01</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">strtokと空行</span> <span class="past-concepts">strtok, 空行, 連続する区切り文字, 文字列の分割, empty line, consecutive delimiters, tokenize</span></li>

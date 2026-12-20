@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="値が2種類以下の最長の連続区間をしゃくとり法で探すコードが止まりません。std::map の要素は値が 0 になっても残るので、size() で種類を数えるなら erase が要ります。">
+<title>2種類までの最長区間</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "2種類までの最長区間" },
+      "keywords": "two-pointer-technique, sliding-window, ordered-map",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "値が2種類以下の最長の連続区間をしゃくとり法で探すコードが止まりません。std::map の要素は値が 0 になっても残るので、size() で種類を数えるなら erase が要ります。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-21">C23</a>
+  <a href="/cpp/debug/2026-12-21" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-21">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-21">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-21">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-21">READ</a>
+  <a href="/cpp/write/2026-12-21">WRITE</a>
+  <a href="/cpp/debug/2026-12-21" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="2種類までの最長区間"
+  data-tags="two-pointer-technique sliding-window ordered-map"
+  data-concepts="しゃくとり法, std::map, 種類数, erase, operator[], two pointers, sliding window, distinct count, map size"
+  data-level="hedgehog"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">two_kinds.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;map&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; a{<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">1</span>, <span class="nu">3</span>, <span class="nu">3</span>, <span class="nu">3</span>};</span>
+<span class="code-line">    std::<span class="ty">map</span>&lt;<span class="ty">int</span>, <span class="ty">int</span>&gt; cnt;</span>
+<span class="code-line">    std::<span class="ty">size_t</span> l = <span class="nu">0</span>, best = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (std::<span class="ty">size_t</span> r = <span class="nu">0</span>; r &lt; a.<span class="fn">size</span>();</span>
+<span class="code-line">         ++r) {</span>
+<span class="code-line">        ++cnt[a[r]];</span>
+<span class="code-line">        <span class="kw">while</span> (cnt.<span class="fn">size</span>() &gt; <span class="nu">2</span>) {</span>
+<span class="code-line">            --cnt[a[l++]];</span>
+<span class="code-line">        }</span>
+<span class="code-line">        best = std::<span class="fn">max</span>(best, r + <span class="nu">1</span> - l);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    std::cout &lt;&lt; best &lt;&lt; <span class="st">'\n'</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    このプログラムは、列 <code>a</code> の連続した区間のうち、含まれる値が2種類以下のものを探し、最も長い区間の長さを出力するつもりです。<code>cnt</code> には、いまの区間に入っている値ごとの個数を持たせています。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せず、止まらないか異常終了する）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>4</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">        <span class="kw">while</span> (cnt.<span class="fn">size</span>() &gt; <span class="nu">2</span>) {</span>
+<span class="code-line del">            --cnt[a[l<span class="chg">++</span>]]<span class="chg">;</span></span>
+<span class="code-line">        }</span>
+</code></pre>
+      <p>
+        <code>--cnt[a[l++]]</code> は個数を 1 減らすだけで、個数が 0 になったキーを <code>cnt</code> から取り除きません。<code>std::map</code> の <code>size()</code> が数えるのはキーの数なので、区間から値がすべて出ていっても、その値は種類として数えられたままです。右端が 3 に来たとき <code>cnt</code> は <code>{1: 2, 2: 1, 3: 1}</code> で、<code>size()</code> は 3 です。左端から 1、2、1 を外すと個数は <code>{1: 0, 2: 0, 3: 1}</code> になりますが、キーは3つ残っているので <code>size()</code> は 3 のまま減りません。
+      </p>
+      <p>
+        <code>while</code> は抜けられず、<code>l</code> は配列の末尾を越えて進みます。<code>a[l]</code> は範囲外の読み出しで未定義動作になり、読んだ値を <code>cnt[…]</code> に渡すたびに新しいキーが作られて、<code>size()</code> はむしろ増えていきます。手元では何も出力しないまま止まりませんでしたが、範囲外の読み出しで異常終了することもあります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>a</code> の要素の個数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">        <span class="kw">while</span> (cnt.<span class="fn">size</span>() &gt; <span class="nu">2</span>) {</span>
+<span class="code-line ins">            <span class="chg"><span class="kw">if</span> (</span>--cnt[a[l]] <span class="chg">== <span class="nu">0</span>) {</span></span>
+<span class="code-line ins">                cnt.<span class="fn">erase</span>(a[l]);</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">            ++l;</span>
+<span class="code-line">        }</span>
+</code></pre>
+      <p>
+        個数が 0 になったところで <code>erase</code> すれば、<code>cnt</code> のキーは区間に1つ以上入っている値だけになり、<code>size()</code> が区間の値の種類数と一致します。右端が 3 のときは、1、2 を外した時点で 2 のキーが消えて <code>size()</code> が 2 に戻り、区間は <code>{1, 3}</code> になります。そのあと 3 が2つ入って <code>{1, 3, 3, 3}</code> の長さ 4 が最長です。<code>cnt</code> のキーは多くても3つなので、<code>map</code> の操作は1回あたり定数の手間で済みます。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li><code>cnt[x]</code> の形は、キー <code>x</code> が無ければ値 0 の要素を作ってから参照を返します。個数を数えるときに初期化を書かずに済む反面、<code>if (cnt[x] == 0)</code> のように調べるだけのつもりで書いても要素が増えます。調べるだけなら <code>contains</code> や <code>find</code> を使います。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

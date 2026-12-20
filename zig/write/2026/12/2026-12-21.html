@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="呼び出し側のバッファに文字列を写し、終端の 0 を付けて番兵付きスライス [:0]u8 として返す関数を書きます。番兵の1バイトを含めて大きさが足りるかを確かめます。">
+<title>バッファにCの文字列を作る</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "バッファにCの文字列を作る" },
+      "keywords": "sentinel, slice, null-terminated-string, buffer-overflow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "呼び出し側のバッファに文字列を写し、終端の 0 を付けて番兵付きスライス [:0]u8 として返す関数を書きます。番兵の1バイトを含めて大きさが足りるかを確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-21">C23</a>
+  <a href="/cpp/write/2026-12-21">C++26</a>
+  <a href="/rust/write/2026-12-21">Rust 2024</a>
+  <a href="/haskell/write/2026-12-21">Haskell 2010</a>
+  <a href="/zig/write/2026-12-21" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-21">READ</a>
+  <a href="/zig/write/2026-12-21" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-21">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="バッファにCの文字列を作る"
+  data-tags="sentinel slice null-terminated-string buffer-overflow"
+  data-concepts="番兵付きスライス, 終端の 0, C 文字列, バッファの大きさ, sentinel-terminated slice, null terminator, buf[0..n :0]"
+  data-level="hedgehog"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">to_c_string.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">toCString</span>(</span>
+<span class="code-line">    buf: []<span class="ty">u8</span>,</span>
+<span class="code-line">    s: []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) ?[:<span class="nu">0</span>]<span class="ty">u8</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>toCString</code> は、文字列 <code>s</code> を呼び出し側のバッファ <code>buf</code> の先頭に写し、その後ろに 0 を1バイト置いて、<code>buf</code> の中の <code>s</code> と同じ長さの部分を、0 で終わることが型に表れたスライスとして返します。<code>buf</code> が足りないときは何も書かずに <code>null</code> を返します。<code>s</code> は 0 のバイトを含みません。<code>toCString</code> を書いてください。例では、<code>buf</code> の長さと <code>s</code> を入力に、返したスライスの中身か <code>null</code> を出力に書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>buf.len = 4, s = "abc"</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>"abc"</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>buf.len = 3, s = "abc"</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>buf.len = 1, s = ""</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>""</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>s</code> の長さ</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">toCString</span>(</span>
+<span class="code-line">    buf: []<span class="ty">u8</span>,</span>
+<span class="code-line">    s: []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) ?[:<span class="nu">0</span>]<span class="ty">u8</span> {</span>
+<span class="code-line ins">    <span class="kw">if</span> (buf.len &lt;= s.len) <span class="kw">return</span> <span class="nu">null</span>;</span>
+<span class="code-line ins">    <span class="mc">@memcpy</span>(buf[<span class="nu">0</span>..s.len], s);</span>
+<span class="code-line ins">    buf[s.len] = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">return</span> buf[<span class="nu">0</span>..s.len :<span class="nu">0</span>];</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        返す型 <code>[:0]u8</code> は番兵(sentinel)付きのスライスで、<code>len</code> 個の要素の直後、<code>r[r.len]</code> に 0 があることを型で約束します。その 0 も <code>buf</code> の中に置くので、<code>buf</code> には <code>s.len + 1</code> バイトが要ります。<code>buf.len &lt;= s.len</code> なら足りないので、何も書かずに <code>null</code> を返します。足りるときは <code>@memcpy</code> で <code>s</code> を写し、<code>buf[s.len]</code> に 0 を書きます。最後の <code>buf[0..s.len :0]</code> は、<code>buf</code> の先頭 <code>s.len</code> 要素を、終わりに番兵 0 を持つスライスとして切り出す書き方です。
+      </p>
+      <p>
+        <code>buf[0..s.len :0]</code> は、切り出す位置に本当に 0 があるかを確かめます。Debug ビルドで <code>buf[s.len] = 0</code> を書き忘れると、ここで安全検査が止めます。入力例 1 では <code>buf</code> の4バイトに <code>a</code>、<code>b</code>、<code>c</code>、0 が入り、長さ 3 のスライスが返ります。入力例 2 は <code>s</code> の3バイトは入っても 0 の席が無いので <code>null</code> です。入力例 3 の空の <code>s</code> でも 0 の1バイトは要り、<code>buf</code> の1バイト目に 0 を書いて長さ 0 のスライスを返します。
+      </p>
+      <p>
+        掲載したのは参考実装で、唯一の正解ではありません。足りないときに <code>error.NoSpaceLeft</code> のようなエラーを返す形にしても、同じ役目を果たせます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

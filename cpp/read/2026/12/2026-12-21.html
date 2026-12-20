@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="和が上限以下の連続区間を探すしゃくとり法で、左端を while ではなく if で1つずつしか進めないと、窓はどう動くのか。最後に残る窓の長さと和を追います。">
+<title>縮めずに滑らせる窓</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "縮めずに滑らせる窓" },
+      "keywords": "two-pointer-technique, sliding-window, invariant",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "和が上限以下の連続区間を探すしゃくとり法で、左端を while ではなく if で1つずつしか進めないと、窓はどう動くのか。最後に残る窓の長さと和を追います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-21">C23</a>
+  <a href="/cpp/read/2026-12-21" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-21">Rust 2024</a>
+  <a href="/haskell/read/2026-12-21">Haskell 2010</a>
+  <a href="/zig/read/2026-12-21">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-21" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-21">WRITE</a>
+  <a href="/cpp/debug/2026-12-21">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="縮めずに滑らせる窓"
+  data-tags="two-pointer-technique sliding-window invariant"
+  data-concepts="しゃくとり法, 尺取り法, スライディングウィンドウ, 縮まない窓, 最長区間, two pointers, sliding window, non-shrinking window"
+  data-level="bison"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">window.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; a{<span class="nu">3</span>, <span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">1</span>, <span class="nu">1</span>, <span class="nu">4</span>};</span>
+<span class="code-line">    <span class="ty">int</span> k = <span class="nu">5</span>, sum = <span class="nu">0</span>;</span>
+<span class="code-line">    std::<span class="ty">size_t</span> l = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> x : a) {</span>
+<span class="code-line">        sum += x;</span>
+<span class="code-line">        <span class="kw">if</span> (sum &gt; k) {</span>
+<span class="code-line">            sum -= a[l++];</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">    std::cout &lt;&lt; a.<span class="fn">size</span>() - l &lt;&lt; <span class="st">' '</span> &lt;&lt; sum</span>
+<span class="code-line">              &lt;&lt; <span class="st">'\n'</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>4 8
+</samp></pre>
+      </div>
+      <p>
+        窓 <code>a[l..]</code> の和を <code>sum</code> に持ちながら、右端を1つずつ広げるループです。和が <code>k</code> を超えたときに左端を進めますが、それは <code>while</code> ではなく <code>if</code> の中なので、1回の繰り返しで外せる要素は1つまでです。右端で1つ入れて左端で1つ出すと、窓の長さは変わりません。この窓は縮まず、長さを保ったまま右へ滑るか、1つ伸びるかのどちらかです。
+      </p>
+      <p>
+        値で追います。3、1 と入れて和は 4、次の 2 で 6 になり、5 を超えたので先頭の 3 を外して和は 3、窓は <code>{1, 2}</code> です。続く 1、1 で窓は <code>{1, 2, 1, 1}</code>、和はちょうど 5 になります。最後の 4 で和は 9 になり、外せるのは 1 つだけなので、窓の先頭の 1 を外して和は 8、<code>l</code> は 2 で止まります。出力は <code>6 - 2</code> の 4 と、和の 8 です。
+      </p>
+      <p>
+        <code>while</code> で縮めるいつものしゃくとり法として読むと、最後の 4 のあとで和が 5 以下になるまで外し続け、<code>l</code> は 4、出力は <code>2 5</code> になります。<code>if</code> だと気付いても、窓の和はいつも <code>k</code> 以下だと思い込むと、和を 5 以下の値で答えてしまいます。実際に残る窓 <code>{2, 1, 1, 4}</code> の和は 8 で、条件を満たしていません。それでも長さの 4 には意味があります。窓が伸びるのは和が <code>k</code> 以下に収まった回だけで、一度も縮まないので、最後の長さは、条件を満たした窓のうち最も長い <code>{1, 2, 1, 1}</code> の長さと等しくなります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

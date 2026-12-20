@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Arc&lt;Mutex&lt;u32&gt;&gt; のカウンタを2つのスレッドで増やすと、合計が足りなくなります。lock() のガードが文の終わりで捨てられ、読みと書きの間でロックが外れることを確かめます。">
+<title>2回に分けたロック</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-21">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-21" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-21",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-21",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "2回に分けたロック" },
+      "keywords": "mutex, race-condition, temporary, drop-scope",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Arc<Mutex<u32>> のカウンタを2つのスレッドで増やすと、合計が足りなくなります。lock() のガードが文の終わりで捨てられ、読みと書きの間でロックが外れることを確かめます。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-21">C23</a>
+  <a href="/cpp/debug/2026-12-21">C++26</a>
+  <a href="/rust/debug/2026-12-21" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-21">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-21">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-21">READ</a>
+  <a href="/rust/write/2026-12-21">WRITE</a>
+  <a href="/rust/debug/2026-12-21" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="2回に分けたロック"
+  data-tags="mutex race-condition temporary drop-scope"
+  data-concepts="MutexGuard, 一時値の寿命, 更新の取りこぼし, 読み取りと書き込みの間, Arc&lt;Mutex&gt;, lost update, guard dropped at end of statement, read-modify-write"
+  data-level="hedgehog"
+>
+  <h2>2026-12-21</h2>
+  <div class="code-frame">
+    <p class="code-filename">counter.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::sync::{<span class="ty">Arc</span>, <span class="ty">Mutex</span>};</span>
+<span class="code-line"><span class="kw">use</span> std::thread;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">add</span>(n: &amp;<span class="ty">Mutex</span>&lt;<span class="ty">u32</span>&gt;) {</span>
+<span class="code-line">    <span class="kw">for</span> _ <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">100000</span> {</span>
+<span class="code-line">        <span class="kw">let</span> v = *n.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span>
+<span class="code-line">        *n.<span class="fn">lock</span>().<span class="fn">unwrap</span>() = v + <span class="nu">1</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> n = <span class="ty">Arc</span>::<span class="fn">new</span>(<span class="ty">Mutex</span>::<span class="fn">new</span>(<span class="nu">0</span>));</span>
+<span class="code-line">    <span class="kw">let</span> m = <span class="ty">Arc</span>::<span class="fn">clone</span>(&amp;n);</span>
+<span class="code-line">    <span class="kw">let</span> h = thread::<span class="fn">spawn</span>(<span class="kw">move</span> || <span class="fn">add</span>(&amp;m));</span>
+<span class="code-line">    <span class="fn">add</span>(&amp;n);</span>
+<span class="code-line">    h.<span class="fn">join</span>().<span class="fn">unwrap</span>();</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{}"</span>, n.<span class="fn">lock</span>().<span class="fn">unwrap</span>());</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>add</code> は、共有のカウンタ <code>n</code> を 100000 回、1 ずつ増やすつもりの関数です。<code>main</code> は、生成したスレッドと自分自身の2か所で <code>add</code> を同時に動かし、終わった後のカウンタの値を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（148345 など、200000 に届かない値が実行ごとに変わって出る）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>200000</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">for</span> _ <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">100000</span> {</span>
+<span class="code-line del">        <span class="kw">let</span> v = *n.<span class="fn">lock</span>().<span class="fn">unwrap</span>();</span>
+<span class="code-line del">        *n.<span class="fn">lock</span>().<span class="fn">unwrap</span>() <span class="chg">= v +</span> <span class="nu">1</span>;</span>
+</code></pre>
+      <p>
+        <code>n.lock().unwrap()</code> が返すガードは、名前を付けずに使った一時値です。Rust の一時値は、その文の終わりで捨てられます。<code>let v</code> の文は <code>*</code> で値を写したところで終わるので、そこでガードが捨てられてロックが外れます。次の文でもう一度ロックを取って <code>v + 1</code> を書き込みますが、その間はロックを持っていません。
+      </p>
+      <p>
+        たとえばカウンタが 5 のとき、2つのスレッドがどちらも 5 を読んでから、どちらも 6 を書くと、2回足したのに値は 1 しか増えません。こうした取りこぼしが20万回の中で何度も起きるので、合計は 200000 に届かず、いくつになるかはスレッドの切り替わり方で毎回変わります。<code>Mutex</code> を使っているのでデータ競合にはならず、コンパイラも何も言いません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は2つのスレッドが足す回数の合計</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="kw">for</span> _ <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">100000</span> {</span>
+<span class="code-line ins">        *n.<span class="fn">lock</span>().<span class="fn">unwrap</span>() <span class="chg">+=</span> <span class="nu">1</span>;</span>
+<span class="code-line ins">    }</span>
+</code></pre>
+      <p>
+        <code>+=</code> の左辺のガードは、文の終わりまで捨てられません。読み出し、1 を足し、書き戻すまでを1つのロックの中で済ませるので、ほかのスレッドは途中に割り込めず、2つのスレッドの 100000 回ずつがすべて数えられます。2行に分けたいときは、<code>let mut g = n.lock().unwrap();</code> とガードに名前を付けて、読みと書きの両方を <code>g</code> 越しに行います。名前を付けた変数はブロックの終わりまで生きるので、ロックもそこまで続きます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
