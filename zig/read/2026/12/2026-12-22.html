@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="関数ポインタで受け取ったコールバックを添字ごとに呼んで和を取る関数に、その関数自身を呼び返すコールバックを渡します。百万回を超える呼び出しを追わずに結果を求める見方を扱います。">
+<title>自分を渡すコールバック</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/read/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / READ", "item": "https://namaran.jocarium.productions/zig/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / READ — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/zig/read/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "自分を渡すコールバック" },
+      "keywords": "function-pointer, recursion, higher-order",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "関数ポインタで受け取ったコールバックを添字ごとに呼んで和を取る関数に、その関数自身を呼び返すコールバックを渡します。百万回を超える呼び出しを追わずに結果を求める見方を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-22">C23</a>
+  <a href="/cpp/read/2026-12-22">C++26</a>
+  <a href="/rust/read/2026-12-22">Rust 2024</a>
+  <a href="/haskell/read/2026-12-22">Haskell 2010</a>
+  <a href="/zig/read/2026-12-22" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-22" class="active" aria-current="page">READ</a>
+  <a href="/zig/write/2026-12-22">WRITE</a>
+  <a href="/zig/debug/2026-12-22">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="自分を渡すコールバック"
+  data-tags="function-pointer recursion higher-order"
+  data-concepts="関数ポインタ, コールバック, 再帰, 高階関数, 漸化式, function pointer, callback recursion, doubling"
+  data-level="whale"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">nested_calls.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">const</span> <span class="ty">F</span> = *<span class="kw">const</span> <span class="kw">fn</span> (<span class="ty">u32</span>) <span class="ty">u32</span>;</span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">total</span>(n: <span class="ty">u32</span>, f: <span class="ty">F</span>) <span class="ty">u32</span> {</span>
+<span class="code-line">    <span class="kw">var</span> s: <span class="ty">u32</span> = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="nu">0</span>..n) |i| s += <span class="fn">f</span>(<span class="mc">@intCast</span>(i));</span>
+<span class="code-line">    <span class="kw">return</span> s;</span>
+<span class="code-line">}</span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">up</span>(i: <span class="ty">u32</span>) <span class="ty">u32</span> {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="nu">1</span> + <span class="fn">total</span>(i, up);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">const</span> r = <span class="fn">total</span>(<span class="nu">20</span>, up);</span>
+<span class="code-line">    <span class="kw">const</span> out = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = out.<span class="fn">writer</span>(init.io, &amp;.{});</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(<span class="st">"{d}\n"</span>, .{r});</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>1048575
+</samp></pre>
+      </div>
+      <p>
+        <code>total(n, f)</code> は <code>f(0) + f(1) + … + f(n - 1)</code> を返し、<code>up(i)</code> はそれに自分自身を渡して 1 を足すので、<code>up(i) = 1 + up(0) + up(1) + … + up(i - 1)</code> です。<code>up(0)</code> ではループが一度も回らず、値は 1 になります。ここから呼び出しを1つずつ追うと、<code>up(19)</code> だけで50万回を超える呼び出しが出てきて、手では追い切れません。
+      </p>
+      <p>
+        追う代わりに、隣り合う <code>up(i + 1)</code> と <code>up(i)</code> を比べます。<code>up(i + 1)</code> の和は <code>up(i)</code> の和に <code>up(i)</code> を1つ足したものなので、<code>up(i + 1) = up(i) + up(i) = 2 * up(i)</code> になります。<code>up(0) = 1</code> から始めると <code>up(i)</code> は 2 の <code>i</code> 乗で、<code>total(20, up)</code> は 1 + 2 + 4 + … + 2<sup>19</sup> = 2<sup>20</sup> - 1 = 1048575 です。この値は u32 に収まり、途中の和もこれより小さいので、加算があふれて止まることもありません。
+      </p>
+      <p>
+        <code>up</code> の中の <code>total(i, up)</code> では、関数の名前 <code>up</code> が <code>*const fn (u32) u32</code> へ変換されて渡ります。どの呼び出しも引数の <code>i</code> より小さい値でしか <code>up</code> を呼ばないので、再帰は必ず <code>up(0)</code> で止まります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/read">Today</a></li>
+    <li><a href="/zig/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

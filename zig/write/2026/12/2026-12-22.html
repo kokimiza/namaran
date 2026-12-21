@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="関数ポインタのリストを受け取り、先頭から順に当てる新しい関数を返す compose を書きます。クロージャの無い Zig で、comptime の値を参照する関数を構造体の中に作る書き方を扱います。">
+<title>関数を並べて合成する</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "関数を並べて合成する" },
+      "keywords": "function-pointer, function-composition, comptime, closure",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "関数ポインタのリストを受け取り、先頭から順に当てる新しい関数を返す compose を書きます。クロージャの無い Zig で、comptime の値を参照する関数を構造体の中に作る書き方を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-22">C23</a>
+  <a href="/cpp/write/2026-12-22">C++26</a>
+  <a href="/rust/write/2026-12-22">Rust 2024</a>
+  <a href="/haskell/write/2026-12-22">Haskell 2010</a>
+  <a href="/zig/write/2026-12-22" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-22">READ</a>
+  <a href="/zig/write/2026-12-22" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-22">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="関数を並べて合成する"
+  data-tags="function-pointer function-composition comptime closure"
+  data-concepts="関数合成, 関数ポインタ, comptime, クロージャの代わり, 関数を返す関数, function composition, returning a function in zig"
+  data-level="bison"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">compose.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">compose</span>(</span>
+<span class="code-line">    <span class="kw">comptime</span> fs: []<span class="kw">const</span> *<span class="kw">const</span> <span class="kw">fn</span> (<span class="ty">u32</span>) <span class="ty">u32</span>,</span>
+<span class="code-line">) <span class="kw">fn</span> (<span class="ty">u32</span>) <span class="ty">u32</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    コンパイル時に分かっている関数のリスト <code>fs</code> を受け取り、引数 <code>x</code> に <code>fs</code> の関数を先頭から順に当てた結果を返す関数を返す <code>compose</code> を書いてください。<code>fs</code> が空なら、<code>x</code> をそのまま返す関数を返します。例の <code>inc</code> は 1 を足す関数、<code>dbl</code> は2倍する関数です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>compose(&amp;.{ inc, dbl })(5)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>12</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>compose(&amp;.{ dbl, inc })(5)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>11</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>compose(&amp;.{})(7)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>k</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>k</var> は <code>fs</code> の長さ(返した関数を1回呼ぶときの量)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">compose</span>(</span>
+<span class="code-line">    <span class="kw">comptime</span> fs: []<span class="kw">const</span> *<span class="kw">const</span> <span class="kw">fn</span> (<span class="ty">u32</span>) <span class="ty">u32</span>,</span>
+<span class="code-line">) <span class="kw">fn</span> (<span class="ty">u32</span>) <span class="ty">u32</span> {</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="kw">struct</span> {</span>
+<span class="code-line ins">        <span class="kw">fn</span> <span class="fn">call</span>(x: <span class="ty">u32</span>) <span class="ty">u32</span> {</span>
+<span class="code-line ins">            <span class="kw">var</span> y = x;</span>
+<span class="code-line ins">            <span class="kw">inline</span> <span class="kw">for</span> (fs) |f| y = <span class="fn">f</span>(y);</span>
+<span class="code-line ins">            <span class="kw">return</span> y;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }.call;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        Zig には、まわりの変数を取り込む無名関数(クロージャ)がありません。関数を宣言できるのは構造体などの入れ物の中だけなので、参考実装は <code>compose</code> の中で構造体を作り、その中に <code>call</code> を宣言して <code>.call</code> を返します。戻り値の型 <code>fn (u32) u32</code> は関数そのものの型で、コンパイル時にしか扱えない値です。そのため <code>compose</code> はコンパイル時に実行され、<code>fs</code> はコンパイル時の定数として <code>call</code> の中から参照できます。<code>fs</code> が違えば別の構造体ができるので、<code>fs</code> ごとに別の関数が作られます。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>call</code> の中の <code>inline for</code> は、<code>fs</code> の要素の数だけループの本体をコンパイル時に展開します。<code>fs</code> の要素は関数ポインタなので、普通の <code>for</code> で実行時に回しても同じ結果になります。入力例 1 は <code>(5 + 1) * 2 = 12</code>、入力例 2 は <code>5 * 2 + 1 = 11</code> で、並べた順に当てていることが分かります。入力例 3 では本体が一度も展開されず、<code>y</code> は <code>x</code> のまま返ります。<code>compose</code> 自身は計算をしないので、値があふれるかどうかは <code>fs</code> の各関数だけで決まります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

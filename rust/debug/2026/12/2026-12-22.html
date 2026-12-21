@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="0〜255 の環に置いたノードが受け持つ位置の数を u8 の引き算で求めると、環の0をまたぐところでパニックします。符号なし整数の引き算のオーバーフローと wrapping_sub を扱います。">
+<title>環をまたぐ弧の長さ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "環をまたぐ弧の長さ" },
+      "keywords": "consistent-hashing, integer-overflow, modular-arithmetic, panic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "0〜255 の環に置いたノードが受け持つ位置の数を u8 の引き算で求めると、環の0をまたぐところでパニックします。符号なし整数の引き算のオーバーフローと wrapping_sub を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-22">C23</a>
+  <a href="/cpp/debug/2026-12-22">C++26</a>
+  <a href="/rust/debug/2026-12-22" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-22">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-22">READ</a>
+  <a href="/rust/write/2026-12-22">WRITE</a>
+  <a href="/rust/debug/2026-12-22" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="環をまたぐ弧の長さ"
+  data-tags="consistent-hashing integer-overflow modular-arithmetic panic"
+  data-concepts="コンシステントハッシュ, 整数オーバーフロー, wrapping_sub, 引き算のオーバーフロー, attempt to subtract with overflow, ring arc length"
+  data-level="peacock"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">shares.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">shares</span>(ring: &amp;[<span class="ty">u8</span>]) -&gt; <span class="ty">Vec</span>&lt;<span class="ty">u8</span>&gt; {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> prev = ring[ring.<span class="fn">len</span>() - <span class="nu">1</span>];</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> out = <span class="ty">Vec</span>::<span class="fn">new</span>();</span>
+<span class="code-line">    <span class="kw">for</span> &amp;p <span class="kw">in</span> ring {</span>
+<span class="code-line">        out.<span class="fn">push</span>(p - prev);</span>
+<span class="code-line">        prev = p;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    out</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="mc">println!</span>(</span>
+<span class="code-line">        <span class="st">"{:?}"</span>,</span>
+<span class="code-line">        <span class="fn">shares</span>(&amp;[<span class="nu">10</span>, <span class="nu">100</span>, <span class="nu">200</span>])</span>
+<span class="code-line">    );</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    0 から 255 までの位置を輪のようにつないだ環に、ノードが置いてあります。<code>ring</code> はノードの位置を昇順に並べたもので、重複は無く、2つ以上あります。位置 <code>h</code> を担当するのは、位置が <code>h</code> 以上で最も近いノードで、無ければ環を一周して先頭のノードです。<code>shares</code> は、各ノードが担当する位置の数を <code>ring</code> と同じ順に返すつもりの関数です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力せずにパニックする）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[66, 90, 100]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">let</span> <span class="kw">mut</span> prev = ring[ring.<span class="fn">len</span>() - <span class="nu">1</span>];</span>
+<span class="code-line"><span class="kw">let</span> <span class="kw">mut</span> out = <span class="ty">Vec</span>::<span class="fn">new</span>();</span>
+<span class="code-line"><span class="kw">for</span> &amp;p <span class="kw">in</span> ring {</span>
+<span class="code-line del">    out.<span class="fn">push</span>(p <span class="chg">-</span> prev);</span>
+<span class="code-line">    prev = p;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        各ノードが担当するのは、1つ手前のノードの位置の次から自分の位置までなので、その数は位置の差になります。先頭のノードの1つ手前は環を一周した最後のノードなので、<code>prev</code> は 200 から始まります。最初の <code>p</code> は 10 で、<code>10 - 200</code> は u8 で表せない負の数です。デバッグビルドの Rust は整数の演算があふれると「attempt to subtract with overflow」でパニックするので、何も <code>push</code> しないまま止まり、<code>println!</code> にも届きません。<sup class="fn-ref">1</sup>
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>ring</code> のノード数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">let</span> <span class="kw">mut</span> prev = ring[ring.<span class="fn">len</span>() - <span class="nu">1</span>];</span>
+<span class="code-line"><span class="kw">let</span> <span class="kw">mut</span> out = <span class="ty">Vec</span>::<span class="fn">new</span>();</span>
+<span class="code-line"><span class="kw">for</span> &amp;p <span class="kw">in</span> ring {</span>
+<span class="code-line ins">    out.<span class="fn">push</span>(p<span class="chg">.<span class="fn">wrapping_sub</span>(</span>prev)<span class="chg">)</span>;</span>
+<span class="code-line">    prev = p;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        環の上の差は、256 で割った余りで数えるのが正しい長さです。<code>wrapping_sub</code> は結果を 256 で割った余りにして返すので、<code>10 - 200</code> は <code>-190 + 256 = 66</code> になり、201〜255 の55個と 0〜10 の11個を合わせた数と一致します。ほかのノードでは <code>p</code> のほうが大きいので、普通の引き算と同じ 90 と 100 です。ノードが2つ以上で位置が重ならなければ、どの差も 1〜255 に収まり、u8 で正しく表せます。
+      </p>
+      <ol class="footnotes">
+        <li>リリースビルドでは、あふれの検査が既定で外れ、引き算は黙って 256 で割った余りになります。この関数はそこで偶然正しい値を返しますが、それに頼らず <code>wrapping_sub</code> と書けば、どのビルドでも同じ意味になります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

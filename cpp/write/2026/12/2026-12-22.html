@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="整数の列を 0 から n-1 までの添字に置き換え、同じ値どうしは先に現れたものを小さくする関数を書きます。安定ソートと、並べた位置を元の添字へ戻す書き方を扱います。">
+<title>同値は出現順の座標圧縮</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "同値は出現順の座標圧縮" },
+      "keywords": "coordinate-compression, stable-sort, permutation, sorting",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "整数の列を 0 から n-1 までの添字に置き換え、同じ値どうしは先に現れたものを小さくする関数を書きます。安定ソートと、並べた位置を元の添字へ戻す書き方を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-22">C23</a>
+  <a href="/cpp/write/2026-12-22" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-22">Rust 2024</a>
+  <a href="/haskell/write/2026-12-22">Haskell 2010</a>
+  <a href="/zig/write/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-22">READ</a>
+  <a href="/cpp/write/2026-12-22" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-22">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="同値は出現順の座標圧縮"
+  data-tags="coordinate-compression stable-sort permutation sorting"
+  data-concepts="座標圧縮, 安定ソート, stable_sort, 順位, 逆置換, stable rank, argsort"
+  data-level="peacock"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">stable_rank.cpp</p>
+    <pre class="code"><code><span class="code-line">std::<span class="ty">vector</span>&lt;std::<span class="ty">size_t</span>&gt;</span>
+<span class="code-line"><span class="fn">stable_rank</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;&amp; a) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    整数の列 <code>a</code> の各要素を 0 から <code>a.size() - 1</code> までの添字に置き換えた列を返す <code>stable_rank</code> を書いてください。値が小さい要素ほど小さい添字にし、同じ値どうしは <code>a</code> の中で先に現れたものを小さくするので、どの添字もちょうど1回ずつ使われます。<code>a</code> が空なら空の列を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>stable_rank({50, 10, 50, 30})</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>{2, 0, 3, 1}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>stable_rank({})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>{}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>stable_rank({7, 7, 7})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>{0, 1, 2}</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> log <var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>a</code> の要素数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line">std::<span class="ty">vector</span>&lt;std::<span class="ty">size_t</span>&gt;</span>
+<span class="code-line"><span class="fn">stable_rank</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;&amp; a) {</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;std::<span class="ty">size_t</span>&gt; <span class="fn">idx</span>(a.<span class="fn">size</span>());</span>
+<span class="code-line ins">    std::<span class="fn">iota</span>(idx.<span class="fn">begin</span>(), idx.<span class="fn">end</span>(), <span class="nu">0uz</span>);</span>
+<span class="code-line ins">    std::ranges::<span class="fn">stable_sort</span>(</span>
+<span class="code-line ins">        idx, {}, [&amp;](std::<span class="ty">size_t</span> i) {</span>
+<span class="code-line ins">            <span class="kw">return</span> a[i];</span>
+<span class="code-line ins">        });</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;std::<span class="ty">size_t</span>&gt; <span class="fn">r</span>(a.<span class="fn">size</span>());</span>
+<span class="code-line ins">    <span class="kw">for</span> (std::<span class="ty">size_t</span> k = <span class="nu">0</span>; k &lt; idx.<span class="fn">size</span>();</span>
+<span class="code-line ins">         ++k)</span>
+<span class="code-line ins">        r[idx[k]] = k;</span>
+<span class="code-line ins">    <span class="kw">return</span> r;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        参考実装は値そのものではなく、添字の列 <code>idx</code> を <code>a[i]</code> の順に並べ替えます。<code>stable_sort</code> は等しい要素の元の順序を保つので、同じ値の添字は <code>a</code> に現れた順に並びます。並べ替えたあとの <code>k</code> 番目の <code>idx[k]</code> が添字 <code>k</code> を受け取る要素なので、<code>r[idx[k]] = k</code> で元の位置に書き戻します。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        よく知られた「並べ替えて重複を消し、<code>lower_bound</code> で引く」形を使うと、入力例 1 の2つの <code>50</code> がどちらも同じ添字になり、条件を満たしません。<code>std::sort</code> で並べ替えても、等しい要素の順序が決まらないので、<code>50</code> のどちらが 2 になるかは保証されません。
+      </p>
+      <p>
+        入力例 1 では <code>idx</code> が <code>{1, 3, 0, 2}</code> と並び、<code>r[1] = 0</code>、<code>r[3] = 1</code>、<code>r[0] = 2</code>、<code>r[2] = 3</code> と書き戻されて <code>{2, 0, 3, 1}</code> になります。添字も順位も std::size_t で持つので、要素がいくつあってもあふれません。空の <code>a</code> では、どのループも一度も回らずに空の列が返ります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

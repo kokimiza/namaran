@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="座標圧縮した列に、元の列に無い値を std::ranges::lower_bound で問い合わせると、どの添字が返るかを追います。lower_bound が返す位置の意味を扱います。">
+<title>座標圧縮と無い値の添字</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "座標圧縮と無い値の添字" },
+      "keywords": "coordinate-compression, lower-bound, binary-search",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "座標圧縮した列に、元の列に無い値を std::ranges::lower_bound で問い合わせると、どの添字が返るかを追います。lower_bound が返す位置の意味を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-22">C23</a>
+  <a href="/cpp/read/2026-12-22" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-22">Rust 2024</a>
+  <a href="/haskell/read/2026-12-22">Haskell 2010</a>
+  <a href="/zig/read/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-22" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-22">WRITE</a>
+  <a href="/cpp/debug/2026-12-22">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="座標圧縮と無い値の添字"
+  data-tags="coordinate-compression lower-bound binary-search"
+  data-concepts="座標圧縮, lower_bound, 二分探索, 挿入位置, coordinate compression, insertion point"
+  data-level="peacock"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">compress_query.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;algorithm&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; xs{<span class="nu">700</span>, <span class="nu">20</span>, <span class="nu">5000</span>};</span>
+<span class="code-line">    std::ranges::<span class="fn">sort</span>(xs);</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> q : {<span class="nu">20</span>, <span class="nu">300</span>, <span class="nu">700</span>, <span class="nu">9000</span>}) {</span>
+<span class="code-line">        <span class="kw">auto</span> it =</span>
+<span class="code-line">            std::ranges::<span class="fn">lower_bound</span>(xs, q);</span>
+<span class="code-line">        std::<span class="fn">println</span>(<span class="st">"{}"</span>, it - xs.<span class="fn">begin</span>());</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>0
+1
+1
+3
+</samp></pre>
+      </div>
+      <p>
+        並べ替えた <code>xs</code> は <code>{20, 700, 5000}</code> です。<code>lower_bound</code> は「<code>q</code> 以上である最初の要素」を指すイテレータを返すので、<code>20</code> は添字 0、<code>700</code> は添字 1 になります。<code>xs</code> に無い <code>300</code> でも、300 以上で最初の要素は <code>700</code> なので、結果は <code>700</code> と同じ 1 です。<code>9000</code> 以上の要素は無く、返るのは末尾の <code>xs.end()</code> なので、添字は要素数と同じ 3 になります。
+      </p>
+      <p>
+        <code>std::find</code> のつもりで読むと、見つからない <code>300</code> は末尾を指すと考えて 3 と答えてしまいます。<code>lower_bound</code> の結果の添字は、<code>xs</code> の中で <code>q</code> より小さい要素の個数です。<code>xs</code> にある値ならそれがそのまま圧縮後の番号になり、無い値なら、そこへ挿入したときに入る位置になります。そのため <code>300</code> と <code>700</code> は同じ番号に重なります。問い合わせる値も区別したいなら、圧縮する前に <code>xs</code> へ入れておく必要があります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

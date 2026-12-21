@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="2つのノードの仮想ノードを BTreeMap の環に置くと、位置が重なったところで何が残るかを追います。insert の上書き、キー順の走査、retain を組み合わせて扱います。">
+<title>重なった仮想ノード</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "重なった仮想ノード" },
+      "keywords": "consistent-hashing, virtual-node, ordered-map",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "2つのノードの仮想ノードを BTreeMap の環に置くと、位置が重なったところで何が残るかを追います。insert の上書き、キー順の走査、retain を組み合わせて扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-22">C23</a>
+  <a href="/cpp/read/2026-12-22">C++26</a>
+  <a href="/rust/read/2026-12-22" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-22">Haskell 2010</a>
+  <a href="/zig/read/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-22" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-22">WRITE</a>
+  <a href="/rust/debug/2026-12-22">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="重なった仮想ノード"
+  data-tags="consistent-hashing virtual-node ordered-map"
+  data-concepts="コンシステントハッシュ, 仮想ノード, BTreeMap::insert, 上書き, retain, consistent hashing, virtual node, btreemap overwrite"
+  data-level="bison"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">virtual_nodes.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::collections::<span class="ty">BTreeMap</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> ring = <span class="ty">BTreeMap</span>::<span class="fn">new</span>();</span>
+<span class="code-line">    <span class="kw">for</span> (node, base) <span class="kw">in</span></span>
+<span class="code-line">        [(<span class="st">'A'</span>, <span class="nu">30</span>), (<span class="st">'B'</span>, <span class="nu">90</span>)]</span>
+<span class="code-line">    {</span>
+<span class="code-line">        <span class="kw">for</span> i <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">3</span> {</span>
+<span class="code-line">            ring.<span class="fn">insert</span>(base + <span class="nu">60</span> * i, node);</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="kw">let</span> s: <span class="ty">String</span> = ring.<span class="fn">values</span>().<span class="fn">collect</span>();</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{s}"</span>);</span>
+<span class="code-line">    ring.<span class="fn">retain</span>(|_, n| *n != <span class="st">'B'</span>);</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{}"</span>, ring.<span class="fn">len</span>());</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>ABBB
+1
+</samp></pre>
+      </div>
+      <p>
+        <code>'A'</code> は位置 30・90・150 に、<code>'B'</code> は 90・150・210 に入れられます。<code>BTreeMap::insert</code> は、すでにあるキーに入れると値を新しいほうで置き換えるので、あとから入れた <code>'B'</code> が 90 と 150 を取ります。マップは <code>{30: 'A', 90: 'B', 150: 'B', 210: 'B'}</code> になり、<code>values()</code> はこれをキーの小さい順に返すので、1行目は <code>ABBB</code> です。
+      </p>
+      <p>
+        <code>retain</code> は値が <code>'B'</code> の項目をすべて消し、残るのは 30 の <code>'A'</code> だけです。上書きされた 90 と 150 の <code>'A'</code> はその時点でマップから消えているので、<code>'B'</code> がいなくなっても戻りません。<code>'A'</code> は3つの位置に置いたのに、2行目は 1 になります。
+      </p>
+      <p>
+        規則を1つずつ使うと、それぞれ別の誤答に着きます。重なった位置に両方が残ると読むと1行目は6文字になり、<code>insert</code> が先に入れた値を残すと読むと1行目は <code>AAAB</code>、2行目は 3 になります。どちらの読み方も、位置が重なった仮想ノードでは片方のノードの点が黙って減り、もう片方が抜けても戻らない、という結果を見落としています。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

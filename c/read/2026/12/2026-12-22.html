@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="_Generic で式の型名を出すと、char 型の変数と文字定数 &#x27;a&#x27; とで選ばれる型が分かれます。C の文字定数の型と、_Generic が制御式の型をどう決めるかを扱います。">
+<title>文字定数の型と_Generic</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "文字定数の型と_Generic" },
+      "keywords": "character-constant, generic-selection, type-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "_Generic で式の型名を出すと、char 型の変数と文字定数 'a' とで選ばれる型が分かれます。C の文字定数の型と、_Generic が制御式の型をどう決めるかを扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-22" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-22">C++26</a>
+  <a href="/rust/read/2026-12-22">Rust 2024</a>
+  <a href="/haskell/read/2026-12-22">Haskell 2010</a>
+  <a href="/zig/read/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-22" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-22">WRITE</a>
+  <a href="/c/debug/2026-12-22">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="文字定数の型と_Generic"
+  data-tags="character-constant generic-selection type-conversion"
+  data-concepts="文字定数の型, 文字リテラル, sizeof(&#x27;a&#x27;), _Generic, character constant, char literal type"
+  data-level="peacock"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">type_name.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="pp">#define</span> <span class="fn">TYPE</span>(x) \</span>
+<span class="code-line">    <span class="kw">_Generic</span>((x), <span class="ty">char</span>: <span class="st">"char"</span>, <span class="ty">int</span>: <span class="st">"int"</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">char</span> c = <span class="st">'a'</span>;</span>
+<span class="code-line">    <span class="fn">puts</span>(<span class="fn">TYPE</span>(c));</span>
+<span class="code-line">    <span class="fn">puts</span>(<span class="fn">TYPE</span>(<span class="st">'a'</span>));</span>
+<span class="code-line">    <span class="fn">puts</span>(<span class="fn">TYPE</span>(<span class="st">"a"</span>[<span class="nu">0</span>]));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>char
+int
+char
+</samp></pre>
+      </div>
+      <p>
+        <code>_Generic</code> は制御式を評価せず、その型だけを見て対応する腕を選びます。制御式には左辺値変換がかかるだけで、整数昇格は起きません。そのため char 型の変数 <code>c</code> は char のまま <code>"char"</code> を選びます。<code>"a"[0]</code> は文字列リテラル、つまり char の配列の要素なので、これも char です。
+      </p>
+      <p>
+        2行目だけが違うのは、C では <code>'a'</code> のような文字定数の型が int だからです。C++ では char なので、その感覚で読むと3行とも <code>char</code> になります。C で文字定数が int なのは、char の値は式の中で使われる前にどのみち int に格上げされ、char のまま計算されることがないからです。同じ理由で、C の <code>sizeof('a')</code> は 1 ではなく <code>sizeof(int)</code> と等しくなります。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li>C23 で加わった <code>u8'a'</code> の形の文字定数は例外で、型は unsigned char です。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

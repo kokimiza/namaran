@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="座標圧縮のつもりのコードで、圧縮後の番号が 0, 1, 2 と詰まらずに飛びます。std::ranges::unique が取り除く重複と、並べ替える順番を扱います。">
+<title>座標圧縮の番号が飛ぶ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "座標圧縮の番号が飛ぶ" },
+      "keywords": "coordinate-compression, deduplication, sorting",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "座標圧縮のつもりのコードで、圧縮後の番号が 0, 1, 2 と詰まらずに飛びます。std::ranges::unique が取り除く重複と、並べ替える順番を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-22">C23</a>
+  <a href="/cpp/debug/2026-12-22" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-22">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-22">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-22">READ</a>
+  <a href="/cpp/write/2026-12-22">WRITE</a>
+  <a href="/cpp/debug/2026-12-22" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="座標圧縮の番号が飛ぶ"
+  data-tags="coordinate-compression deduplication sorting"
+  data-concepts="座標圧縮, std::unique, 重複除去, 隣り合う重複, coordinate compression, unique requires sorted"
+  data-level="hedgehog"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">compress.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;algorithm&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; a{<span class="nu">20</span>, <span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">30</span>};</span>
+<span class="code-line">    <span class="kw">auto</span> xs = a;</span>
+<span class="code-line">    <span class="kw">auto</span> [first, last] =</span>
+<span class="code-line">        std::ranges::<span class="fn">unique</span>(xs);</span>
+<span class="code-line">    xs.<span class="fn">erase</span>(first, last);</span>
+<span class="code-line">    std::ranges::<span class="fn">sort</span>(xs);</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> x : a) {</span>
+<span class="code-line">        <span class="kw">auto</span> it =</span>
+<span class="code-line">            std::ranges::<span class="fn">lower_bound</span>(xs, x);</span>
+<span class="code-line">        std::<span class="fn">println</span>(<span class="st">"{}"</span>, it - xs.<span class="fn">begin</span>());</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    このプログラムは、<code>a</code> の各要素を「<code>a</code> に現れる値の種類の中で、小さいほうから何番目か」(0 から数える)に置き換え、1行に1つずつ出力するつもりです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>1
+0
+1
+3</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>1
+0
+1
+2</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">auto</span> [first, last] =</span>
+<span class="code-line">    std::ranges::<span class="fn">unique</span>(xs);</span>
+<span class="code-line">xs.<span class="fn">erase</span>(first, last);</span>
+<span class="code-line del">std::ranges::<span class="fn">sort</span>(xs);</span>
+</code></pre>
+      <p>
+        <code>std::ranges::unique</code> が取り除くのは、隣り合って並んだ等しい要素だけです。<code>xs</code> は <code>{20, 10, 20, 30}</code> で、2つの <code>20</code> は離れているので何も消えません。そのあとで並べ替えるので、<code>xs</code> は <code>{10, 20, 20, 30}</code> と重複を残したままになります。<code>30</code> より小さい要素はこの中に3つあるので、<code>lower_bound</code> は 30 に添字 3 を返し、番号が 2 を飛ばします。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> log <var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>a</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">std::ranges::<span class="fn">sort</span>(xs);</span>
+<span class="code-line"><span class="kw">auto</span> [first, last] =</span>
+<span class="code-line">    std::ranges::<span class="fn">unique</span>(xs);</span>
+<span class="code-line">xs.<span class="fn">erase</span>(first, last);</span>
+</code></pre>
+      <p>
+        先に並べ替えると、等しい値はすべて隣り合います。そうなってから <code>unique</code> を呼べば、各値の2つ目以降が後ろへ寄せられ、<code>erase</code> がそれを消します。<code>xs</code> は <code>{10, 20, 30}</code> になり、どの値の添字も「それより小さい値の種類の数」と等しくなるので、番号は 0 から詰まって並びます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

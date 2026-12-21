@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="変数の真偽を並べたリストから、番号で表したリテラルの真偽を !! で取り出す関数が、違う変数を読みます。1から数える変数の番号と、0から数える !! の添字を扱います。">
+<title>リテラルの番号と添字</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "リテラルの番号と添字" },
+      "keywords": "satisfiability, off-by-one, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "変数の真偽を並べたリストから、番号で表したリテラルの真偽を !! で取り出す関数が、違う変数を読みます。1から数える変数の番号と、0から数える !! の添字を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-22">C23</a>
+  <a href="/cpp/debug/2026-12-22">C++26</a>
+  <a href="/rust/debug/2026-12-22">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-22" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-22">READ</a>
+  <a href="/haskell/write/2026-12-22">WRITE</a>
+  <a href="/haskell/debug/2026-12-22" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="リテラルの番号と添字"
+  data-tags="satisfiability off-by-one list"
+  data-concepts="リテラル, 変数の番号, !! 演算子, 0始まりの添字, オフバイワン, literal evaluation, off-by-one, list index"
+  data-level="hedgehog"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">Literal.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">module</span> <span class="ty">Main</span> (main) <span class="kw">where</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">value</span> <span class="op">::</span> [<span class="ty">Bool</span>] <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Bool</span></span>
+<span class="code-line"><span class="fn">value</span> vs l</span>
+<span class="code-line">  | l &gt; <span class="nu">0</span> = vs !! l</span>
+<span class="code-line">  | otherwise = not (vs !! negate l)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (map (value vs) [<span class="nu">1</span>, -<span class="nu">2</span>, -<span class="nu">1</span>])</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  vs = [<span class="ty">True</span>, <span class="ty">False</span>, <span class="ty">True</span>]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>value</code> は、変数 x1, x2, x3, … の真偽を順に並べたリスト <code>vs</code> を受け取り、リテラル <code>l</code> の真偽を返すつもりの関数です。リテラルは整数で、正の <code>n</code> は xn そのもの、負の <code>-n</code> は xn の否定を表し、その変数は必ず <code>vs</code> の中にあります。<code>main</code> は x1 が真、x2 が偽、x3 が真のもとで、リテラル 1、-2、-1 の真偽を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>[False,False,True]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[True,True,False]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">value</span> vs l</span>
+<span class="code-line del">  | l &gt; <span class="nu">0</span> = vs !! l</span>
+<span class="code-line del">  | otherwise = not (vs !! negate l)</span>
+</code></pre>
+      <p>
+        <code>!!</code> は先頭を 0 番目として数えるので、<code>vs !! 1</code> は x1 ではなく2番目の x2 を返します。リテラル 1 は x2 の <code>False</code> を、-2 は x3 の <code>True</code> を読んでその否定の <code>False</code> を、-1 は x2 を読んでその否定の <code>True</code> を返し、3つとも逆になります。リテラルが 3 や -3 なら、添字 3 は長さ3のリストの範囲の外なので、<code>!!</code> は例外を投げて止まります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>vs</code> の長さ</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">value</span> vs l</span>
+<span class="code-line ins">  | l &gt; <span class="nu">0</span> = vs !! <span class="chg">(l - <span class="nu">1</span>)</span></span>
+<span class="code-line ins">  | otherwise = not (vs !! <span class="chg">(</span>negate l <span class="chg">- <span class="nu">1</span>))</span></span>
+</code></pre>
+      <p>
+        変数の番号から1を引いて添字にすると、xn は <code>vs !! (n - 1)</code> で取り出せます。番号は 1 から <code>vs</code> の長さまでなので、添字は 0 から長さ - 1 に収まり、どのリテラルでも範囲の外を読みません。<code>!!</code> はリストを先頭からたどるので、時間は <code>vs</code> の長さに比例します。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li>論理式を整数で書くとき変数を 1 から数えるのは、0 には符号を付けても否定を表せないからです。SAT ソルバがよく読む DIMACS 形式も同じ数え方で、0 は節の終わりの印に使われています。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

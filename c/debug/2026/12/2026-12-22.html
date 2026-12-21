@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="可変長引数で受け取った文字を va_arg(ap, char) で取り出すと未定義動作になり、GCC では異常終了します。... に渡した char が int に拡張されて渡る規則を扱います。">
+<title>可変長引数で渡すchar</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-22">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-22" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-22",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-22",
+      "datePublished": "2026-12-22",
+      "dateModified": "2026-12-22",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "可変長引数で渡すchar" },
+      "keywords": "variadic-function, default-argument-promotion, undefined-behavior",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "可変長引数で受け取った文字を va_arg(ap, char) で取り出すと未定義動作になり、GCC では異常終了します。... に渡した char が int に拡張されて渡る規則を扱います。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-22" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-22">C++26</a>
+  <a href="/rust/debug/2026-12-22">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-22">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-22">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-22">READ</a>
+  <a href="/c/write/2026-12-22">WRITE</a>
+  <a href="/c/debug/2026-12-22" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="可変長引数で渡すchar"
+  data-tags="variadic-function default-argument-promotion undefined-behavior"
+  data-concepts="可変長引数, va_arg, 既定の実引数拡張, stdarg.h, default argument promotions, va_arg char"
+  data-level="peacock"
+>
+  <h2>2026-12-22</h2>
+  <div class="code-frame">
+    <p class="code-filename">put_chars.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdarg.h&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">void</span> <span class="fn">put_chars</span>(<span class="ty">int</span> n, ...) {</span>
+<span class="code-line">    <span class="ty">va_list</span> ap;</span>
+<span class="code-line">    <span class="fn">va_start</span>(ap, n);</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; i++)</span>
+<span class="code-line">        <span class="fn">putchar</span>(<span class="fn">va_arg</span>(ap, <span class="ty">char</span>));</span>
+<span class="code-line">    <span class="fn">va_end</span>(ap);</span>
+<span class="code-line">    <span class="fn">putchar</span>(<span class="st">'\n'</span>);</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">char</span> a = <span class="st">'o'</span>, b = <span class="st">'k'</span>;</span>
+<span class="code-line">    <span class="fn">put_chars</span>(<span class="nu">2</span>, a, b);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>put_chars</code> は、可変長引数で受け取った <code>n</code> 個の文字を順に出力し、最後に改行するつもりの関数です。<code>main</code> は char 型の変数 <code>a</code> と <code>b</code> を渡して呼びます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（GCC では何も出力せずに異常終了する）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>ok</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; i++)</span>
+<span class="code-line del">    <span class="fn">putchar</span>(<span class="fn">va_arg</span>(ap, <span class="chg"><span class="ty">char</span></span>));</span>
+</code></pre>
+      <p>
+        プロトタイプの <code>...</code> の部分に渡した実引数には、既定の実引数拡張がかかります。char や short は int に、float は double に変換されてから渡るという規則です。<code>main</code> の <code>a</code> と <code>b</code> も、int として渡っています。<code>va_arg(ap, char)</code> は渡ったものと違う型で取り出そうとしているので、未定義動作です。
+      </p>
+      <p>
+        GCC はこの <code>va_arg</code> に警告を出し、そこに着いたらプログラムを止める命令を置きます。最初の <code>va_arg</code> で止まるので、<code>o</code> も改行も出力されません。<sup class="fn-ref">1</sup>
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は渡す文字の個数 <code>n</code></span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; n; i++)</span>
+<span class="code-line ins">    <span class="fn">putchar</span>(<span class="fn">va_arg</span>(ap, <span class="chg"><span class="ty">int</span></span>));</span>
+</code></pre>
+      <p>
+        渡ったときの型である int で取り出せば、<code>va_arg</code> の型と実引数の型が一致します。<code>putchar</code> はもともと int を受け取る関数なので、取り出した値をそのまま渡せます。呼び出し側が char の変数を渡しても、文字定数や int の値を渡しても、<code>...</code> を通った時点ではどれも int なので、この直し方はどの呼び方でも正しく動きます。
+      </p>
+      <ol class="footnotes">
+        <li>GCC 14 の警告は「'char' is promoted to 'int' when passed through '...'」で、「if this code is reached, the program will abort」という注記が続きます。止まり方はコンパイラによって違い、何事もなく動いて見えるものもあります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
