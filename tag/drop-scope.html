@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「dropスコープ」を扱ったNamaranのコーディングドリル15問。MutexGuard、一時値の寿命、更新の取りこぼし、読み取りと書き込みの間、Arc&lt;Mutex&gt;、lost update。">
+<meta name="description" content="「dropスコープ」を扱ったNamaranのコーディングドリル16問。一時値の寿命、ブロック末尾の式、ドロップ順、Rust 2024、tail expression temporary scope、drop order。">
 <title>dropスコープ</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/drop-scope">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,11 @@
   <h2>dropスコープ</h2>
 
   <p class="lede">
-    「dropスコープ」を扱った15問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「dropスコープ」を扱った16問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/read/2026-12-23">Rust / READ · 2026-12-23</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">末尾の一時値が先に消える</span> <span class="past-concepts">一時値の寿命, ブロック末尾の式, ドロップ順, Rust 2024, tail expression temporary scope, drop order, temporary lifetime</span></li>
     <li><a href="/rust/debug/2026-12-21">Rust / DEBUG · 2026-12-21</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">2回に分けたロック</span> <span class="past-concepts">MutexGuard, 一時値の寿命, 更新の取りこぼし, 読み取りと書き込みの間, Arc&lt;Mutex&gt;, lost update, guard dropped at end of statement, read-modify-write</span></li>
     <li><a href="/rust/read/2026-12-18">Rust / READ · 2026-12-18</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">いつ unmap されるか</span> <span class="past-concepts">Dropの順序, let _ の即時drop, シャドーイング, メモリマップの解除, drop order, let underscore, shadowing, munmap, RAII</span></li>
     <li><a href="/rust/debug/2026-12-17">Rust / DEBUG · 2026-12-17</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">借用を返さないRef</span> <span class="past-concepts">RefCell, Ref, 内部可変性, 二重借用, BorrowMutError, 省略されたライフタイム, interior mutability, already borrowed, drop scope</span></li>

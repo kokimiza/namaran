@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="同じ式 acc * 2 + n % 2 を再帰とループで書いた2つの関数が、1から127のうちいくつで一致するかを読むドリル。計算する向きの違いを見抜けば、127回を追わずに答えが出ます。2026-12-23のC++ READ。">
+<title>同じ式の再帰とループ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-23">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-23" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-23",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-23",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "同じ式の再帰とループ" },
+      "keywords": "recursion, loop, radix-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "同じ式 acc * 2 + n % 2 を再帰とループで書いた2つの関数が、1から127のうちいくつで一致するかを読むドリル。計算する向きの違いを見抜けば、127回を追わずに答えが出ます。2026-12-23のC++ READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-23">C23</a>
+  <a href="/cpp/read/2026-12-23" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-23">Rust 2024</a>
+  <a href="/haskell/read/2026-12-23">Haskell 2010</a>
+  <a href="/zig/read/2026-12-23">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-23" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-23">WRITE</a>
+  <a href="/cpp/debug/2026-12-23">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="同じ式の再帰とループ"
+  data-tags="recursion loop radix-conversion"
+  data-concepts="再帰とループ, 戻りがけの計算, 2進数, ビットの反転, 回文, recursion vs loop, bit reversal, binary palindrome"
+  data-level="whale"
+>
+  <h2>2026-12-23</h2>
+  <div class="code-frame">
+    <p class="code-filename">bits.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">unsigned</span> <span class="fn">rec</span>(<span class="ty">unsigned</span> n) {</span>
+<span class="code-line">    <span class="kw">return</span> n ? <span class="fn">rec</span>(n / <span class="nu">2</span>) * <span class="nu">2</span> + n % <span class="nu">2</span> : <span class="nu">0</span>;</span>
+<span class="code-line">}</span>
+<span class="code-line"><span class="ty">unsigned</span> <span class="fn">loop</span>(<span class="ty">unsigned</span> n) {</span>
+<span class="code-line">    <span class="ty">unsigned</span> acc = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (; n != <span class="nu">0</span>; n /= <span class="nu">2</span>)</span>
+<span class="code-line">        acc = acc * <span class="nu">2</span> + n % <span class="nu">2</span>;</span>
+<span class="code-line">    <span class="kw">return</span> acc;</span>
+<span class="code-line">}</span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="ty">int</span> same = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">unsigned</span> n = <span class="nu">1</span>; n &lt; <span class="nu">128</span>; ++n)</span>
+<span class="code-line">        same += <span class="fn">rec</span>(n) == <span class="fn">loop</span>(n);</span>
+<span class="code-line">    std::<span class="fn">println</span>(<span class="st">"{}"</span>, same);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>22
+</samp></pre>
+      </div>
+      <p>
+        <code>rec</code> と <code>loop</code> は、どちらも <code>n</code> を2で割りながら、下の桁 <code>n % 2</code> を「2倍して足す」で積み上げます。同じ式を使っていても、足す順序は逆です。<code>loop</code> は最下位のビットを最初に <code>acc</code> へ入れ、あとから入るビットがそれを上の桁へ押し上げていきます。<code>rec</code> は <code>rec(n / 2)</code> から戻ってきてから自分のビットを足すので、いちばん上のビットから順に組み立てます。
+      </p>
+      <p>
+        このため <code>rec(n)</code> は <code>n</code> そのものです。<code>n / 2</code> が <code>n</code> から最下位のビットを取り除いた数なので、それが正しく組み立て直されていれば、2倍して <code>n % 2</code> を足すと <code>n</code> に戻ります。<code>loop(n)</code> のほうは、<code>n</code> の2進数の並びを逆に読んだ数です。たとえば 6 は 2進数で 110 なので、<code>loop(6)</code> は 011 の 3 になります。
+      </p>
+      <p>
+        すると <code>rec(n) == loop(n)</code> は、<code>n</code> の2進数を逆から読んでも同じになるかという判定です。<code>n</code> の最上位のビットは 1 なので、逆から読んで同じになる数は最下位のビットも 1 で、偶数は1つも当てはまりません。<code>k</code> 桁でそうなる数は、上半分の桁(真ん中の桁を含む)を決めると残りが決まり、先頭は 1 に決まっているので、上半分の残りの桁の数だけ 2 を掛けた個数あります。128 未満は 7 桁以下なので、1 桁から 7 桁まで順に 1, 1, 2, 2, 4, 4, 8 個で、合わせて 22 個です。
+      </p>
+      <p>
+        再帰とループを同じ処理の書き換えだと読むと、127 が出力されると答えることになります。<code>loop</code> と同じ順でビットを入れる再帰にするには、<code>acc</code> を引数で渡し、<code>rec2(n / 2, acc * 2 + n % 2)</code> のように呼ぶ前に計算を済ませます。呼び出しの前にする計算は行きがけに、後にする計算は戻りがけに行われます。変数を1つ持ち回るループにそのまま置き換えられるのは、前者の形です。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="RefCell の Vec を作業キューにして while let で取り出すループが、本体で borrow_mut を呼んだところで panic するバグを直すドリル。while let の条件で作った一時値はループ本体の終わりまで残ります。2026-12-23のRust DEBUG。">
+<title>while letが握る借用</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-23">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-23" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-23",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-23",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "while letが握る借用" },
+      "keywords": "interior-mutability, temporary, panic, borrow",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "RefCell の Vec を作業キューにして while let で取り出すループが、本体で borrow_mut を呼んだところで panic するバグを直すドリル。while let の条件で作った一時値はループ本体の終わりまで残ります。2026-12-23のRust DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-23">C23</a>
+  <a href="/cpp/debug/2026-12-23">C++26</a>
+  <a href="/rust/debug/2026-12-23" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-23">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-23">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-23">READ</a>
+  <a href="/rust/write/2026-12-23">WRITE</a>
+  <a href="/rust/debug/2026-12-23" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="while letが握る借用"
+  data-tags="interior-mutability temporary panic borrow"
+  data-concepts="RefCell, borrow_mut, while let, 検査対象の一時値, already borrowed, BorrowMutError, while let temporary, scrutinee temporary lifetime"
+  data-level="peacock"
+>
+  <h2>2026-12-23</h2>
+  <div class="code-frame">
+    <p class="code-filename">drain.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::cell::<span class="ty">RefCell</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">drain</span>(q: &amp;<span class="ty">RefCell</span>&lt;<span class="ty">Vec</span>&lt;<span class="ty">u32</span>&gt;&gt;) -&gt; <span class="ty">u32</span> {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> sum = <span class="nu">0</span>;</span>
+<span class="code-line">    <span class="kw">while</span> <span class="kw">let</span> <span class="fn">Some</span>(n) = q.<span class="fn">borrow_mut</span>().<span class="fn">pop</span>()</span>
+<span class="code-line">    {</span>
+<span class="code-line">        <span class="kw">if</span> n &gt; <span class="nu">1</span> {</span>
+<span class="code-line">            q.<span class="fn">borrow_mut</span>().<span class="fn">push</span>(n / <span class="nu">2</span>);</span>
+<span class="code-line">        }</span>
+<span class="code-line">        sum += n;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    sum</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> q = <span class="ty">RefCell</span>::<span class="fn">new</span>(<span class="mc">vec!</span>[<span class="nu">5</span>, <span class="nu">3</span>]);</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{}"</span>, <span class="fn">drain</span>(&amp;q));</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>drain</code> は、<code>q</code> から数を1つずつ取り出して合計し、取り出した数が 1 より大きければ、その半分を <code>q</code> に積み直すつもりの関数です。<code>q</code> が空になったら合計を返します。合計は u32 に収まるものとします。<code>main</code> は <code>[5, 3]</code> から始めた合計を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（RefCell already borrowed で panic する）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>12</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="chg"><span class="kw">while</span></span> <span class="kw">let</span> <span class="fn">Some</span>(n) = q.<span class="fn">borrow_mut</span>().<span class="fn">pop</span>()</span>
+<span class="code-line del">{</span>
+<span class="code-line">    <span class="kw">if</span> n &gt; <span class="nu">1</span> {</span>
+<span class="code-line">        q.<span class="fn">borrow_mut</span>().<span class="fn">push</span>(n / <span class="nu">2</span>);</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        <code>q.borrow_mut()</code> が返す <code>RefMut</code> は、条件の式の中だけで使う一時値です。ところが <code>while let</code> の <code>=</code> の右側で作った一時値は、パターンに合ったあとも捨てられず、ループ本体を1周し終えるまで生きます。最初に取り出した 3 は 1 より大きいので、本体の <code>q.borrow_mut()</code> が2つ目の可変借用を求め、1つ目の <code>RefMut</code> がまだ残っているので panic します。
+      </p>
+      <p>
+        Rust 2024 でブロックの末尾の式の一時値が早く捨てられるようになったのを知っていると、ここも同じだと読みたくなります。<code>while let</code>・<code>if let</code> の条件や <code>match</code> の対象の一時値は、2024 でも本体が使い終わるまで残ります。本体の値 <code>n</code> は <code>pop</code> が返した u32 の複製で、<code>RefMut</code> を指してはいないのに、借用は残ります。<sup class="fn-ref">1</sup>
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var> log <var>v</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>q</code> の初めの要素数、<var>v</var> は要素の最大値</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="kw">loop</span> {</span>
+<span class="code-line ins"><span class="chg">    </span><span class="kw">let</span> <span class="fn">Some</span>(n) = q.<span class="fn">borrow_mut</span>().<span class="fn">pop</span>()</span>
+<span class="code-line ins">    <span class="kw">else</span> {</span>
+<span class="code-line ins">        <span class="kw">break</span>;</span>
+<span class="code-line ins">    };</span>
+<span class="code-line">    <span class="kw">if</span> n &gt; <span class="nu">1</span> {</span>
+<span class="code-line">        q.<span class="fn">borrow_mut</span>().<span class="fn">push</span>(n / <span class="nu">2</span>);</span>
+<span class="code-line">    }</span>
+</code></pre>
+      <p>
+        <code>let</code> 文の一時値は、その文の終わりで捨てられます。<code>let ... else</code> で取り出せば、<code>RefMut</code> は <code>n</code> を得た時点で手放され、本体の <code>borrow_mut</code> は1つ目の借用として成功します。<code>[5, 3]</code> からは 3, 1, 5, 2, 1 の順に取り出され、合計は 12 です。積み直すのは取り出した数の半分なので、各要素は約 log<sub>2</sub> <var>v</var> 回で 1 に着き、ループは必ず終わります。
+      </p>
+      <ol class="footnotes">
+        <li><code>if let</code> だけは Rust 2024 で変わり、条件の一時値は <code>else</code> の枝に入る前に捨てられるようになりました。パターンに合ったときは、これまでどおり本体の終わりまで残ります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

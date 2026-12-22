@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="test ブロックの中で try と書いて使える、スライスが昇順かを確かめる検査関数を書くドリル。std.testing.expect と同じエラーを返し、空のスライスでも止まらないようにします。2026-12-23のZig WRITE。">
+<title>テストで使う昇順の確認</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-23">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-23" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-23",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-23",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "テストで使う昇順の確認" },
+      "keywords": "testing, assertion, error-handling, boundary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "test ブロックの中で try と書いて使える、スライスが昇順かを確かめる検査関数を書くドリル。std.testing.expect と同じエラーを返し、空のスライスでも止まらないようにします。2026-12-23のZig WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-23">C23</a>
+  <a href="/cpp/write/2026-12-23">C++26</a>
+  <a href="/rust/write/2026-12-23">Rust 2024</a>
+  <a href="/haskell/write/2026-12-23">Haskell 2010</a>
+  <a href="/zig/write/2026-12-23" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-23">READ</a>
+  <a href="/zig/write/2026-12-23" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-23">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="テストで使う昇順の確認"
+  data-tags="testing assertion error-handling boundary"
+  data-concepts="std.testing.expect, テスト用の検査関数, error.TestUnexpectedResult, 空のスライス, 範囲の for, custom assertion, test helper"
+  data-level="peacock"
+>
+  <h2>2026-12-23</h2>
+  <div class="code-frame">
+    <p class="code-filename">expect_sorted.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">expectSorted</span>(xs: []<span class="kw">const</span> <span class="ty">i32</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>xs</code> の要素が小さい順に並んでいるか(隣り合う2つで、前が後ろ以下か)を確かめる <code>expectSorted</code> を書いてください。test ブロックの中で <code>try expectSorted(xs);</code> と書いて使う関数で、並んでいなければ <code>std.testing.expect</code> が失敗したときと同じエラー <code>error.TestUnexpectedResult</code> を返し、並んでいれば何も返しません。要素が0個や1個のスライスは並んでいるとみなします。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>expectSorted(&amp;.{ 1, 2, 2, 5 })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>（エラーを返さない）</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>expectSorted(&amp;.{ 3, 1 })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>error.TestUnexpectedResult</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>expectSorted(&amp;.{})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>（エラーを返さない）</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>xs</code> の長さ</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> expect = std.testing.expect;</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">expectSorted</span>(xs: []<span class="kw">const</span> <span class="ty">i32</span>) !<span class="ty">void</span> {</span>
+<span class="code-line ins">    <span class="kw">if</span> (xs.len == <span class="nu">0</span>) <span class="kw">return</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="nu">1</span>..xs.len) |i| {</span>
+<span class="code-line ins">        <span class="kw">try</span> <span class="fn">expect</span>(xs[i - <span class="nu">1</span>] &lt;= xs[i]);</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        test ブロックは、本体の中でエラーが返ると、そこで止まって失敗になります。<code>std.testing.expect(ok)</code> は <code>ok</code> が偽なら <code>error.TestUnexpectedResult</code> を返すだけの関数なので、参考実装はこれを <code>expect</code> という名前で使い、隣り合う2つごとに <code>try</code> で呼び、最初に崩れた並びのところでそのエラーを呼び出し元へ返します。呼び出し元の test も <code>try</code> で受ければ、同じように止まって失敗します。戻り値の型 <code>!void</code> は、返しうるエラーの集合をコンパイラに推論させる書き方です。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        条件を書き落としやすいのは空のスライスです。<code>for (1..xs.len)</code> の範囲は、始まりが終わりを超えると illegal behavior になり、Debug ビルドでは <code>1..0</code> を作ったところで integer overflow の panic で止まります。先に <code>xs.len == 0</code> で返しておけば、残るのは長さ1以上で、長さ1なら <code>1..1</code> は空の範囲なのでループは回らず、エラーも返りません。入力例 1 では 1 ≤ 2、2 ≤ 2、2 ≤ 5 がすべて成り立ち、入力例 2 では最初の 3 ≤ 1 が偽なのでエラーが返ります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="期限までの残り時間を符号なし整数の引き算で求めたため、期限を過ぎると巨大な待ち時間になるバグを直すドリル。2026-12-23のC DEBUG。">
+<title>期限切れで巻き戻る残り時間</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-23">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-23" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-23",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-23",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "期限切れで巻き戻る残り時間" },
+      "keywords": "timeout, signed-unsigned, integer-arithmetic",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "期限までの残り時間を符号なし整数の引き算で求めたため、期限を過ぎると巨大な待ち時間になるバグを直すドリル。2026-12-23のC DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-23" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-23">C++26</a>
+  <a href="/rust/debug/2026-12-23">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-23">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-23">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-23">READ</a>
+  <a href="/c/write/2026-12-23">WRITE</a>
+  <a href="/c/debug/2026-12-23" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="期限切れで巻き戻る残り時間"
+  data-tags="timeout signed-unsigned integer-arithmetic"
+  data-concepts="残り時間, 期限切れ, 符号なし整数の引き算, ラップアラウンド, unsigned subtraction, wraparound, poll timeout"
+  data-level="hedgehog"
+>
+  <h2>2026-12-23</h2>
+  <div class="code-frame">
+    <p class="code-filename">poll_timeout.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdint.h&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">uint32_t</span> <span class="fn">timeout_ms</span>(<span class="ty">uint32_t</span> now,</span>
+<span class="code-line">                    <span class="ty">uint32_t</span> deadline) {</span>
+<span class="code-line">    <span class="ty">uint32_t</span> left = deadline - now;</span>
+<span class="code-line">    <span class="kw">return</span> left &gt; <span class="nu">0</span> ? left : <span class="nu">0</span>;</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">unsigned</span> <span class="ty">long</span> t = <span class="fn">timeout_ms</span>(<span class="nu">1200</span>, <span class="nu">1000</span>);</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%lu\n"</span>, t);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>timeout_ms</code> は、ミリ秒で数えた現在時刻 <code>now</code> と期限 <code>deadline</code> から、次の待ちに使う時間を返すつもりの関数です。期限を過ぎていれば 0 を返し、呼び出し側はすぐに打ち切れるようにします。<code>main</code> は、期限より 200 ミリ秒遅れた時刻で呼んだ結果を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>4294967096</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="ty">uint32_t</span> <span class="fn">timeout_ms</span>(<span class="ty">uint32_t</span> now,</span>
+<span class="code-line">                    <span class="ty">uint32_t</span> deadline) {</span>
+<span class="code-line del">    <span class="chg"><span class="ty">uint32_t</span> left =</span> deadline <span class="chg">-</span> now<span class="chg">;</span></span>
+<span class="code-line del"><span class="chg">    </span><span class="kw">return</span> <span class="chg">left &gt; <span class="nu">0</span> ? left :</span> <span class="nu">0</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        uint32_t は負の値を持てないので、<code>deadline - now</code> の結果は 2<sup>32</sup> で割った余りになります。<code>1000 - 1200</code> は -200 ではなく、2<sup>32</sup> - 200 = 4294967096 です。<code>left &gt; 0</code> は期限切れを見分けるつもりの比較ですが、0 以外の符号なしの値はすべて正なので、この巨大な値がそのまま返ります。
+      </p>
+      <p>
+        この値を待ち時間に使うと、呼び出し側は打ち切るどころか約 49.7 日待ち続けます。期限を少しでも過ぎた時点で呼ぶと必ず起き、遅れが小さいほど待ち時間は長くなります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="ty">uint32_t</span> <span class="fn">timeout_ms</span>(<span class="ty">uint32_t</span> now,</span>
+<span class="code-line">                    <span class="ty">uint32_t</span> deadline) {</span>
+<span class="code-line ins">    <span class="chg"><span class="kw">if</span> (</span>deadline <span class="chg">&lt;=</span> now<span class="chg">)</span></span>
+<span class="code-line ins"><span class="chg">        </span><span class="kw">return</span> <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">return</span> deadline - now;</span>
+<span class="code-line">}</span>
+</code></pre>
+      <p>
+        引き算の前に <code>deadline</code> と <code>now</code> を比べれば、引き算をするのは <code>deadline</code> が大きいときだけになり、差は必ず 1 以上の正しい値です。期限ちょうどと期限切れは比較の段階で 0 になるので、どれだけ遅れて呼んでも巨大な値は生まれません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="範囲の判定をわずかに書き換えた変異体のうち、3つのテスト入力で元の関数と見分けられないものを読むドリル。境界の値を含まないテストは、境界をずらした変異を見逃します。2026-12-23のHaskell READ。">
+<title>境界をずらした変異の生存</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-23">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-23" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-23",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-23",
+      "datePublished": "2026-12-23",
+      "dateModified": "2026-12-23",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "境界をずらした変異の生存" },
+      "keywords": "mutation-testing, boundary, testing, higher-order",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "範囲の判定をわずかに書き換えた変異体のうち、3つのテスト入力で元の関数と見分けられないものを読むドリル。境界の値を含まないテストは、境界をずらした変異を見逃します。2026-12-23のHaskell READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-23">C23</a>
+  <a href="/cpp/read/2026-12-23">C++26</a>
+  <a href="/rust/read/2026-12-23">Rust 2024</a>
+  <a href="/haskell/read/2026-12-23" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-23">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-23" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-23">WRITE</a>
+  <a href="/haskell/debug/2026-12-23">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="境界をずらした変異の生存"
+  data-tags="mutation-testing boundary testing higher-order"
+  data-concepts="ミューテーションテスト, 変異体, 境界値テスト, テストの検出力, mutation testing, surviving mutant, boundary value"
+  data-level="peacock"
+>
+  <h2>2026-12-23</h2>
+  <div class="code-frame">
+    <p class="code-filename">Boundary.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">inRange</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Bool</span></span>
+<span class="code-line"><span class="fn">inRange</span> x = x &gt;= <span class="nu">0</span> &amp;&amp; x &lt; <span class="nu">10</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">mutants</span> <span class="op">::</span> [<span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Bool</span>]</span>
+<span class="code-line"><span class="fn">mutants</span> =</span>
+<span class="code-line">  [ \x <span class="op">-&gt;</span> x &gt; <span class="nu">0</span> &amp;&amp; x &lt; <span class="nu">10</span></span>
+<span class="code-line">  , \x <span class="op">-&gt;</span> x &gt;= <span class="nu">0</span> &amp;&amp; x &lt;= <span class="nu">10</span></span>
+<span class="code-line">  , \x <span class="op">-&gt;</span> x &lt; <span class="nu">10</span></span>
+<span class="code-line">  ]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">survives</span> <span class="op">::</span> (<span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Bool</span>) <span class="op">-&gt;</span> <span class="ty">Bool</span></span>
+<span class="code-line"><span class="fn">survives</span> m = map m tests == map inRange tests</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">tests</span> <span class="op">::</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">tests</span> = [-<span class="nu">1</span>, <span class="nu">5</span>, <span class="nu">20</span>]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (map survives mutants)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>[True,True,False]
+</samp></pre>
+      </div>
+      <p>
+        <code>mutants</code> の3つの関数は、<code>inRange</code> の比較を1か所ずつ書き換えたものです。<code>survives m</code> は、<code>tests</code> の3つの入力すべてで <code>m</code> が <code>inRange</code> と同じ答えを返すとき <code>True</code> になります。テストがその書き換えに気付けなかった、という意味です。
+      </p>
+      <p>
+        書き換えたものと元の関数の答えが違うのは、書き換えた比較の境目の上だけです。<code>x &gt; 0</code> にした1つ目は <code>x</code> が 0 のときだけ、<code>x &lt;= 10</code> にした2つ目は 10 のときだけ答えが変わります。<code>tests</code> の -1・5・20 はどちらの境目にも当たらないので、2つとも <code>True</code> です。<code>x &lt; 10</code> だけにした3つ目は 0 未満のすべての値で答えが変わり、-1 で <code>True</code> を返して元の <code>False</code> と食い違うので、<code>False</code> になります。
+      </p>
+      <p>
+        20 は上限の 10 を超える値なので、上の境界を確かめているように見えます。ところが 20 では <code>x &lt; 10</code> も <code>x &lt;= 10</code> も偽で、10 を含むかどうかの違いは 10 でしか現れません。境界をずらした書き換えに気付くには、0 と 10 のような境目そのものの値をテストに入れる必要があります。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li>コードを少しだけ書き換えたもの(変異体、mutant)を作り、テストがそれを失敗として捕まえられるかで、テストの検出力を測る方法をミューテーションテスト(mutation testing)といいます。捕まえられなかった変異体は「生き残った」と呼ばれ、テストに足りない入力を指しています。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
