@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="構造体型を受け取り、型が整数のフィールドがいくつあるかをコンパイル時に数える関数を書くドリル。@typeInfoで構造体のフィールドの型を調べ、inline forで回す方法を扱います。2026-12-24のZig WRITE。">
+<title>整数のフィールドを数える</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-24">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-24" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-24",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-24",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "整数のフィールドを数える" },
+      "keywords": "reflection, comptime, inline-for, builtin-function, struct",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "構造体型を受け取り、型が整数のフィールドがいくつあるかをコンパイル時に数える関数を書くドリル。@typeInfoで構造体のフィールドの型を調べ、inline forで回す方法を扱います。2026-12-24のZig WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-24">C23</a>
+  <a href="/cpp/write/2026-12-24">C++26</a>
+  <a href="/rust/write/2026-12-24">Rust 2024</a>
+  <a href="/haskell/write/2026-12-24">Haskell 2010</a>
+  <a href="/zig/write/2026-12-24" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-24">READ</a>
+  <a href="/zig/write/2026-12-24" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-24">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="整数のフィールドを数える"
+  data-tags="reflection comptime inline-for builtin-function struct"
+  data-concepts="@typeInfo, 型の調査, リフレクション, 構造体のフィールド, inline for, comptime, type reflection, struct fields"
+  data-level="hedgehog"
+>
+  <h2>2026-12-24</h2>
+  <div class="code-frame">
+    <p class="code-filename">count_ints.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">countInts</span>(<span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>) <span class="ty">usize</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    構造体の型 <code>T</code> のフィールドのうち、型が整数型(<code>u8</code> や <code>i64</code>、<code>usize</code> のようにビット幅の決まった整数の型)であるものの個数を返す <code>countInts</code> を書いてください。<code>T</code> はいつも構造体で、フィールドが無ければ 0 を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>countInts(struct { a: u8, b: bool, c: i64 })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>2</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>countInts(struct { n: usize, p: *u8 })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>countInts(struct {})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">countInts</span>(<span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>) <span class="ty">usize</span> {</span>
+<span class="code-line ins">    <span class="kw">var</span> n: <span class="ty">usize</span> = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">const</span> info = <span class="mc">@typeInfo</span>(<span class="ty">T</span>).@"struct";</span>
+<span class="code-line ins">    <span class="kw">inline</span> <span class="kw">for</span> (info.field_types) |<span class="ty">F</span>| {</span>
+<span class="code-line ins">        <span class="kw">if</span> (<span class="mc">@typeInfo</span>(<span class="ty">F</span>) == .int) n += <span class="nu">1</span>;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> n;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>@typeInfo(T)</code> は型の情報を、種類ごとの形を持つ tagged union で返します。構造体なら <code>.@"struct"</code> の側に情報があり、その <code>field_types</code> にフィールドの型が宣言の順に並んでいます。各フィールドの型 <code>F</code> にもう一度 <code>@typeInfo</code> を使い、タグが <code>.int</code> なら整数型です。<code>bool</code> は <code>.bool</code>、<code>*u8</code> は <code>.pointer</code> なので数えません。これは参考実装の一つで、唯一の正解ではありません。<sup class="fn-ref">1</sup>
+      </p>
+      <p>
+        <code>field_types</code> の要素は <code>type</code> で、型はコンパイル時にしか扱えない値なので、ふつうの <code>for</code> では回せません。<code>inline for</code> はループをフィールドの数だけ展開し、<code>F</code> をそれぞれの型としてコンパイル時に決めます。<code>if</code> の条件もコンパイル時に決まり、整数型のフィールドの数だけ <code>n += 1</code> が残ります。処理はコンパイル時に終わるので、実行時の計算量はフィールドの数によらず定数です。
+      </p>
+      <ol class="footnotes">
+        <li>以前の版の Zig では、構造体の情報はフィールドごとの <code>fields</code> の配列で、型は各要素の <code>.type</code> にありました。0.17 では名前と型が <code>field_names</code> と <code>field_types</code> の別々の配列に分かれています。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

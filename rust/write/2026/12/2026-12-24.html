@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Readから読んでバッファを先頭から埋め、読めたバイト数を返す関数を書くドリル。readが要求より少なく返すこと、0が終わりを表すこと、割り込みで中断されたエラーの扱いを組み合わせます。2026-12-24のRust WRITE。">
+<title>埋まるまで読み続ける</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-24">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-24" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-24",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-24",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "埋まるまで読み続ける" },
+      "keywords": "io, end-of-file, error-handling, loop",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "Readから読んでバッファを先頭から埋め、読めたバイト数を返す関数を書くドリル。readが要求より少なく返すこと、0が終わりを表すこと、割り込みで中断されたエラーの扱いを組み合わせます。2026-12-24のRust WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-24">C23</a>
+  <a href="/cpp/write/2026-12-24">C++26</a>
+  <a href="/rust/write/2026-12-24" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-24">Haskell 2010</a>
+  <a href="/zig/write/2026-12-24">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-24">READ</a>
+  <a href="/rust/write/2026-12-24" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-24">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="埋まるまで読み続ける"
+  data-tags="io end-of-file error-handling loop"
+  data-concepts="部分読み込み, short read, Read::read, ErrorKind::Interrupted, EOF, 読み切るまでのループ, partial read"
+  data-level="bison"
+>
+  <h2>2026-12-24</h2>
+  <div class="code-frame">
+    <p class="code-filename">read_full.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::io::{<span class="kw">self</span>, <span class="ty">Read</span>};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">read_full</span>(</span>
+<span class="code-line">    r: &amp;<span class="kw">mut</span> <span class="kw">impl</span> <span class="ty">Read</span>,</span>
+<span class="code-line">    buf: &amp;<span class="kw">mut</span> [<span class="ty">u8</span>],</span>
+<span class="code-line">) -&gt; io::<span class="ty">Result</span>&lt;<span class="ty">usize</span>&gt; {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>r</code> から読んで <code>buf</code> を先頭から埋め、読めたバイト数を返す <code>read_full</code> を書いてください。<code>buf</code> がいっぱいになるか、<code>r</code> が終わりに達するまで読み続けます。<code>ErrorKind::Interrupted</code> のエラーが返ったときは読み直し、それ以外のエラーはそのまま返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>read_full(&amp;mut b"ab".chain(&amp;b"cd"[..]), &amp;mut [0; 4])</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Ok(4)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>read_full(&amp;mut &amp;b"xy"[..], &amp;mut [0; 4])</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Ok(2)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>read_full(&amp;mut &amp;b"xy"[..], &amp;mut [])</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Ok(0)</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>buf</code> の長さ</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">use</span> std::io::<span class="ty">ErrorKind</span>::<span class="ty">Interrupted</span>;</span>
+<span class="code-line"><span class="kw">use</span> std::io::{<span class="kw">self</span>, <span class="ty">Read</span>};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">read_full</span>(</span>
+<span class="code-line">    r: &amp;<span class="kw">mut</span> <span class="kw">impl</span> <span class="ty">Read</span>,</span>
+<span class="code-line">    buf: &amp;<span class="kw">mut</span> [<span class="ty">u8</span>],</span>
+<span class="code-line">) -&gt; io::<span class="ty">Result</span>&lt;<span class="ty">usize</span>&gt; {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="kw">mut</span> n = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">while</span> n &lt; buf.<span class="fn">len</span>() {</span>
+<span class="code-line ins">        <span class="kw">match</span> r.<span class="fn">read</span>(&amp;<span class="kw">mut</span> buf[n..]) {</span>
+<span class="code-line ins">            <span class="fn">Ok</span>(<span class="nu">0</span>) =&gt; <span class="kw">break</span>,</span>
+<span class="code-line ins">            <span class="fn">Ok</span>(k) =&gt; n += k,</span>
+<span class="code-line ins">            <span class="fn">Err</span>(e) =&gt; {</span>
+<span class="code-line ins">                <span class="kw">if</span> e.<span class="fn">kind</span>() != <span class="ty">Interrupted</span> {</span>
+<span class="code-line ins">                    <span class="kw">return</span> <span class="fn">Err</span>(e);</span>
+<span class="code-line ins">                }</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="fn">Ok</span>(n)</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>Read::read</code> は、渡した領域より少ないバイト数を返しても約束どおりの動作です。入力例 1 の <code>chain</code> は、1つ目の <code>"ab"</code> を読み切るまで2つ目に進まないので、最初の <code>read</code> は 4 バイトの領域に対して 2 を返します。そのため参考実装は、埋まった数 <code>n</code> を数えながら、まだ埋まっていない <code>buf[n..]</code> を渡して読み直します。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        ループを止める条件は2つあります。<code>n</code> が <code>buf.len()</code> に届いたときと、<code>read</code> が <code>Ok(0)</code> を返したときです。空でない領域に対する <code>Ok(0)</code> は「もう読むものがない」という意味なので、ここで抜けないと同じ呼び出しを永遠に繰り返します。入力例 2 は 2 バイト読んだあとの <code>Ok(0)</code> で抜けて <code>Ok(2)</code> を返し、入力例 3 は最初からループに入らずに <code>Ok(0)</code> を返します。
+      </p>
+      <p>
+        <code>Interrupted</code> は、シグナルなどで読み込みが何も読まずに中断されたことを表すので、<code>n</code> を変えずにもう一度読めば続きから読めます。<code>?</code> で返すとこの場合も失敗になり、<code>match</code> の腕で <code>Err(_) =&gt; continue</code> とすると、ほかのエラーで同じ <code>read</code> を繰り返し続けることになります。<code>n</code> は <code>buf.len()</code> を超えないので、どれだけ長い入力でもあふれません。標準ライブラリの <code>read_exact</code> も同じループで中断を読み直しますが、埋まる前に終わりに達するとエラーを返し、読めたバイト数は分かりません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

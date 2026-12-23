@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="bのe乗をmで割った余りを2乗の繰り返しで求めるつもりの関数が、2の32乗を超える素数で誤った値を返すバグを直すドリル。IntとIntegerの違いを扱います。2026-12-24のHaskell DEBUG。">
+<title>大きな法で狂うべき乗の余り</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-24">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-24" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-24",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-24",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "大きな法で狂うべき乗の余り" },
+      "keywords": "integer-overflow, arbitrary-precision, exponentiation-by-squaring, primality-test",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "bのe乗をmで割った余りを2乗の繰り返しで求めるつもりの関数が、2の32乗を超える素数で誤った値を返すバグを直すドリル。IntとIntegerの違いを扱います。2026-12-24のHaskell DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-24">C23</a>
+  <a href="/cpp/debug/2026-12-24">C++26</a>
+  <a href="/rust/debug/2026-12-24">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-24" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-24">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-24">READ</a>
+  <a href="/haskell/write/2026-12-24">WRITE</a>
+  <a href="/haskell/debug/2026-12-24" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="大きな法で狂うべき乗の余り"
+  data-tags="integer-overflow arbitrary-precision exponentiation-by-squaring primality-test"
+  data-concepts="整数オーバーフロー, Int と Integer, 多倍長整数, べき乗の余り, modular exponentiation, Int overflow, bignum"
+  data-level="peacock"
+>
+  <h2>2026-12-24</h2>
+  <div class="code-frame">
+    <p class="code-filename">PowMod.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">powMod</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span></span>
+<span class="code-line"><span class="fn">powMod</span> _ <span class="nu">0</span> _ = <span class="nu">1</span></span>
+<span class="code-line"><span class="fn">powMod</span> b e m</span>
+<span class="code-line">  | even e = h * h `mod` m</span>
+<span class="code-line">  | otherwise = h * h * b `mod` m</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  h = powMod b (e `div` <span class="nu">2</span>) m</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (powMod <span class="nu">2</span> (p - <span class="nu">1</span>) p)</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  p = <span class="nu">4294967311</span></span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>powMod b e m</code> は、<code>b</code> の <code>e</code> 乗を <code>m</code> で割った余りを返すつもりの関数です。<code>main</code> は、素数 <code>p</code> について 2 の <code>p - 1</code> 乗を <code>p</code> で割った余りを出力します。<code>p</code> が素数なので、この余りは 1 になるはずです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（GHC では 0 を出す。Haskell 2010 はこの結果を定めていない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="fn">powMod</span> <span class="chg"><span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span> <span class="op">-&gt;</span> <span class="ty">Int</span></span></span>
+</code></pre>
+      <p>
+        <code>h</code> は <code>p</code> で割った余りなので、最大で <code>p - 1</code>、およそ 2<sup>32</sup> になります。<code>h * h</code> はその2乗でおよそ 2<sup>64</sup> に達しますが、GHC の <code>Int</code> は 64 ビットで、表せるのは 2<sup>63</sup> − 1 までです。掛け算は <code>`mod`</code> より先に <code>Int</code> のまま行われるので、余りを取る前に範囲を超えます。
+      </p>
+      <p>
+        範囲を超えたときの結果を Haskell 2010 は定めておらず、GHC では上位のビットが捨てられた値になります。それ以降の計算はまったく別の数から続くので、最後の答えは 1 になりません。10<sup>9</sup> 程度の素数なら積が 2<sup>63</sup> に届かず正しく動くため、小さな入力で試しただけでは気付けません。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(log <var>e</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(log <var>e</var>)</span>
+          <span class="complexity-where"><var>e</var> は指数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="fn">powMod</span></span>
+<span class="code-line ins">  <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span></span>
+</code></pre>
+      <p>
+        型を <code>Integer</code> にすると、掛け算の結果は必要なだけ桁を伸ばして正確に表されます。<code>h * h * b</code> が <code>m</code> の3乗ほどになっても値は失われず、そのあとの <code>`mod` m</code> で <code>m</code> 未満に戻ります。<code>main</code> の <code>p</code> も型推論で <code>Integer</code> になり、2 の <code>p - 1</code> 乗を <code>p</code> で割った余りとして正しい 1 が出ます。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li>素数 <var>p</var> と、<var>p</var> で割り切れない整数 <var>a</var> について、<var>a</var> の <var>p</var> − 1 乗を <var>p</var> で割った余りは必ず 1 になります。これはフェルマーの小定理(Fermat's little theorem)と呼ばれ、ミラー・ラビン法などの素数判定はこの性質を出発点にしています。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

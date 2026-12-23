@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「UTF-8」を扱ったNamaranのコーディングドリル18問。UTF-8、継続バイト、continuation byte、バイト数で切り詰め、truncate UTF-8、std::string_view。">
+<meta name="description" content="「UTF-8」を扱ったNamaranのコーディングドリル20問。表示幅、全角と半角、UTF-8 の継続バイト、文字数を数える、display width、UTF-8 continuation byte。">
 <title>UTF-8</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/utf-8">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,12 @@
   <h2>UTF-8</h2>
 
   <p class="lede">
-    「UTF-8」を扱った18問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「UTF-8」を扱った20問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/cpp/write/2026-12-24">C++ / WRITE · 2026-12-24</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">UTF-8から表示幅を数える</span> <span class="past-concepts">表示幅, 全角と半角, UTF-8 の継続バイト, 文字数を数える, display width, UTF-8 continuation byte, code point counting</span></li>
+    <li><a href="/cpp/read/2026-12-24">C++ / READ · 2026-12-24</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">setwが数える幅</span> <span class="past-concepts">表示幅, std::setw, UTF-8 のバイト数, 文字列の長さ, 桁揃え, display width, field width, iomanip</span></li>
     <li><a href="/cpp/write/2026-12-13">C++ / WRITE · 2026-12-13</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">文字を割らずにバイトで切る</span> <span class="past-concepts">UTF-8, 継続バイト, continuation byte, バイト数で切り詰め, truncate UTF-8, std::string_view, 文字の境目</span></li>
     <li><a href="/cpp/debug/2026-12-13">C++ / DEBUG · 2026-12-13</a> <span class="level" data-level="whale" role="img" aria-label="クジラ（特級）" title="クジラ（特級）"></span> <span class="past-topic">先頭バイトから文字長</span> <span class="past-concepts">UTF-8, 文字数, 先頭バイト, lead byte, std::countl_one, ビットOR, 文字数とバイト数, character count</span></li>
     <li><a href="/zig/read/2026-12-07">Zig / READ · 2026-12-07</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">naïveの長さと4番目</span> <span class="past-concepts">文字列はバイト列, UTF-8, lenはバイト数, 添字はバイト単位, string literal, byte length, u8 array</span></li>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="doubleの配列の和を、足すたびに丸めで失われた分を取っておき次の要素に足し戻す方法で求める関数を書くドリル。誤差の補正を扱います。2026-12-24のC WRITE。">
+<title>丸めで消えた分を持ち越す和</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-24">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-24" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-24",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-24",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "丸めで消えた分を持ち越す和" },
+      "keywords": "kahan-summation, floating-point, numerical-analysis",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "doubleの配列の和を、足すたびに丸めで失われた分を取っておき次の要素に足し戻す方法で求める関数を書くドリル。誤差の補正を扱います。2026-12-24のC WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-24" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-24">C++26</a>
+  <a href="/rust/write/2026-12-24">Rust 2024</a>
+  <a href="/haskell/write/2026-12-24">Haskell 2010</a>
+  <a href="/zig/write/2026-12-24">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-24">READ</a>
+  <a href="/c/write/2026-12-24" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-24">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="丸めで消えた分を持ち越す和"
+  data-tags="kahan-summation floating-point numerical-analysis"
+  data-concepts="カハンの加算, 補正つき加算, 丸め誤差, 浮動小数点数の総和, Kahan summation, compensated summation, rounding error"
+  data-level="hedgehog"
+>
+  <h2>2026-12-24</h2>
+  <div class="code-frame">
+    <p class="code-filename">compensated_sum.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stddef.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">double</span> <span class="fn">compensated_sum</span>(<span class="kw">const</span> <span class="ty">double</span>* a,</span>
+<span class="code-line">                       <span class="ty">size_t</span> n) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    配列 <code>a</code> の先頭 <code>n</code> 個の和を返す <code>compensated_sum</code> を書いてください。足し算のたびに、丸めで失われた分を求めて取っておき、次の要素に足し戻してから加えます。<code>n</code> が 0 なら 0 を返します。要素も途中の和も有限の値で、<code>double</code> の範囲に収まるものとします。例の返り値は <code>printf</code> の <code>%.17g</code> で表示した形で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>compensated_sum((double[]){0.1, 0.2, 0.3}, 3)</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>0.59999999999999998</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>compensated_sum((double[]){1e16, 1, 1}, 3)</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>10000000000000002</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>compensated_sum((double[]){0.1, 0.2, 0.3}, 0)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は足す要素の個数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="ty">double</span> <span class="fn">compensated_sum</span>(<span class="kw">const</span> <span class="ty">double</span>* a,</span>
+<span class="code-line">                       <span class="ty">size_t</span> n) {</span>
+<span class="code-line ins">    <span class="ty">double</span> s = <span class="nu">0</span>, c = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="ty">size_t</span> i = <span class="nu">0</span>; i &lt; n; i++) {</span>
+<span class="code-line ins">        <span class="ty">double</span> y = a[i] - c;</span>
+<span class="code-line ins">        <span class="ty">double</span> t = s + y;</span>
+<span class="code-line ins">        c = (t - s) - y;</span>
+<span class="code-line ins">        s = t;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> s;</span>
+</code></pre>
+      </div>
+      <p>
+        <code>y</code> は、次の要素から前回失われた分を差し引いて補正した値です。<code>t = s + y</code> は丸められるので、実際に和へ加わった量は <code>t - s</code> です。<code>s</code> と <code>t</code> は値が近いので、この引き算は丸めずに正確に求まります。そこから足したかった <code>y</code> を引くと、丸めで生じた差が <code>c</code> に残ります。<code>c</code> は足しすぎたときに正、足りなかったときに負になるので、次の要素からは <code>c</code> を引きます。これは参考実装の一つで、唯一の正解ではありません。<sup class="fn-ref">1</sup>
+      </p>
+      <p>
+        入力例 2 では、10<sup>16</sup> の付近の <code>double</code> は 2 おきの値しか表せないので、1 つ目の 1 を足した和は 10<sup>16</sup> に丸められ、<code>c</code> は −1 になります。次の 1 は <code>1 - (-1)</code> で 2 として足され、和は正確な 10000000000000002 になります。素直に足すと 1 は2回とも消え、10000000000000000 になります。入力例 1 の答えは、3つの <code>double</code> の正確な和にいちばん近い値です。素直に足すと 0.60000000000000009 になります。
+      </p>
+      <p>
+        <code>n</code> が 0 ならループは1回も回らず、<code>s</code> の初期値 0 を返します。値と途中の和が有限だと決めてあるので、<code>t - s</code> が無限大どうしの引き算になって NaN になることはありません。添字は <code>size_t</code> で数えるので、要素がいくつあっても添字はあふれません。
+      </p>
+      <ol class="footnotes">
+        <li>この方法は、考案者の名前を取ってカハンの加算アルゴリズムと呼ばれます。GCC の <code>-ffast-math</code> のように結合法則を前提にした最適化を許すと、<code>(t - s) - y</code> が 0 に書き換えられ、補正が消えることがあります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

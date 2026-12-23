@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="整数の値をu8に変換し、収まらないときや整数でないときはnullを返すつもりの関数が、型を書かずに定義した定数を整数と認めないバグを直すドリル。整数リテラルの型と@typeInfoのタグを扱います。2026-12-24のZig DEBUG。">
+<title>整数なのにnullになる値</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/debug/2026-12-24">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / DEBUG", "item": "https://namaran.jocarium.productions/zig/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-24" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / DEBUG — 2026-12-24",
+      "url": "https://namaran.jocarium.productions/zig/debug/2026-12-24",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "整数なのにnullになる値" },
+      "keywords": "comptime, integer-literal, reflection, type-inference",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "整数の値をu8に変換し、収まらないときや整数でないときはnullを返すつもりの関数が、型を書かずに定義した定数を整数と認めないバグを直すドリル。整数リテラルの型と@typeInfoのタグを扱います。2026-12-24のZig DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-24">C23</a>
+  <a href="/cpp/debug/2026-12-24">C++26</a>
+  <a href="/rust/debug/2026-12-24">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-24">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-24" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-24">READ</a>
+  <a href="/zig/write/2026-12-24">WRITE</a>
+  <a href="/zig/debug/2026-12-24" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="整数なのにnullになる値"
+  data-tags="comptime integer-literal reflection type-inference"
+  data-concepts="comptime_int, 整数リテラルの型, anytype, @typeInfo, @TypeOf, 型の判定, integer literal type, type reflection"
+  data-level="bison"
+>
+  <h2>2026-12-24</h2>
+  <div class="code-frame">
+    <p class="code-filename">to_byte.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">toByte</span>(x: <span class="kw">anytype</span>) ?<span class="ty">u8</span> {</span>
+<span class="code-line">    <span class="kw">return</span> <span class="kw">switch</span> (<span class="mc">@typeInfo</span>(<span class="mc">@TypeOf</span>(x))) {</span>
+<span class="code-line">        .int =&gt; std.math.<span class="fn">cast</span>(<span class="ty">u8</span>, x),</span>
+<span class="code-line">        <span class="kw">else</span> =&gt; <span class="nu">null</span>,</span>
+<span class="code-line">    };</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">main</span>(init: std.process.<span class="ty">Init</span>) !<span class="ty">void</span> {</span>
+<span class="code-line">    <span class="kw">const</span> code = <span class="nu">65</span>;</span>
+<span class="code-line">    <span class="kw">const</span> out = std.<span class="ty">Io</span>.<span class="ty">File</span>.<span class="fn">stdout</span>();</span>
+<span class="code-line">    <span class="kw">var</span> w = out.<span class="fn">writer</span>(init.io, &amp;.{});</span>
+<span class="code-line">    <span class="kw">try</span> w.interface.<span class="fn">print</span>(</span>
+<span class="code-line">        <span class="st">"{?d}\n"</span>,</span>
+<span class="code-line">        .{<span class="fn">toByte</span>(code)},</span>
+<span class="code-line">    );</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>toByte</code> は、整数の値を受け取って、<code>u8</code> に収まればその値を、収まらなければ <code>null</code> を返すつもりの関数です。整数でない値を渡したときも <code>null</code> を返します。<code>main</code> は <code>code</code> を <code>toByte</code> に渡した結果を出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>null</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>65</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">return</span> <span class="kw">switch</span> (<span class="mc">@typeInfo</span>(<span class="mc">@TypeOf</span>(x))) {</span>
+<span class="code-line del">    <span class="chg">.int</span> =&gt; std.math.<span class="fn">cast</span>(<span class="ty">u8</span>, x),</span>
+<span class="code-line">    <span class="kw">else</span> =&gt; <span class="nu">null</span>,</span>
+</code></pre>
+      <p>
+        <code>const code = 65;</code> は型を書いていないので、<code>code</code> の型は <code>u8</code> や <code>i32</code> ではなく、整数リテラルそのものの型 <code>comptime_int</code> になります。<code>toByte</code> の引数は <code>anytype</code> で、渡された値の型をそのまま受け取るため、<code>@TypeOf(x)</code> も <code>comptime_int</code> です。
+      </p>
+      <p>
+        <code>@typeInfo</code> は <code>comptime_int</code> に対して <code>.comptime_int</code> というタグを返し、<code>.int</code> とは別のタグです。<code>.int</code> の腕は <code>u8</code> や <code>u16</code> のようにビット幅の決まった整数型にしか合わず、<code>65</code> は整数でない値と同じ <code>else</code> の腕に落ちて <code>null</code> が返ります。<code>const code: u16 = 65;</code> のように型を書いた値なら <code>.int</code> に合うので、症状は型を書かなかった定数でだけ現れます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="kw">return</span> <span class="kw">switch</span> (<span class="mc">@typeInfo</span>(<span class="mc">@TypeOf</span>(x))) {</span>
+<span class="code-line ins">    .int,</span>
+<span class="code-line ins">    .<span class="ty">comptime_int</span>,</span>
+<span class="code-line ins">    =&gt; std.math.<span class="fn">cast</span>(<span class="ty">u8</span>, x),</span>
+<span class="code-line">    <span class="kw">else</span> =&gt; <span class="nu">null</span>,</span>
+</code></pre>
+      <p>
+        <code>.comptime_int</code> を <code>.int</code> と同じ腕に並べると、型を書かない整数も整数として扱われます。<code>std.math.cast</code> は <code>comptime_int</code> も受け取るので、65 は <code>u8</code> に収まると判定されて <code>65</code> が返ります。呼び出し側で <code>code</code> に型を書いても出力は直りますが、それではほかの呼び出し側で同じことが起きるので、整数を受け取るつもりの関数の側で両方のタグを扱います。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/debug">Today</a></li>
+    <li><a href="/zig/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

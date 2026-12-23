@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="正の整数mを、2のs乗と奇数dの積に分けた組(s, d)を返す関数を書くドリル。2で割れる間割り続ける再帰を扱います。素数判定の下準備で使う分解です。2026-12-24のHaskell WRITE。">
+<title>2の累乗と奇数に分ける</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-24">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-24" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-24",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-24",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "2の累乗と奇数に分ける" },
+      "keywords": "primality-test, recursion, number-theory",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "正の整数mを、2のs乗と奇数dの積に分けた組(s, d)を返す関数を書くドリル。2で割れる間割り続ける再帰を扱います。素数判定の下準備で使う分解です。2026-12-24のHaskell WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-24">C23</a>
+  <a href="/cpp/write/2026-12-24">C++26</a>
+  <a href="/rust/write/2026-12-24">Rust 2024</a>
+  <a href="/haskell/write/2026-12-24" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-24">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-24">READ</a>
+  <a href="/haskell/write/2026-12-24" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-24">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="2の累乗と奇数に分ける"
+  data-tags="primality-test recursion number-theory"
+  data-concepts="2で割り切れる回数, 奇数部分, 素因数2の個数, 再帰, factor out powers of two, odd part, 2-adic valuation"
+  data-level="hedgehog"
+>
+  <h2>2026-12-24</h2>
+  <div class="code-frame">
+    <p class="code-filename">SplitTwos.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">splitTwos</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> (<span class="ty">Int</span>, <span class="ty">Integer</span>)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    正の整数 <code>m</code> を 2<sup><var>s</var></sup> × <var>d</var>(<var>d</var> は奇数)の形に表したときの組 <code>(s, d)</code> を返す <code>splitTwos</code> を書いてください。<code>m</code> が奇数なら <code>s</code> は 0 です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>splitTwos 12</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>(2,3)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>splitTwos 7</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>(0,7)</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>splitTwos 1</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>(0,1)</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>s</var> <var>b</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>s</var> <var>b</var>)</span>
+        <span class="complexity-where"><var>s</var> は <code>m</code> を2で割り切れる回数、<var>b</var> は <code>m</code> のビット数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">splitTwos</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> (<span class="ty">Int</span>, <span class="ty">Integer</span>)</span>
+<span class="code-line ins"><span class="fn">splitTwos</span> m</span>
+<span class="code-line ins">  | odd m = (<span class="nu">0</span>, m)</span>
+<span class="code-line ins">  | otherwise = (s + <span class="nu">1</span>, d)</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  (s, d) = splitTwos (m `div` <span class="nu">2</span>)</span>
+</code></pre>
+      </div>
+      <p>
+        <code>m</code> が奇数ならそれ以上2で割れないので、答えは <code>(0, m)</code> です。偶数なら <code>m `div` 2</code> を同じように分け、得られた <code>s</code> に 1 を足します。<code>d</code> はそのまま使えます。12 は 6、3 と割られ、3 が奇数なので <code>(0, 3)</code> から戻りながら <code>(1, 3)</code>、<code>(2, 3)</code> になります。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        <code>m</code> は <code>Integer</code> なので、どれだけ大きくても割り算はあふれません。再帰は <code>s</code> 段で、<code>s</code> は <code>m</code> のビット数を超えないので、<code>Int</code> の <code>s</code> もあふれません。<code>m</code> が 0 だと2で割り続けて止まらないため、問題は正の整数に限っています。素数かどうかを調べる方法のいくつかは、奇数 <code>n</code> について <code>n - 1</code> をこの形に分けてから始まります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
