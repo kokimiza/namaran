@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="時刻を div で固定幅の窓に分け、窓ごとに最初のイベントだけを残すスロットリングで、負の時刻がどの窓に入るかを追うドリル。Haskell の div が負の無限大の向きに丸めることと groupBy を扱う。2026-12-25のHaskell READ。">
+<title>負の時刻とdivの窓</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-25">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-25" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-25",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-25",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-25",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "負の時刻とdivの窓" },
+      "keywords": "division, rounding, rate-limiting",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "時刻を div で固定幅の窓に分け、窓ごとに最初のイベントだけを残すスロットリングで、負の時刻がどの窓に入るかを追うドリル。Haskell の div が負の無限大の向きに丸めることと groupBy を扱う。2026-12-25のHaskell READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-25">C23</a>
+  <a href="/cpp/read/2026-12-25">C++26</a>
+  <a href="/rust/read/2026-12-25">Rust 2024</a>
+  <a href="/haskell/read/2026-12-25" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-25">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-25" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-25">WRITE</a>
+  <a href="/haskell/debug/2026-12-25">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="負の時刻とdivの窓"
+  data-tags="division rounding rate-limiting"
+  data-concepts="div と quot, 整数除算の丸め, 固定窓, スロットリング, integer division, floor division, fixed window throttling, groupBy"
+  data-level="peacock"
+>
+  <h2>2026-12-25</h2>
+  <div class="code-frame">
+    <p class="code-filename">Window.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">import</span> <span class="ty">Data.List</span> (groupBy)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">firstPerWindow</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">firstPerWindow</span> w ts =</span>
+<span class="code-line">  [t | t : _ <span class="op">&lt;-</span> groupBy same ts]</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  same a b = a `div` w == b `div` w</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = print (firstPerWindow <span class="nu">10</span> times)</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  times = [-<span class="nu">12</span>, -<span class="nu">3</span>, <span class="nu">4</span>, <span class="nu">9</span>, <span class="nu">15</span>]</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>[-12,-3,4,15]
+</samp></pre>
+      </div>
+      <p>
+        <code>div</code> は商を負の無限大の向きに丸めます。10 で割った商は、-12 なら -1.2 を切り下げた -2、-3 なら -0.3 を切り下げた -1 で、4 と 9 は 0、15 は 1 です。窓の番号は <code>[-2, -1, 0, 0, 1]</code> となり、<code>groupBy same</code> は番号が同じ隣どうしをまとめて <code>[[-12], [-3], [4, 9], [15]]</code> を作ります。内包表記はそれぞれの先頭を取り出すので、9 だけが消えます。
+      </p>
+      <p>
+        0 の向きに丸める <code>quot</code> のつもりで読むと、-3 の商は 0 になり、-3 と 4 と 9 が同じ窓に入って <code>[-12,-3,15]</code> と答えてしまいます。<code>div</code> で分けると、どの窓も -10 から -1 まで、0 から 9 まで、のように幅 10 の区間になり、0 をまたぐ窓はありません。<code>quot</code> では -9 から 9 までの 19 個の時刻が番号 0 の窓に入り、0 の付近だけ窓の幅が倍近くになります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

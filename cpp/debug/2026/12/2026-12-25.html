@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="int16_t の配列から int の累積和を std::partial_sum で作ると、和が入力の型で計算されて途中で値が回ってしまうバグを直すドリル。partial_sum の accumulator の型と std::inclusive_scan の初期値を扱う。2026-12-25のC++ DEBUG。">
+<title>累積和が16ビットで回る</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/debug/2026-12-25">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / DEBUG", "item": "https://namaran.jocarium.productions/cpp/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-25" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / DEBUG — 2026-12-25",
+      "url": "https://namaran.jocarium.productions/cpp/debug/2026-12-25",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-25",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "累積和が16ビットで回る" },
+      "keywords": "prefix-sum, implicit-conversion, type-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "int16_t の配列から int の累積和を std::partial_sum で作ると、和が入力の型で計算されて途中で値が回ってしまうバグを直すドリル。partial_sum の accumulator の型と std::inclusive_scan の初期値を扱う。2026-12-25のC++ DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-25">C23</a>
+  <a href="/cpp/debug/2026-12-25" class="active" aria-current="page">C++26</a>
+  <a href="/rust/debug/2026-12-25">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-25">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-25">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-25">READ</a>
+  <a href="/cpp/write/2026-12-25">WRITE</a>
+  <a href="/cpp/debug/2026-12-25" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="累積和が16ビットで回る"
+  data-tags="prefix-sum implicit-conversion type-conversion"
+  data-concepts="累積和, partial_sum, inclusive_scan, 型変換, int16_t, accumulator type, prefix sum, wraparound"
+  data-level="peacock"
+>
+  <h2>2026-12-25</h2>
+  <div class="code-frame">
+    <p class="code-filename">samples.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;cstdint&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;iostream&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;numeric&gt;</span></span>
+<span class="code-line"><span class="pp">#include</span> <span class="st">&lt;vector&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line">std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt;</span>
+<span class="code-line"><span class="fn">prefix</span>(<span class="kw">const</span> std::<span class="ty">vector</span>&lt;std::<span class="ty">int16_t</span>&gt;&amp; a) {</span>
+<span class="code-line">    std::<span class="ty">vector</span>&lt;<span class="ty">int</span>&gt; <span class="fn">s</span>(a.<span class="fn">size</span>() + <span class="nu">1</span>);</span>
+<span class="code-line">    std::<span class="fn">partial_sum</span>(</span>
+<span class="code-line">        a.<span class="fn">begin</span>(), a.<span class="fn">end</span>(), s.<span class="fn">begin</span>() + <span class="nu">1</span>);</span>
+<span class="code-line">    <span class="kw">return</span> s;</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>prefix</code> は、音声のサンプル列 <code>a</code> から、区間の合計を引き算で求めるための累積和を作るつもりの関数です。返す配列の <code>s[i]</code> は、<code>a</code> の先頭 <code>i</code> 個の和です。<code>a</code> の要素は 65536 個以下です。例の出力は、返り値を空白区切りで並べたものです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>prefix({30000, 30000, -5})</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>0 30000 -5536 -5541</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>0 30000 60000 59995</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del">std::<span class="fn">partial_sum</span>(</span>
+<span class="code-line del">    <span class="chg">a.<span class="fn">begin</span>(), a.<span class="fn">end</span>(),</span> s.<span class="fn">begin</span>() + <span class="nu">1</span><span class="chg">);</span></span>
+</code></pre>
+      <p>
+        <code>std::partial_sum</code> は、途中の和を入力のイテレータの要素型、ここでは <code>std::int16_t</code> の変数に溜めながら進みます。書き込み先の <code>s</code> が <code>int</code> でも、和を計算する型は変わりません。1つ目と2つ目の和 60000 は <code>int</code> で計算されますが、<code>std::int16_t</code> の変数に戻すときに 2<sup>16</sup> を法として変換され、60000 − 65536 = −5536 になります。<sup class="fn-ref">1</sup> そこに −5 を足した −5541 も、そのまま <code>s</code> に書かれます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>a</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins">std::<span class="fn">inclusive_scan</span>(a.<span class="fn">begin</span>(),</span>
+<span class="code-line ins">                    a.<span class="fn">end</span>(),</span>
+<span class="code-line ins">                    s.<span class="fn">begin</span>() + <span class="nu">1</span><span class="chg">,</span></span>
+<span class="code-line ins">                    std::plus&lt;&gt;{},</span>
+<span class="code-line ins">                    <span class="nu">0</span>);</span>
+</code></pre>
+      <p>
+        初期値を取る <code>std::inclusive_scan</code> は、途中の和を初期値の型で溜めます。<code>int</code> の 0 を渡すと、和は最後まで <code>int</code> で計算されるので、60000 は 60000 のまま <code>s</code> に入ります。<code>std::partial_sum</code> に足し算のラムダを渡しても、溜める変数は <code>std::int16_t</code> のままなので直りません。要素は 65536 個以下なので、和の絶対値は 32768 × 65536 = 2<sup>31</sup> 以下で、正の側は最大でも 32767 × 65536 なので <code>int</code> に収まります。それより長い列を扱うなら、初期値を <code>0LL</code> にして <code>s</code> も <code>long long</code> にします。
+      </p>
+      <ol class="footnotes">
+        <li>C++20 から、整数を範囲の狭い整数型へ変換したときの値は、その型のビット数 N について 2<sup>N</sup> を法として合う値と決められています。それより前は処理系定義でした。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/debug">Today</a></li>
+    <li><a href="/cpp/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

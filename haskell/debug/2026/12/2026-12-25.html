@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="イベントのかたまりごとに最後のイベントだけを残すデバウンスで、zip が短いほうのリストに合わせて切るために列の最後のイベントが消えるバグを直すドリル。debouncing と zip の長さを扱う。2026-12-25のHaskell DEBUG。">
+<title>最後の1件が消えるデバウンス</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-25">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-25" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-25",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-25",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-25",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "最後の1件が消えるデバウンス" },
+      "keywords": "rate-limiting, list-comprehension, list",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "イベントのかたまりごとに最後のイベントだけを残すデバウンスで、zip が短いほうのリストに合わせて切るために列の最後のイベントが消えるバグを直すドリル。debouncing と zip の長さを扱う。2026-12-25のHaskell DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-25">C23</a>
+  <a href="/cpp/debug/2026-12-25">C++26</a>
+  <a href="/rust/debug/2026-12-25">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-25" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-25">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-25">READ</a>
+  <a href="/haskell/write/2026-12-25">WRITE</a>
+  <a href="/haskell/debug/2026-12-25" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="最後の1件が消えるデバウンス"
+  data-tags="rate-limiting list-comprehension list"
+  data-concepts="デバウンス, zip, リストの長さ, 隣り合う要素の比較, debouncing, zip truncation, adjacent pairs"
+  data-level="hedgehog"
+>
+  <h2>2026-12-25</h2>
+  <div class="code-frame">
+    <p class="code-filename">Debounce.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">debounce</span> <span class="op">::</span> <span class="ty">Int</span> <span class="op">-&gt;</span> [<span class="ty">Int</span>] <span class="op">-&gt;</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">debounce</span> w ts =</span>
+<span class="code-line">  [t | (t, u) <span class="op">&lt;-</span> pairs, u - t &gt;= w]</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  pairs = zip ts (drop <span class="nu">1</span> ts)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>debounce</code> は、昇順に並んだ 0 以上のイベントの時刻 <code>ts</code> を、次のイベントまでの間隔が <code>w</code> 未満なら同じかたまりとみなして区切り、かたまりごとに最後のイベントだけを残すつもりの関数です。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例</p>
+      <pre class="io"><code>debounce 5 [0, 2, 4, 10, 12, 30]</code></pre>
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>[4,12]</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>[4,12,30]</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">debounce</span> w ts =</span>
+<span class="code-line">  [t | (t, u) <span class="op">&lt;-</span> pairs, u - t &gt;= w]</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  pairs = zip ts (drop <span class="nu">1</span> ts)</span>
+</code></pre>
+      <p>
+        <code>zip</code> は、短いほうのリストが尽きたところで止まります。<code>drop 1 ts</code> は <code>ts</code> より1つ短いので、ペアは <code>(0,2), (2,4), (4,10), (10,12), (12,30)</code> の5組しかできず、最後の 30 は <code>t</code> の側に一度も現れません。30 は後ろにイベントが無いので、かたまりの最後として必ず残るはずのイベントですが、比べる相手が無いために黙って消えます。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>ts</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="fn">debounce</span> w ts =</span>
+<span class="code-line">  [t | (t, u) <span class="op">&lt;-</span> pairs, u - t &gt;= w]</span>
+<span class="code-line ins">    ++ drop (length ts - <span class="nu">1</span>) ts</span>
+<span class="code-line"> <span class="kw">where</span></span>
+<span class="code-line">  pairs = zip ts (drop <span class="nu">1</span> ts)</span>
+</code></pre>
+      <p>
+        <code>zip</code> で失われるのはいつも最後の1つなので、それを後ろに足し戻します。<code>drop (length ts - 1) ts</code> は最後の要素だけのリストで、<code>ts</code> が空なら <code>drop (-1) []</code> が空リストになるので、<code>last</code> のように空のリストで落ちることもありません。最後のイベントは、間隔の条件を満たしたかどうかにかかわらず、かたまりの終わりとして残ります。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

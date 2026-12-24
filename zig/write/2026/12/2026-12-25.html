@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="comptime 引数で要素の型と行数・列数を受け取り、行列の struct 型を返す関数を書くドリル。転置のメソッドが、同じ関数を行と列を入れ替えて呼んだ別の型を返すことを扱う。2026-12-25のZig WRITE。">
+<title>転置すると行と列が入れ替わる型</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-25">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-25" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-25",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-25",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-25",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "転置すると行と列が入れ替わる型" },
+      "keywords": "comptime, generic-programming, struct, array",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "comptime 引数で要素の型と行数・列数を受け取り、行列の struct 型を返す関数を書くドリル。転置のメソッドが、同じ関数を行と列を入れ替えて呼んだ別の型を返すことを扱う。2026-12-25のZig WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-25">C23</a>
+  <a href="/cpp/write/2026-12-25">C++26</a>
+  <a href="/rust/write/2026-12-25">Rust 2024</a>
+  <a href="/haskell/write/2026-12-25">Haskell 2010</a>
+  <a href="/zig/write/2026-12-25" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-25">READ</a>
+  <a href="/zig/write/2026-12-25" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-25">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="転置すると行と列が入れ替わる型"
+  data-tags="comptime generic-programming struct array"
+  data-concepts="comptime, 型を返す関数, ジェネリクス, 転置行列, 二次元配列, type function, generic struct, matrix transpose"
+  data-level="peacock"
+>
+  <h2>2026-12-25</h2>
+  <div class="code-frame">
+    <p class="code-filename">matrix.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">Matrix</span>(</span>
+<span class="code-line">    <span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>,</span>
+<span class="code-line">    <span class="kw">comptime</span> rows: <span class="ty">usize</span>,</span>
+<span class="code-line">    <span class="kw">comptime</span> cols: <span class="ty">usize</span>,</span>
+<span class="code-line">) <span class="ty">type</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Matrix(T, rows, cols)</code> が、要素の型が <code>T</code> で <code>rows</code> 行 <code>cols</code> 列の行列を表す struct の型を返すように書いてください。型はフィールド <code>cells: [rows][cols]T</code> を持ち、<code>i</code> 行 <code>j</code> 列の要素は <code>cells[i][j]</code> です。メソッド <code>transposed()</code> は、<code>i</code> 行 <code>j</code> 列の要素を <code>j</code> 行 <code>i</code> 列に移した、<code>cols</code> 行 <code>rows</code> 列の <code>Matrix</code> を返します。<code>rows</code> と <code>cols</code> は 0 でもかまいません。例では、行列を型と <code>cells</code> の中身の組で書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>Matrix(u8, 2, 3) {{1, 2, 3}, {4, 5, 6}}</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Matrix(u8, 3, 2) {{1, 4}, {2, 5}, {3, 6}}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>Matrix(i32, 1, 1) {{-7}}</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Matrix(i32, 1, 1) {{-7}}</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>Matrix(u8, 0, 2) {}</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Matrix(u8, 2, 0) {{}, {}}</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>r</var> <var>c</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>r</var> <var>c</var>)</span>
+        <span class="complexity-where"><var>r</var> は <code>rows</code>、<var>c</var> は <code>cols</code></span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">Matrix</span>(</span>
+<span class="code-line">    <span class="kw">comptime</span> <span class="ty">T</span>: <span class="ty">type</span>,</span>
+<span class="code-line">    <span class="kw">comptime</span> rows: <span class="ty">usize</span>,</span>
+<span class="code-line">    <span class="kw">comptime</span> cols: <span class="ty">usize</span>,</span>
+<span class="code-line">) <span class="ty">type</span> {</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="kw">struct</span> {</span>
+<span class="code-line ins">        cells: [rows][cols]<span class="ty">T</span>,</span>
+<span class="code-line ins"></span>
+<span class="code-line ins">        <span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">transposed</span>(</span>
+<span class="code-line ins">            self: <span class="mc">@This</span>(),</span>
+<span class="code-line ins">        ) <span class="ty">Matrix</span>(<span class="ty">T</span>, cols, rows) {</span>
+<span class="code-line ins">            <span class="kw">var</span> t: [cols][rows]<span class="ty">T</span> = <span class="nu">undefined</span>;</span>
+<span class="code-line ins">            <span class="kw">for</span> (self.cells, <span class="nu">0</span>..) |row, i| {</span>
+<span class="code-line ins">                <span class="kw">for</span> (row, <span class="nu">0</span>..) |x, j| {</span>
+<span class="code-line ins">                    t[j][i] = x;</span>
+<span class="code-line ins">                }</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">            <span class="kw">return</span> .{ .cells = t };</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    };</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>transposed</code> が返すのは、自分とは行数と列数が逆の、別の型の値です。返り値の型は <code>@This()</code> ではなく、<code>Matrix</code> を <code>cols</code> と <code>rows</code> を入れ替えて呼んだ <code>Matrix(T, cols, rows)</code> と書きます。<code>Matrix</code> の本体の中で <code>Matrix</code> 自身を呼んでも、その呼び出しは <code>transposed</code> の型が要るときに初めて評価されます。行と列をもう一度入れ替えると元の <code>Matrix(T, rows, cols)</code> に戻るので、型が限りなく作られることはありません。<code>@This()</code> と書くと、<code>rows</code> と <code>cols</code> が等しい行列でしかコンパイルが通りません。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        本体は <code>[cols][rows]T</code> の配列 <code>t</code> に要素を移し、<code>.{ .cells = t }</code> で返します。この無名の初期化は、返り値の型 <code>Matrix(T, cols, rows)</code> から型が決まります。同じ引数で呼んだ <code>Matrix</code> は同じ型を返すので、<code>m.transposed()</code> の型は、ほかの場所で書いた <code>Matrix(u8, 3, 2)</code> とも一致します。<code>rows</code> が 0 なら外側の <code>for</code> は1回も回らず、入力例 3 のように、長さ 0 の行が2つ並んだ 2 行 0 列の行列を返します。<code>t</code> の要素はすべて上書きされるので、<code>undefined</code> のまま残る要素はありません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

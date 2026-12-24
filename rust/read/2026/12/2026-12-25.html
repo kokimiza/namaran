@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="BTreeMap で作ったコンシステントハッシュのリングから末尾のノードを外し、range と chain でキーの置き場所を探すとどのノードが選ばれるかを追うドリル。consistent hashing の時計回りの探索と、先頭への折り返しを扱う。2026-12-25のRust READ。">
+<title>末尾のノードを外したリング</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-25">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-25" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-25",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-25",
+      "datePublished": "2026-12-25",
+      "dateModified": "2026-12-25",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "末尾のノードを外したリング" },
+      "keywords": "consistent-hashing, ordered-map, iterator",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "BTreeMap で作ったコンシステントハッシュのリングから末尾のノードを外し、range と chain でキーの置き場所を探すとどのノードが選ばれるかを追うドリル。consistent hashing の時計回りの探索と、先頭への折り返しを扱う。2026-12-25のRust READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-25">C23</a>
+  <a href="/cpp/read/2026-12-25">C++26</a>
+  <a href="/rust/read/2026-12-25" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-25">Haskell 2010</a>
+  <a href="/zig/read/2026-12-25">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-25" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-25">WRITE</a>
+  <a href="/rust/debug/2026-12-25">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="末尾のノードを外したリング"
+  data-tags="consistent-hashing ordered-map iterator"
+  data-concepts="コンシステントハッシュ, ハッシュリング, BTreeMap, range, chain, consistent hashing, hash ring, wrap around"
+  data-level="peacock"
+>
+  <h2>2026-12-25</h2>
+  <div class="code-frame">
+    <p class="code-filename">ring.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">use</span> std::collections::<span class="ty">BTreeMap</span>;</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> <span class="kw">mut</span> ring = <span class="ty">BTreeMap</span>::<span class="fn">from</span>([</span>
+<span class="code-line">        (<span class="nu">20</span>, <span class="st">'A'</span>),</span>
+<span class="code-line">        (<span class="nu">50</span>, <span class="st">'B'</span>),</span>
+<span class="code-line">        (<span class="nu">80</span>, <span class="st">'C'</span>),</span>
+<span class="code-line">    ]);</span>
+<span class="code-line">    ring.<span class="fn">remove</span>(&amp;<span class="nu">80</span>);</span>
+<span class="code-line">    <span class="kw">for</span> h <span class="kw">in</span> [<span class="nu">50</span>, <span class="nu">70</span>] {</span>
+<span class="code-line">        <span class="kw">let</span> <span class="kw">mut</span> next =</span>
+<span class="code-line">            ring.<span class="fn">range</span>(h..).<span class="fn">chain</span>(&amp;ring);</span>
+<span class="code-line">        <span class="mc">print!</span>(<span class="st">"{}"</span>, next.<span class="fn">next</span>().<span class="fn">unwrap</span>().<span class="nu">1</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="mc">println!</span>();</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>BA
+</samp></pre>
+      </div>
+      <p>
+        <code>ring.range(h..)</code> は、キーが <code>h</code> 以上の要素をキーの小さい順に返します。その後ろに <code>chain(&amp;ring)</code> で <code>ring</code> 全体を先頭からつないであるので、<code>next()</code> が返すのは、<code>h</code> 以上で最小のキーの要素か、それが無ければ <code>ring</code> の最初の要素です。位置を時計回りに進んで最初に出会うノードを選び、末尾を越えたら先頭に戻る、という円環の探索になっています。
+      </p>
+      <p>
+        <code>remove(&amp;80)</code> のあと、<code>ring</code> に残るのは 20 の A と 50 の B だけです。<code>h</code> が 50 のときは、範囲 <code>50..</code> が 50 自身を含むので B が選ばれます。<code>h</code> が 70 のときは、70 以上のキーがもう無いので <code>range</code> は空になり、<code>chain</code> の後半から先頭の A が出てきます。70 はもともと C が受け持っていた位置で、C を外すと、手前にある B ではなく、時計回りに次の A へ移ります。B と答えたなら、外したノードの分を直前のノードが引き取ると読んでいます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
