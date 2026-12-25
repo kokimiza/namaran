@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="再試行の待ち時間にばらつきを足すための乱数生成器が、何度呼んでも同じ値を返す。Copy 型を mut self で受け取ると呼び出し側の状態が進まないことを直す、2026-12-26のRust DEBUG。">
+<title>進まない乱数の状態</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/debug/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / DEBUG", "item": "https://namaran.jocarium.productions/rust/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / DEBUG — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/rust/debug/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "進まない乱数の状態" },
+      "keywords": "copy-trait, random-number-generator, retry, pass-by-value",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "再試行の待ち時間にばらつきを足すための乱数生成器が、何度呼んでも同じ値を返す。Copy 型を mut self で受け取ると呼び出し側の状態が進まないことを直す、2026-12-26のRust DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-26">C23</a>
+  <a href="/cpp/debug/2026-12-26">C++26</a>
+  <a href="/rust/debug/2026-12-26" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-26">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-26">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-26">READ</a>
+  <a href="/rust/write/2026-12-26">WRITE</a>
+  <a href="/rust/debug/2026-12-26" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="進まない乱数の状態"
+  data-tags="copy-trait random-number-generator retry pass-by-value"
+  data-concepts="Copy 型の値渡し, mut self, 乱数生成器の状態, ジッター, Copy trait, pass by value, random number generator state"
+  data-level="hedgehog"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">retry.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#[derive(Clone, Copy)]</span></span>
+<span class="code-line"><span class="kw">struct</span> <span class="fn">Rng</span>(<span class="ty">u64</span>);</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">impl</span> <span class="ty">Rng</span> {</span>
+<span class="code-line">    <span class="kw">fn</span> <span class="fn">roll</span>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="ty">u64</span> {</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span> = (<span class="kw">self</span>.<span class="nu">0</span> * <span class="nu">75</span> + <span class="nu">74</span>) % <span class="nu">65537</span>;</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span></span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> rng = <span class="fn">Rng</span>(<span class="nu">1</span>);</span>
+<span class="code-line">    <span class="kw">for</span> attempt <span class="kw">in</span> <span class="nu">0</span>..<span class="nu">4</span> {</span>
+<span class="code-line">        <span class="kw">let</span> wait = (<span class="nu">100</span> &lt;&lt; attempt)</span>
+<span class="code-line">            + rng.<span class="fn">roll</span>() % <span class="nu">100</span>;</span>
+<span class="code-line">        <span class="mc">println!</span>(<span class="st">"{wait}"</span>);</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>Rng</code> は、<code>roll</code> を呼ぶたびに内部の状態を進めて次の擬似乱数を返すつもりの型です。<code>main</code> は、再試行の待ち時間を 100, 200, 400, 800 と倍にしながら、それぞれに <code>roll</code> で作った 0 以上 100 未満のばらつきを足して出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>149
+249
+449
+849</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>149
+249
+405
+844</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line"><span class="pp">#[derive(Clone, Copy)]</span></span>
+<span class="code-line"><span class="kw">impl</span> <span class="ty">Rng</span> {</span>
+<span class="code-line del">    <span class="kw">fn</span> <span class="fn">roll</span>(<span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="ty">u64</span> {</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span> = (<span class="kw">self</span>.<span class="nu">0</span> * <span class="nu">75</span> + <span class="nu">74</span>) % <span class="nu">65537</span>;</span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line del">    <span class="kw">let</span> rng = <span class="fn">Rng</span>(<span class="nu">1</span>);</span>
+</code></pre>
+      <p>
+        <code>roll(mut self)</code> は <code>self</code> を値で受け取ります。<code>Rng</code> は <code>Copy</code> なので、<code>rng.roll()</code> と呼ぶたびに <code>rng</code> の複製が作られて <code>roll</code> に渡り、書き換わるのはその複製の <code>self.0</code> だけです。呼び出し側の <code>rng</code> は <code>Rng(1)</code> のまま変わらず、<code>roll</code> は毎回 1 × 75 + 74 = 149 を返します。ばらつきはいつも 149 % 100 = 49 で、出力は 100, 200, 400, 800 に 49 を足した値になります。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line"><span class="pp">#[derive(Clone, Copy)]</span></span>
+<span class="code-line"><span class="kw">impl</span> <span class="ty">Rng</span> {</span>
+<span class="code-line ins">    <span class="kw">fn</span> <span class="fn">roll</span>(<span class="chg">&amp;</span><span class="kw">mut</span> <span class="kw">self</span>) -&gt; <span class="ty">u64</span> {</span>
+<span class="code-line">        <span class="kw">self</span>.<span class="nu">0</span> = (<span class="kw">self</span>.<span class="nu">0</span> * <span class="nu">75</span> + <span class="nu">74</span>) % <span class="nu">65537</span>;</span>
+<span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line ins">    <span class="kw">let</span> <span class="chg"><span class="kw">mut</span></span> rng = <span class="fn">Rng</span>(<span class="nu">1</span>);</span>
+</code></pre>
+      <p>
+        <code>&amp;mut self</code> で受け取れば、<code>roll</code> は呼び出し側の <code>rng</code> そのものを書き換えます。状態は 149, 11249, 57305, 38044 と進み、ばらつきは 49, 49, 5, 44 になります。<code>roll</code> が可変参照を取るので、<code>rng</code> も <code>let mut</code> で宣言しないとコンパイルできません。値で受け取る版では <code>let rng</code> のままでもコンパイルが通っていたことが、呼び出し側の値が変わっていない手がかりでした。<sup class="fn-ref">1</sup>
+      </p>
+      <ol class="footnotes">
+        <li><code>Copy</code> を外すと、<code>roll(mut self)</code> の1回目の呼び出しで <code>rng</code> がムーブされ、2回目の呼び出しがコンパイルエラーになります。状態を持つ型に <code>Copy</code> を付けると、複製が黙って作られるのでこの誤りが見えなくなります。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/debug">Today</a></li>
+    <li><a href="/rust/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

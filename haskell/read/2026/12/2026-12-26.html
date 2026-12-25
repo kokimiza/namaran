@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="連想リストの先頭に新しい組を足して古い値を上書きするつもりが、zip が短い方に合わせて組を落とす。lookup が最初の一致を返す規則と合わせて結果を追う、2026-12-26のHaskell READ。">
+<title>前に足した更新の抜け</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/read/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / READ", "item": "https://namaran.jocarium.productions/haskell/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / READ — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/haskell/read/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "前に足した更新の抜け" },
+      "keywords": "association-list, list, tuple",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "連想リストの先頭に新しい組を足して古い値を上書きするつもりが、zip が短い方に合わせて組を落とす。lookup が最初の一致を返す規則と合わせて結果を追う、2026-12-26のHaskell READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-26">C23</a>
+  <a href="/cpp/read/2026-12-26">C++26</a>
+  <a href="/rust/read/2026-12-26">Rust 2024</a>
+  <a href="/haskell/read/2026-12-26" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/read/2026-12-26">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-26" class="active" aria-current="page">READ</a>
+  <a href="/haskell/write/2026-12-26">WRITE</a>
+  <a href="/haskell/debug/2026-12-26">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="前に足した更新の抜け"
+  data-tags="association-list list tuple"
+  data-concepts="連想リスト, lookup, zip の切り詰め, 先頭に足して上書き, association list, zip truncation, lookup first match"
+  data-level="bison"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">Override.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> = <span class="kw">do</span></span>
+<span class="code-line">  <span class="kw">let</span> old = zip <span class="st">"abc"</span> [<span class="nu">1</span> <span class="op">::</span> <span class="ty">Int</span> ..]</span>
+<span class="code-line">      new = zip <span class="st">"cab"</span> [<span class="nu">10</span>, <span class="nu">20</span>]</span>
+<span class="code-line">      table = new ++ old</span>
+<span class="code-line">  print (map (`lookup` table) <span class="st">"abc"</span>)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>[Just 20,Just 2,Just 10]
+</samp></pre>
+      </div>
+      <p>
+        <code>zip</code> は2つのリストを先頭から1つずつ組にし、短い方が尽きたところで止めます。<code>old</code> は無限リスト <code>[1 ..]</code> と組にしても <code>"abc"</code> の3文字で止まり、<code>[('a',1),('b',2),('c',3)]</code> です。<code>new</code> は値が2つしかないので、<code>'c'</code> と 10、<code>'a'</code> と 20 を組にしたところで止まり、3文字目の <code>'b'</code> は捨てられます。<code>table</code> は <code>[('c',10),('a',20),('a',1),('b',2),('c',3)]</code> になります。
+      </p>
+      <p>
+        <code>lookup</code> はリストを先頭から調べ、最初に見つかったキーの値を返します。<code>'a'</code> と <code>'c'</code> は <code>new</code> の組が先にあるので、20 と 10 が返ります。<code>'b'</code> は <code>new</code> に組が無いので、後ろの <code>old</code> まで進んで 2 が返ります。先頭に足して上書きする書き方は、足した組の分しか効かず、<code>zip</code> が落とした更新は何も言わずに古い値を残します。
+      </p>
+      <p>
+        <code>lookup</code> が最後の一致を返すと思うと <code>old</code> の値ばかりの <code>[Just 1,Just 2,Just 3]</code> と答え、<code>'b'</code> にも新しい値が入ったと思うと3つとも <code>new</code> の値だと考えてしまいます。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/read">Today</a></li>
+    <li><a href="/haskell/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

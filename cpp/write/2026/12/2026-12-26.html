@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="単語のすべての組について、先頭から一致する文字数を足し合わせる。組を1つずつ比べずに、共有する接頭辞ごとに組の数を数え直す見方を見つける、2026-12-26のC++ WRITE。">
+<title>全ペアの共通接頭辞の総和</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/write/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / WRITE", "item": "https://namaran.jocarium.productions/cpp/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / WRITE — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/cpp/write/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "全ペアの共通接頭辞の総和" },
+      "keywords": "trie, combinatorics, string",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "単語のすべての組について、先頭から一致する文字数を足し合わせる。組を1つずつ比べずに、共有する接頭辞ごとに組の数を数え直す見方を見つける、2026-12-26のC++ WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-26">C23</a>
+  <a href="/cpp/write/2026-12-26" class="active" aria-current="page">C++26</a>
+  <a href="/rust/write/2026-12-26">Rust 2024</a>
+  <a href="/haskell/write/2026-12-26">Haskell 2010</a>
+  <a href="/zig/write/2026-12-26">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-26">READ</a>
+  <a href="/cpp/write/2026-12-26" class="active" aria-current="page">WRITE</a>
+  <a href="/cpp/debug/2026-12-26">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="全ペアの共通接頭辞の総和"
+  data-tags="trie combinatorics string"
+  data-concepts="最長共通接頭辞, 共通接頭辞の長さの総和, トライ木, 組合せの数え直し, longest common prefix, sum of LCP over all pairs, trie pass count"
+  data-level="whale"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">lcp_sum.cpp</p>
+    <pre class="code"><code><span class="code-line">std::<span class="ty">uint64_t</span> <span class="fn">lcp_sum</span>(</span>
+<span class="code-line">    <span class="kw">const</span> std::<span class="ty">vector</span>&lt;std::<span class="ty">string</span>&gt;&amp; words) {</span>
+<span class="code-line">    <span class="kw">return</span> sum;</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>words</code> から異なる位置にある2つの単語を選ぶすべての組について、2つの単語が先頭から何文字まで一致するかを求め、その合計を返す <code>lcp_sum</code> を書いてください。たとえば <code>cart</code> と <code>cat</code> は先頭の2文字まで一致します。同じ単語が2つあれば、その組は単語の長さだけ一致します。単語は英小文字だけからなり、空の単語もあります。単語が1つ以下なら 0 を返します。単語の文字数の合計を <var>s</var> とすると <var>s</var> は 10<sup>6</sup> 以下で、すべての組を1つずつ比べるのではなく、<var>s</var> に比例する時間で求めてください。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>lcp_sum({"car", "cart", "cat"})</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>7</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>lcp_sum({"tea", "tea", ""})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>3</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>lcp_sum({})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>s</var> + <var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>s</var>)</span>
+        <span class="complexity-where"><var>s</var> は単語の文字数の合計、<var>n</var> は単語の数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line">std::<span class="ty">uint64_t</span> <span class="fn">lcp_sum</span>(</span>
+<span class="code-line">    <span class="kw">const</span> std::<span class="ty">vector</span>&lt;std::<span class="ty">string</span>&gt;&amp; words) {</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;std::<span class="ty">array</span>&lt;std::<span class="ty">size_t</span>, <span class="nu">26</span>&gt;&gt;</span>
+<span class="code-line ins">        <span class="fn">next</span>(<span class="nu">1</span>);</span>
+<span class="code-line ins">    std::<span class="ty">vector</span>&lt;std::<span class="ty">uint64_t</span>&gt; <span class="fn">pass</span>(<span class="nu">1</span>);</span>
+<span class="code-line ins">    std::<span class="ty">uint64_t</span> sum = <span class="nu">0</span>;</span>
+<span class="code-line ins">    <span class="kw">for</span> (<span class="kw">const</span> std::<span class="ty">string</span>&amp; w : words) {</span>
+<span class="code-line ins">        std::<span class="ty">size_t</span> v = <span class="nu">0</span>;</span>
+<span class="code-line ins">        <span class="kw">for</span> (<span class="ty">char</span> c : w) {</span>
+<span class="code-line ins">            std::<span class="ty">size_t</span> i = c - <span class="st">'a'</span>;</span>
+<span class="code-line ins">            <span class="kw">if</span> (next[v][i] == <span class="nu">0</span>) {</span>
+<span class="code-line ins">                next[v][i] = next.<span class="fn">size</span>();</span>
+<span class="code-line ins">                next.<span class="fn">emplace_back</span>();</span>
+<span class="code-line ins">                pass.<span class="fn">push_back</span>(<span class="nu">0</span>);</span>
+<span class="code-line ins">            }</span>
+<span class="code-line ins">            v = next[v][i];</span>
+<span class="code-line ins">            sum += pass[v]++;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">    <span class="kw">return</span> sum;</span>
+</code></pre>
+      </div>
+      <p>
+        組ごとに数える代わりに、接頭辞ごとに数えます。2つの単語が先頭から k 文字一致するとき、2つは長さ 1 から k までの k 個の接頭辞を共有しています。だから「組が共有する接頭辞の個数」をすべての組で足した値が答えで、これは足す順序を入れ替えると「接頭辞ごとに、それを共有する組の数」の合計になります。ある接頭辞で始まる単語が m 個あれば、それを共有する組は m 個から2個を選ぶ組合せの数 m(m - 1) / 2 です。入力例 1 では、<code>c</code> と <code>ca</code> が3語に共有されて3組ずつ、<code>car</code> が2語に共有されて1組なので、3 + 3 + 1 = 7 になります。
+      </p>
+      <p>
+        接頭辞を1つずつ文字列として作ると、それだけで単語の長さの2乗の時間がかかります。トライ木では、根から1文字ずつ進んだ先の節点がそのまま1つの接頭辞に当たるので、各節点に通った単語の数 <code>pass</code> を持たせます。単語を順に入れながら、通る節点ごとに、それまでにその節点を通った単語の数を <code>sum</code> に足してから <code>pass</code> を1増やします。m 個の単語が通る節点では 0 + 1 + … + (m - 1) が足され、これは m(m - 1) / 2 に等しくなります。根は空の接頭辞に当たり、一致した文字数には数えないので、根の <code>pass</code> は使いません。どの文字も1回ずつ処理し、節点は高々 <var>s</var> + 1 個なので、時間も領域も <var>s</var> に比例します。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        どの節点でも m は <var>s</var> 以下なので、m(m - 1) / 2 は m × <var>s</var> / 2 以下です。m を節点ごとに足すと <var>s</var> になるので、合計は <var>s</var><sup>2</sup> / 2 = 5 × 10<sup>11</sup> を超えず、<code>std::uint64_t</code> であふれません。<code>next[v][i] = next.size();</code> のあとで <code>emplace_back</code> を呼ぶ順序にしてあるのは、要素を足すと <code>next</code> の中身が移動し、それより前に取った参照が無効になるからです。添字で引き直していれば、移動の影響を受けません。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/write">Today</a></li>
+    <li><a href="/cpp/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

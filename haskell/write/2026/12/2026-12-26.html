@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="連想リストを値から逆に引き、その値を持つ最初のキーを Maybe で返す。unzip で分けたキーと値を逆の順に zip し直して lookup に渡す、2026-12-26のHaskell WRITE。">
+<title>値からキーを引く</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "値からキーを引く" },
+      "keywords": "association-list, tuple, maybe",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "連想リストを値から逆に引き、その値を持つ最初のキーを Maybe で返す。unzip で分けたキーと値を逆の順に zip し直して lookup に渡す、2026-12-26のHaskell WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-26">C23</a>
+  <a href="/cpp/write/2026-12-26">C++26</a>
+  <a href="/rust/write/2026-12-26">Rust 2024</a>
+  <a href="/haskell/write/2026-12-26" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-26">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-26">READ</a>
+  <a href="/haskell/write/2026-12-26" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-26">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="値からキーを引く"
+  data-tags="association-list tuple maybe"
+  data-concepts="連想リスト, 逆引き, unzip, zip, lookup, reverse lookup, association list, invert pairs"
+  data-level="hedgehog"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">KeyOf.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">keyOf</span> <span class="op">::</span> (<span class="ty">Eq</span> v) <span class="op">=&gt;</span> v <span class="op">-&gt;</span> [(k, v)] <span class="op">-&gt;</span> <span class="ty">Maybe</span> k</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    キーと値の組のリスト <code>table</code> から、値が <code>v</code> に等しい組を先頭から探し、最初に見つかった組のキーを <code>Just</code> で返す <code>keyOf</code> を書いてください。そのような組が無いときや、<code>table</code> が空のときは <code>Nothing</code> を返します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>keyOf 2 [("one", 1), ("two", 2), ("deux", 2)]</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Just "two"</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>keyOf 'z' [(1, 'x')]</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Nothing</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>keyOf 'x' []</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Nothing</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>table</code> の組の数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">keyOf</span> <span class="op">::</span> (<span class="ty">Eq</span> v) <span class="op">=&gt;</span> v <span class="op">-&gt;</span> [(k, v)] <span class="op">-&gt;</span> <span class="ty">Maybe</span> k</span>
+<span class="code-line ins"><span class="fn">keyOf</span> v table =</span>
+<span class="code-line ins">  lookup v (uncurry (flip zip) (unzip table))</span>
+</code></pre>
+      </div>
+      <p>
+        <code>lookup</code> は組の1つ目をキーとして探すので、値で探すには組の左右を入れ替えたリストを渡します。<code>unzip table</code> はキーのリストと値のリストの組を返し、<code>uncurry (flip zip)</code> はその2つを値、キーの順に <code>zip</code> し直します。入力例 1 なら <code>[(1,"one"),(2,"two"),(2,"deux")]</code> ができ、<code>lookup 2</code> は先頭から探して最初の <code>"two"</code> を返します。これは参考実装の一つで、<code>lookup v (map swap table)</code> や、<code>find</code> で組を探してキーを取り出す書き方でもかまいません。
+      </p>
+      <p>
+        <code>unzip</code> で分けた2つのリストは同じ長さなので、<code>zip</code> し直しても組は落ちず、並びも元のままです。<code>table</code> が空なら、入れ替えたリストも空で、<code>lookup</code> は <code>Nothing</code> を返します。リストは必要になった分だけ作られるので、見つかった組より後ろの組は入れ替えの計算もされません。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

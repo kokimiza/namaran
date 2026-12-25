@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="文字列を先頭から整数として読み、最初の負の数を返す。見つからなければ null、それより前に読めない文字列があればエラーを返す !?i32 の関数を書く、2026-12-26のZig WRITE。">
+<title>最初の負の数か読めない値か</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/zig/write/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Zig / WRITE", "item": "https://namaran.jocarium.productions/zig/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Zig / WRITE — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/zig/write/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "最初の負の数か読めない値か" },
+      "keywords": "error-handling, optional, parsing",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "文字列を先頭から整数として読み、最初の負の数を返す。見つからなければ null、それより前に読めない文字列があればエラーを返す !?i32 の関数を書く、2026-12-26のZig WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-26">C23</a>
+  <a href="/cpp/write/2026-12-26">C++26</a>
+  <a href="/rust/write/2026-12-26">Rust 2024</a>
+  <a href="/haskell/write/2026-12-26">Haskell 2010</a>
+  <a href="/zig/write/2026-12-26" class="active" aria-current="page">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/zig/read/2026-12-26">READ</a>
+  <a href="/zig/write/2026-12-26" class="active" aria-current="page">WRITE</a>
+  <a href="/zig/debug/2026-12-26">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="最初の負の数か読めない値か"
+  data-tags="error-handling optional parsing"
+  data-concepts="エラー共用体, オプショナル, !?T, 最初に見つかった値, parseInt, error union of optional, early return"
+  data-level="peacock"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">first_negative.zig</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">firstNegative</span>(</span>
+<span class="code-line">    items: []<span class="kw">const</span> []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) !?<span class="ty">i32</span> {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>items</code> の文字列を先頭から順に <code>std.fmt.parseInt(i32, s, 10)</code> で整数として読み、最初に現れた負の数を返す <code>firstNegative</code> を書いてください。負の数が1つも無ければ <code>null</code> を返します。最初の負の数より前に整数として読めない文字列があれば、<code>parseInt</code> が返したエラーをそのまま返します。最初の負の数より後ろの文字列は、読めるかどうかを問いません。<code>items</code> は空でもかまいません。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>firstNegative(&amp;.{ "3", "-4", "x" })</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>-4</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>firstNegative(&amp;.{ "5", "oops", "-1" })</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>error.InvalidCharacter</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>firstNegative(&amp;.{})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>null</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>c</var> + <var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>c</var> は <code>items</code> の文字数の合計、<var>n</var> は <code>items</code> の要素の数</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line ins"><span class="kw">const</span> std = <span class="mc">@import</span>(<span class="st">"std"</span>);</span>
+<span class="code-line ins"><span class="kw">const</span> parseInt = std.fmt.parseInt;</span>
+<span class="code-line ins"></span>
+<span class="code-line"><span class="kw">pub</span> <span class="kw">fn</span> <span class="fn">firstNegative</span>(</span>
+<span class="code-line">    items: []<span class="kw">const</span> []<span class="kw">const</span> <span class="ty">u8</span>,</span>
+<span class="code-line">) !?<span class="ty">i32</span> {</span>
+<span class="code-line ins">    <span class="kw">for</span> (items) |s| {</span>
+<span class="code-line ins">        <span class="kw">const</span> n = <span class="kw">try</span> <span class="fn">parseInt</span>(<span class="ty">i32</span>, s, <span class="nu">10</span>);</span>
+<span class="code-line ins">        <span class="kw">if</span> (n &lt; <span class="nu">0</span>) <span class="kw">return</span> n;</span>
+<span class="code-line ins">    }</span>
+<span class="code-line ins">    <span class="kw">return</span> <span class="nu">null</span>;</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        返り値の <code>!?i32</code> は3通りの結果を持ちます。エラー、<code>null</code>、<code>i32</code> の値です。ループの中で、読めない文字列は <code>try</code> がエラーのまま返し、負の数は <code>return n;</code> が値として返し、最後まで抜けたら <code>return null;</code> が見つからなかったことを返します。<code>i32</code> の <code>n</code> も <code>null</code> も、<code>!?i32</code> の成功の値に自動で変換されます。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        エラーと負の数のどちらを返すかは、どちらが先に現れるかで決まります。先にすべての文字列を読んで確かめてから負の数を探すと、入力例 1 の後ろにある <code>"x"</code> でエラーを返してしまいます。1つ読むたびに判定してすぐ返せば、入力例 1 は <code>"x"</code> を読む前に -4 で終わり、入力例 2 は <code>"oops"</code> で <code>error.InvalidCharacter</code> になって、その後ろの -1 には届きません。<code>items</code> が空ならループに入らず <code>null</code> を返します。<code>i32</code> に収まらない数字の列は <code>parseInt</code> が <code>error.Overflow</code> を返すので、あふれた値を負の数と取り違えることもありません。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/zig/write">Today</a></li>
+    <li><a href="/zig/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

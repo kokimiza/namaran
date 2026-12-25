@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「再試行」を扱ったNamaranのコーディングドリル8問。タイムアウト、全体の期限、デッドライン、再試行、リトライ、timeout。">
+<meta name="description" content="「再試行」を扱ったNamaranのコーディングドリル11問。指数バックオフ、フルジッター、飽和演算、オーバーフロー、exponential backoff、full jitter。">
 <title>再試行</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/retry">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>再試行</h2>
 
   <p class="lede">
-    「再試行」を扱った8問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「再試行」を扱った11問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/write/2026-12-26">Rust / WRITE · 2026-12-26</a> <span class="level" data-level="bison" role="img" aria-label="バイソン（高度）" title="バイソン（高度）"></span> <span class="past-topic">あふれない全ジッター</span> <span class="past-concepts">指数バックオフ, フルジッター, 飽和演算, オーバーフロー, exponential backoff, full jitter, saturating_mul, checked_add</span></li>
+    <li><a href="/rust/read/2026-12-26">Rust / READ · 2026-12-26</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">上限で止まる待ち時間の列</span> <span class="past-concepts">指数バックオフ, 再試行の間隔, std::iter::successors, Option::filter, exponential backoff, retry delay sequence</span></li>
+    <li><a href="/rust/debug/2026-12-26">Rust / DEBUG · 2026-12-26</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">進まない乱数の状態</span> <span class="past-concepts">Copy 型の値渡し, mut self, 乱数生成器の状態, ジッター, Copy trait, pass by value, random number generator state</span></li>
     <li><a href="/c/read/2026-12-23">C / READ · 2026-12-23</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">期限で切り詰める待ち時間</span> <span class="past-concepts">タイムアウト, 全体の期限, デッドライン, 再試行, リトライ, timeout, deadline, retry loop</span></li>
     <li><a href="/rust/write/2026-12-16">Rust / WRITE · 2026-12-16</a> <span class="level" data-level="whale" role="img" aria-label="クジラ（特級）" title="クジラ（特級）"></span> <span class="past-topic">最短で終わる打ち切り時間</span> <span class="past-concepts">タイムアウトの選び方, 再試行, 送り直し, 合計時間の最小化, 打ち切り時間, retry timeout, per-attempt timeout, prefix minimum</span></li>
     <li><a href="/rust/write/2026-11-24">Rust / WRITE · 2026-11-24</a> <span class="level" data-level="whale" role="img" aria-label="クジラ（特級）" title="クジラ（特級）"></span> <span class="past-topic">遅れて届く再送を見分ける</span> <span class="past-concepts">冪等性キー, 再送の検出, シーケンス番号, 重複の除去, 一定のメモリ, idempotency key, sequence number, duplicate request, retransmission</span></li>

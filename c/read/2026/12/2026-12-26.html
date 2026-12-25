@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="int の負の数を unsigned の上限と比べると、比較の前に何が起きるのか。通常の算術変換で -3 が符号なしの大きな値に変わることを追う、2026-12-26のC READ。">
+<title>符号なしと比べる負の数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "符号なしと比べる負の数" },
+      "keywords": "signed-unsigned, comparison, implicit-conversion",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "int の負の数を unsigned の上限と比べると、比較の前に何が起きるのか。通常の算術変換で -3 が符号なしの大きな値に変わることを追う、2026-12-26のC READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-26" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-26">C++26</a>
+  <a href="/rust/read/2026-12-26">Rust 2024</a>
+  <a href="/haskell/read/2026-12-26">Haskell 2010</a>
+  <a href="/zig/read/2026-12-26">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-26" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-26">WRITE</a>
+  <a href="/c/debug/2026-12-26">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="符号なしと比べる負の数"
+  data-tags="signed-unsigned comparison implicit-conversion"
+  data-concepts="符号付きと符号なしの比較, 通常の算術変換, 負の数が大きな値になる, signed unsigned comparison, usual arithmetic conversions"
+  data-level="hedgehog"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">range_check.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">int</span> temps[] = {<span class="nu">5</span>, -<span class="nu">3</span>, <span class="nu">12</span>};</span>
+<span class="code-line">    <span class="ty">unsigned</span> max = <span class="nu">10</span>;</span>
+<span class="code-line">    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nu">0</span>; i &lt; <span class="nu">3</span>; i++) {</span>
+<span class="code-line">        <span class="kw">if</span> (temps[i] &lt;= max) {</span>
+<span class="code-line">            <span class="fn">printf</span>(<span class="st">"%d ok\n"</span>, temps[i]);</span>
+<span class="code-line">        } <span class="kw">else</span> {</span>
+<span class="code-line">            <span class="fn">printf</span>(<span class="st">"%d high\n"</span>, temps[i]);</span>
+<span class="code-line">        }</span>
+<span class="code-line">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>5 ok
+-3 high
+12 high
+</samp></pre>
+      </div>
+      <p>
+        <code>temps[i] &lt;= max</code> の左辺は <code>int</code>、右辺は <code>unsigned int</code> です。比較の前に通常の算術変換が行われ、順位が同じ <code>int</code> と <code>unsigned int</code> では、<code>int</code> の側が <code>unsigned int</code> に変換されます。比べるのは2つの <code>unsigned int</code> の値です。
+      </p>
+      <p>
+        5 と 12 は変換しても同じ値なので、5 は 10 以下で <code>ok</code>、12 は 10 より大きくて <code>high</code> になります。-3 は、<code>unsigned int</code> で表せる最大の値を <code>UINT_MAX</code> とすると <code>UINT_MAX - 2</code> に変換されます。負の値を符号なしの型に変換すると、<code>UINT_MAX + 1</code> を足して範囲に収めた値になると決まっているからです。<code>UINT_MAX - 2</code> は 10 よりはるかに大きいので、-3 は <code>high</code> に振り分けられます。
+      </p>
+      <p>
+        数としての大小で読むと、-3 は 10 以下なので <code>-3 ok</code> と答えてしまいます。変換は比較の中だけで起き、<code>printf</code> が表示するのは <code>temps[i]</code> そのものなので、出力には -3 がそのまま出ます。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

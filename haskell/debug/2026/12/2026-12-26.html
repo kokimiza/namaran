@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="名前と得点を zip で組にする前に、得点の側だけ欠席の -1 を除いたため、それより後ろの名前と得点がずれる。zip が位置で組にすることから直す、2026-12-26のHaskell DEBUG。">
+<title>片側だけ間引いたzip</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/debug/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / DEBUG", "item": "https://namaran.jocarium.productions/haskell/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / DEBUG — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/haskell/debug/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "片側だけ間引いたzip" },
+      "keywords": "association-list, list, tuple",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "名前と得点を zip で組にする前に、得点の側だけ欠席の -1 を除いたため、それより後ろの名前と得点がずれる。zip が位置で組にすることから直す、2026-12-26のHaskell DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-26">C23</a>
+  <a href="/cpp/debug/2026-12-26">C++26</a>
+  <a href="/rust/debug/2026-12-26">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-26" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-26">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-26">READ</a>
+  <a href="/haskell/write/2026-12-26">WRITE</a>
+  <a href="/haskell/debug/2026-12-26" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="片側だけ間引いたzip"
+  data-tags="association-list list tuple"
+  data-concepts="zip の位置対応, 片方だけ filter, 連想リスト, lookup, zip misalignment, filter one side, association list"
+  data-level="peacock"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">Scores.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">names</span> <span class="op">::</span> [<span class="ty">String</span>]</span>
+<span class="code-line"><span class="fn">names</span> = [<span class="st">"ann"</span>, <span class="st">"bob"</span>, <span class="st">"cid"</span>, <span class="st">"dan"</span>]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">scores</span> <span class="op">::</span> [<span class="ty">Int</span>]</span>
+<span class="code-line"><span class="fn">scores</span> = [<span class="nu">70</span>, -<span class="nu">1</span>, <span class="nu">85</span>, <span class="nu">90</span>]</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">table</span> <span class="op">::</span> [(<span class="ty">String</span>, <span class="ty">Int</span>)]</span>
+<span class="code-line"><span class="fn">table</span> = zip names (filter (&gt;= <span class="nu">0</span>) scores)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">main</span> <span class="op">::</span> <span class="ty">IO</span> ()</span>
+<span class="code-line"><span class="fn">main</span> =</span>
+<span class="code-line">  print</span>
+<span class="code-line">    (lookup <span class="st">"cid"</span> table, lookup <span class="st">"dan"</span> table)</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>names</code> と <code>scores</code> は、同じ位置の要素が同じ人の名前と得点で、欠席した人の得点は -1 です。<code>table</code> は、欠席した人を除いて名前から得点を引く連想リストにするつもりです。<code>main</code> は <code>cid</code> と <code>dan</code> の得点を引いて出力します。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>(Just 90,Nothing)</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>(Just 85,Just 90)</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line del"><span class="chg"><span class="fn">table</span> = zip names (filter</span> (&gt;= <span class="nu">0</span>) scores)</span>
+</code></pre>
+      <p>
+        <code>zip</code> は2つのリストを、同じ位置の要素どうしで組にします。<code>filter (&gt;= 0) scores</code> は -1 を除いた <code>[70, 85, 90]</code> で、要素が1つ前に詰まっています。名前のほうは4つのままなので、<code>"bob"</code> に 85、<code>"cid"</code> に 90 が組み合わされ、<code>"dan"</code> は相手がいないまま <code>zip</code> に捨てられます。<code>table</code> は <code>[("ann",70),("bob",85),("cid",90)]</code> で、欠席したはずの <code>bob</code> が残り、<code>dan</code> が消えています。
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span class="complexity-where"><var>n</var> は <code>names</code> の要素の数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line ins"><span class="fn">table</span> =</span>
+<span class="code-line ins">  <span class="chg">filter</span> ((&gt;= <span class="nu">0</span>) <span class="chg">. snd) (zip names</span> scores)</span>
+</code></pre>
+      <p>
+        先に <code>zip</code> で名前と得点を組にしてから、組ごと除きます。組にした時点で名前と得点の対応が決まるので、<code>bob</code> の組を除いても、後ろの <code>cid</code> と <code>dan</code> の組は変わりません。<code>filter</code> の条件は組の2つ目を見る <code>(&gt;= 0) . snd</code> で、除かれるのは得点が -1 の組だけです。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/debug">Today</a></li>
+    <li><a href="/haskell/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="qsort に渡す int の比較関数を、どんな2つの値でも符号が正しくなるように書く。差を返すと INT_MIN 付近であふれることを避ける、2026-12-26のC WRITE。">
+<title>あふれない三方比較</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-26">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-26" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-26",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-26",
+      "datePublished": "2026-12-26",
+      "dateModified": "2026-12-26",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "あふれない三方比較" },
+      "keywords": "comparison, integer-overflow, sorting, function-pointer",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "qsort に渡す int の比較関数を、どんな2つの値でも符号が正しくなるように書く。差を返すと INT_MIN 付近であふれることを避ける、2026-12-26のC WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-26" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-26">C++26</a>
+  <a href="/rust/write/2026-12-26">Rust 2024</a>
+  <a href="/haskell/write/2026-12-26">Haskell 2010</a>
+  <a href="/zig/write/2026-12-26">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-26">READ</a>
+  <a href="/c/write/2026-12-26" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-26">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="あふれない三方比較"
+  data-tags="comparison integer-overflow sorting function-pointer"
+  data-concepts="qsort の比較関数, 三方比較, 引き算によるオーバーフロー, qsort comparator, three-way comparison, signed integer overflow"
+  data-level="hedgehog"
+>
+  <h2>2026-12-26</h2>
+  <div class="code-frame">
+    <p class="code-filename">compare_ints.c</p>
+    <pre class="code"><code><span class="code-line"><span class="ty">int</span> <span class="fn">compare_ints</span>(<span class="kw">const</span> <span class="ty">void</span>* a,</span>
+<span class="code-line">                 <span class="kw">const</span> <span class="ty">void</span>* b) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    <code>qsort</code> に渡して <code>int</code> の配列を昇順に並べるための比較関数 <code>compare_ints</code> を書いてください。<code>a</code> と <code>b</code> はそれぞれ <code>int</code> を指します。<code>a</code> が指す値が <code>b</code> が指す値より小さければ -1、等しければ 0、大きければ 1 を返します。値は <code>INT_MIN</code> から <code>INT_MAX</code> までのどれでもかまいません。例では、指す先の値を複合リテラルで書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>compare_ints(&amp;(int){3}, &amp;(int){7})</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>-1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>compare_ints(&amp;(int){5}, &amp;(int){5})</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>0</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>compare_ints(&amp;(int){INT_MAX}, &amp;(int){-1})</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="ty">int</span> <span class="fn">compare_ints</span>(<span class="kw">const</span> <span class="ty">void</span>* a,</span>
+<span class="code-line">                 <span class="kw">const</span> <span class="ty">void</span>* b) {</span>
+<span class="code-line ins">    <span class="ty">int</span> x = *(<span class="kw">const</span> <span class="ty">int</span>*)a;</span>
+<span class="code-line ins">    <span class="ty">int</span> y = *(<span class="kw">const</span> <span class="ty">int</span>*)b;</span>
+<span class="code-line ins">    <span class="kw">return</span> (x &gt; y) - (x &lt; y);</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        <code>void</code> へのポインタは指す先の型を持たないので、まず <code>const int *</code> に変換してから値を読み出します。比較演算子 <code>&gt;</code> と <code>&lt;</code> の結果は、成り立てば 1、成り立たなければ 0 の <code>int</code> です。<code>x &gt; y</code> なら 1 - 0 で 1、<code>x &lt; y</code> なら 0 - 1 で -1、等しければ 0 - 0 で 0 になり、問題の求める3通りの値がそのまま出ます。これは参考実装の一つで、<code>if</code> で3通りに分けて返しても正解です。
+      </p>
+      <p>
+        よく見かける <code>return x - y;</code> は、入力例 3 で壊れます。<code>INT_MAX - (-1)</code> は <code>INT_MAX + 1</code> で、<code>int</code> では表せません。符号付き整数のオーバーフローは未定義動作で、多くの環境では負の値に回り込み、大きいはずの <code>INT_MAX</code> が -1 より小さいと判定されます。比較演算子だけで書けば、計算の途中に <code>int</code> の範囲を超える値が現れないので、どの2つの値でも正しい符号を返します。
+      </p>
+    </div>
+  </details>
+</main>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
