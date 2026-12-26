@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="外部ソートで並べ替えたランを一時ファイルに書き出し、すぐに読み戻すつもりが、何も読めない。書き込みのあとファイル位置がどこにあるかを見て直す、2026-12-27のC DEBUG。">
+<title>書いたランを読み戻せない</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/debug/2026-12-27">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / DEBUG", "item": "https://namaran.jocarium.productions/c/debug" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-27" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / DEBUG — 2026-12-27",
+      "url": "https://namaran.jocarium.productions/c/debug/2026-12-27",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "書いたランを読み戻せない" },
+      "keywords": "external-sort, stdio, file-system, undefined-behavior",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "外部ソートで並べ替えたランを一時ファイルに書き出し、すぐに読み戻すつもりが、何も読めない。書き込みのあとファイル位置がどこにあるかを見て直す、2026-12-27のC DEBUG。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/debug/2026-12-27" class="active" aria-current="page">C23</a>
+  <a href="/cpp/debug/2026-12-27">C++26</a>
+  <a href="/rust/debug/2026-12-27">Rust 2024</a>
+  <a href="/haskell/debug/2026-12-27">Haskell 2010</a>
+  <a href="/zig/debug/2026-12-27">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-27">READ</a>
+  <a href="/c/write/2026-12-27">WRITE</a>
+  <a href="/c/debug/2026-12-27" class="active" aria-current="page">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="書いたランを読み戻せない"
+  data-tags="external-sort stdio file-system undefined-behavior"
+  data-concepts="一時ファイル, ファイル位置表示子, rewind, 書き込みの直後の読み込み, tmpfile, file position indicator, fwrite fread"
+  data-level="hedgehog"
+>
+  <h2>2026-12-27</h2>
+  <div class="code-frame">
+    <p class="code-filename">read_back_run.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">FILE</span>* run = <span class="fn">tmpfile</span>();</span>
+<span class="code-line">    <span class="kw">if</span> (run == <span class="nu">NULL</span>) {</span>
+<span class="code-line">        <span class="kw">return</span> <span class="nu">1</span>;</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="ty">int</span> sorted[] = {<span class="nu">1</span>, <span class="nu">4</span>, <span class="nu">6</span>, <span class="nu">9</span>};</span>
+<span class="code-line">    <span class="fn">fwrite</span>(sorted, <span class="kw">sizeof</span>(<span class="ty">int</span>), <span class="nu">4</span>, run);</span>
+<span class="code-line">    <span class="ty">int</span> x;</span>
+<span class="code-line">    <span class="kw">while</span> (<span class="fn">fread</span>(&amp;x, <span class="kw">sizeof</span> x, <span class="nu">1</span>, run)) {</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">"%d\n"</span>, x);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="fn">fclose</span>(run);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    外部ソートの途中で、並べ替え済みの整数の列 <code>sorted</code> を一時ファイル <code>run</code> に書き出し、同じファイルから1つずつ読み戻して、1行に1つずつ出力するつもりのプログラムです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label wrong">いまの出力</p>
+      <pre class="io"><code>（何も出力しない）</code></pre>
+      <p class="example-label right">本来の出力</p>
+      <pre class="io"><code>1
+4
+6
+9</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <h3 class="wrong">Wrong</h3>
+      <pre class="code"><code><span class="code-line">    <span class="fn">fwrite</span>(sorted, <span class="kw">sizeof</span>(<span class="ty">int</span>), <span class="nu">4</span>, run);</span>
+<span class="code-line">    <span class="ty">int</span> x;</span>
+<span class="code-line">    <span class="kw">while</span> (<span class="fn">fread</span>(&amp;x, <span class="kw">sizeof</span> x, <span class="nu">1</span>, run)) {</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">"%d\n"</span>, x);</span>
+</code></pre>
+      <p>
+        開いたファイルには、次に読み書きする位置を表すファイル位置が1つだけあり、読み込みと書き込みで共有されます。<code>fwrite</code> で整数を4つ書くと、この位置は書いた分だけ進んでファイルの終わりに来ます。その直後の <code>fread</code> は終わりから読もうとするので1つも読めずに 0 を返し、ループの本体は一度も動きません。そのうえ C の規格は、書き込みの直後に <code>fflush</code> か位置を動かす関数を挟まずに読み込むことを認めておらず、この読み方の結果は定まりません。<sup class="fn-ref">1</sup>
+      </p>
+      <h3 class="right">Right
+        <span class="complexity">
+          <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+          <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+          <span class="complexity-where"><var>n</var> は <code>sorted</code> の要素数</span>
+        </span>
+      </h3>
+      <pre class="code"><code><span class="code-line">    <span class="fn">fwrite</span>(sorted, <span class="kw">sizeof</span>(<span class="ty">int</span>), <span class="nu">4</span>, run);</span>
+<span class="code-line ins">    <span class="fn">rewind</span>(run);</span>
+<span class="code-line">    <span class="ty">int</span> x;</span>
+<span class="code-line">    <span class="kw">while</span> (<span class="fn">fread</span>(&amp;x, <span class="kw">sizeof</span> x, <span class="nu">1</span>, run)) {</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">"%d\n"</span>, x);</span>
+</code></pre>
+      <p>
+        <code>rewind</code> はファイル位置を先頭に戻す関数で、位置を動かす関数なので、書き込みから読み込みへ切り替えるときに規格が求める区切りにもなります。先頭に戻った <code>fread</code> は、書いた順に 1、4、6、9 を1つずつ読み、5回目にファイルの終わりで 0 を返してループを抜けます。読み戻す整数は1つずつなので、ランがどれだけ長くても使うメモリは <code>x</code> の分だけです。
+      </p>
+      <ol class="footnotes">
+        <li>glibc では、このプログラムは何も出力せずに終わります。<code>fseek(run, 0, SEEK_SET)</code> でも先頭に戻せます。<code>rewind</code> は先頭に戻すのに加えて、ファイルのエラー表示子も消します。</li>
+      </ol>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/debug">Today</a></li>
+    <li><a href="/c/debug/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

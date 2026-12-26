@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="同じ4バイトの配列を u32::from_le_bytes と u32::from_be_bytes で整数にし、16進で出力する。先頭のバイトが整数のどの桁になるかを追う、2026-12-27のRust READ。">
+<title>同じ4バイトの2つの読み方</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/read/2026-12-27">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / READ", "item": "https://namaran.jocarium.productions/rust/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-27" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / READ — 2026-12-27",
+      "url": "https://namaran.jocarium.productions/rust/read/2026-12-27",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "同じ4バイトの2つの読み方" },
+      "keywords": "endianness, integer-literal, format-string",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "同じ4バイトの配列を u32::from_le_bytes と u32::from_be_bytes で整数にし、16進で出力する。先頭のバイトが整数のどの桁になるかを追う、2026-12-27のRust READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-27">C23</a>
+  <a href="/cpp/read/2026-12-27">C++26</a>
+  <a href="/rust/read/2026-12-27" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/read/2026-12-27">Haskell 2010</a>
+  <a href="/zig/read/2026-12-27">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-27" class="active" aria-current="page">READ</a>
+  <a href="/rust/write/2026-12-27">WRITE</a>
+  <a href="/rust/debug/2026-12-27">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="同じ4バイトの2つの読み方"
+  data-tags="endianness integer-literal format-string"
+  data-concepts="エンディアン, リトルエンディアン, ビッグエンディアン, バイト順, from_le_bytes, from_be_bytes, byte order, little endian, big endian"
+  data-level="hedgehog"
+>
+  <h2>2026-12-27</h2>
+  <div class="code-frame">
+    <p class="code-filename">byte_order.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="kw">let</span> buf = [<span class="nu">0x12</span>, <span class="nu">0x34</span>, <span class="nu">0x56</span>, <span class="nu">0x78</span>];</span>
+<span class="code-line">    <span class="kw">let</span> le = <span class="ty">u32</span>::<span class="fn">from_le_bytes</span>(buf);</span>
+<span class="code-line">    <span class="kw">let</span> be = <span class="ty">u32</span>::<span class="fn">from_be_bytes</span>(buf);</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{le:x}"</span>);</span>
+<span class="code-line">    <span class="mc">println!</span>(<span class="st">"{be:x}"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>78563412
+12345678
+</samp></pre>
+      </div>
+      <p>
+        <code>u32</code> は4バイトで、16進で書くと1バイトがちょうど2桁に当たります。<code>from_le_bytes</code> はリトルエンディアン、つまり配列の先頭のバイトを最も下の2桁に置く読み方で、<code>buf</code> の <code>0x12</code> が下の2桁、最後の <code>0x78</code> が上の2桁になります。上の桁から並べると <code>0x78563412</code> です。<code>from_be_bytes</code> はビッグエンディアンで、先頭のバイトを最も上の2桁に置くので、配列を書いた順のまま <code>0x12345678</code> になります。
+      </p>
+      <p>
+        <code>{le:x}</code> は値を小文字の16進で、<code>0x</code> を付けずに出力します。2つの値はどちらも最上位のバイトが0ではないので、8桁がそのまま出ます。<code>from_le_bytes</code> も配列の順に読むと思い込むと、1行目を <code>12345678</code> と答えてしまいます。どちらの関数も配列を先頭から読みますが、読んだバイトをどの桁に置くかが逆です。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/read">Today</a></li>
+    <li><a href="/rust/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

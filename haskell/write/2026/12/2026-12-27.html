@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="定義どおりに書いた再帰の fib n が、fib を全部で何回呼ぶかを、n が 10^18 でも求める。呼び出し回数が満たす漸化式を、定数の項が消える形に直して行列の累乗に持ち込む、2026-12-27のHaskell WRITE。">
+<title>素朴なfibの呼び出し回数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/haskell/write/2026-12-27">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Haskell / WRITE", "item": "https://namaran.jocarium.productions/haskell/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-27" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Haskell / WRITE — 2026-12-27",
+      "url": "https://namaran.jocarium.productions/haskell/write/2026-12-27",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "素朴なfibの呼び出し回数" },
+      "keywords": "recursion, exponentiation-by-squaring, modular-arithmetic, linear-recurrence",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "定義どおりに書いた再帰の fib n が、fib を全部で何回呼ぶかを、n が 10^18 でも求める。呼び出し回数が満たす漸化式を、定数の項が消える形に直して行列の累乗に持ち込む、2026-12-27のHaskell WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-27">C23</a>
+  <a href="/cpp/write/2026-12-27">C++26</a>
+  <a href="/rust/write/2026-12-27">Rust 2024</a>
+  <a href="/haskell/write/2026-12-27" class="active" aria-current="page">Haskell 2010</a>
+  <a href="/zig/write/2026-12-27">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/haskell/read/2026-12-27">READ</a>
+  <a href="/haskell/write/2026-12-27" class="active" aria-current="page">WRITE</a>
+  <a href="/haskell/debug/2026-12-27">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="素朴なfibの呼び出し回数"
+  data-tags="recursion exponentiation-by-squaring modular-arithmetic linear-recurrence"
+  data-concepts="線形漸化式, 行列累乗, フィボナッチ数, 再帰呼び出しの回数, 定数項のある漸化式, linear recurrence, matrix exponentiation, fibonacci call count"
+  data-level="whale"
+>
+  <h2>2026-12-27</h2>
+  <div class="code-frame">
+    <p class="code-filename">FibCalls.hs</p>
+    <pre class="code"><code><span class="code-line"><span class="fn">fib</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span></span>
+<span class="code-line"><span class="fn">fib</span> <span class="nu">0</span> = <span class="nu">0</span></span>
+<span class="code-line"><span class="fn">fib</span> <span class="nu">1</span> = <span class="nu">1</span></span>
+<span class="code-line"><span class="fn">fib</span> n = fib (n - <span class="nu">1</span>) + fib (n - <span class="nu">2</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">calls</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span></span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    上の <code>fib</code> で <code>fib n</code> を評価すると、最初の呼び出しも含めて <code>fib</code> が全部で何回呼ばれるかを、1000000007 で割った余りで返す <code>calls</code> を書いてください。<code>n</code> は 0 以上 10<sup>18</sup> 以下で、どの <code>n</code> でも一瞬で答えが出るようにします。<code>fib 0</code> と <code>fib 1</code> は、それ自身の1回だけです。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>calls 4</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>9</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>calls 0</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>1</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>calls (10 ^ 18)</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>360114784</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(log <var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(log <var>n</var>)</span>
+        <span class="complexity-where"><var>n</var> は <code>calls</code> に渡す値</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="fn">fib</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span></span>
+<span class="code-line"><span class="fn">fib</span> <span class="nu">0</span> = <span class="nu">0</span></span>
+<span class="code-line"><span class="fn">fib</span> <span class="nu">1</span> = <span class="nu">1</span></span>
+<span class="code-line"><span class="fn">fib</span> n = fib (n - <span class="nu">1</span>) + fib (n - <span class="nu">2</span>)</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="fn">calls</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span></span>
+<span class="code-line ins"><span class="fn">calls</span> n = (<span class="nu">2</span> * f - <span class="nu">1</span>) `mod` modulus</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  f = fibMod (n + <span class="nu">1</span>)</span>
+<span class="code-line ins"></span>
+<span class="code-line ins"><span class="fn">modulus</span> <span class="op">::</span> <span class="ty">Integer</span></span>
+<span class="code-line ins"><span class="fn">modulus</span> = <span class="nu">1000000007</span></span>
+<span class="code-line ins"></span>
+<span class="code-line ins"><span class="kw">type</span> <span class="ty">M</span> = (<span class="ty">Integer</span>, <span class="ty">Integer</span>, <span class="ty">Integer</span>, <span class="ty">Integer</span>)</span>
+<span class="code-line ins"></span>
+<span class="code-line ins"><span class="fn">mul</span> <span class="op">::</span> <span class="ty">M</span> <span class="op">-&gt;</span> <span class="ty">M</span> <span class="op">-&gt;</span> <span class="ty">M</span></span>
+<span class="code-line ins"><span class="fn">mul</span> (a, b, c, d) (e, f, g, h) =</span>
+<span class="code-line ins">  ( (a * e + b * g) `mod` modulus</span>
+<span class="code-line ins">  , (a * f + b * h) `mod` modulus</span>
+<span class="code-line ins">  , (c * e + d * g) `mod` modulus</span>
+<span class="code-line ins">  , (c * f + d * h) `mod` modulus</span>
+<span class="code-line ins">  )</span>
+<span class="code-line ins"></span>
+<span class="code-line ins"><span class="fn">fibMod</span> <span class="op">::</span> <span class="ty">Integer</span> <span class="op">-&gt;</span> <span class="ty">Integer</span></span>
+<span class="code-line ins"><span class="fn">fibMod</span> = go (<span class="nu">1</span>, <span class="nu">0</span>, <span class="nu">0</span>, <span class="nu">1</span>) (<span class="nu">1</span>, <span class="nu">1</span>, <span class="nu">1</span>, <span class="nu">0</span>)</span>
+<span class="code-line ins"> <span class="kw">where</span></span>
+<span class="code-line ins">  go (_, f, _, _) _ <span class="nu">0</span> = f</span>
+<span class="code-line ins">  go acc q e = go acc' (mul q q) (e `div` <span class="nu">2</span>)</span>
+<span class="code-line ins">   <span class="kw">where</span></span>
+<span class="code-line ins">    acc' = <span class="kw">if</span> odd e <span class="kw">then</span> mul acc q <span class="kw">else</span> acc</span>
+</code></pre>
+      </div>
+      <p>
+        呼び出し回数を c(n) とすると、<code>fib n</code> は自分の1回に <code>fib (n - 1)</code> と <code>fib (n - 2)</code> の回数を足した数だけ呼ばれるので、c(n) = c(n - 1) + c(n - 2) + 1、c(0) = c(1) = 1 です。足し合わせ方はフィボナッチ数と同じですが、毎回 1 が足されるので、2×2 の行列でフィボナッチ数を求める型にはそのまま当てはまりません。ここで両辺に 1 を足すと、c(n) + 1 = (c(n - 1) + 1) + (c(n - 2) + 1) となり、d(n) = c(n) + 1 は 1 を足さないフィボナッチ数と同じ規則に従います。d(0) = d(1) = 2 は F(1) = F(2) = 1 のちょうど2倍なので、d(n) = 2F(n + 1)、つまり c(n) = 2F(n + 1) - 1 です。入力例 1 では F(5) = 5 から 2 × 5 - 1 = 9 になります。
+      </p>
+      <p>
+        残るのは F(n + 1) を 10<sup>18</sup> 程度の n で求めることです。<code>fibMod</code> は、行列 q = ((1, 1), (1, 0)) の k 乗が ((F(k + 1), F(k)), (F(k), F(k - 1))) になることを使い、k を2進数で見て、立っているビットに当たる q の 2<sup>i</sup> 乗だけを <code>acc</code> に掛けていきます。<code>mul q q</code> で q を二乗するたびに指数が2倍になるので、ループは k のビット数、10<sup>18</sup> でも約60回で終わり、積はどれも掛けるたびに 1000000007 で割った余りにするので、数は大きくなりません。遅延評価のため、まだ計算していない積がループの回数分たまることはありますが、それも約60個までです。最後の <code>2 * … - 1</code> は F が 0 のとき負になりえますが、Haskell の <code>mod</code> は割る数と同じ符号の余りを返すので、結果は 0 以上に収まります。
+      </p>
+      <p>
+        掲載したのは参考実装の一つで、唯一の正解ではありません。1 を足し続ける形のまま、(c(n + 1), c(n), 1) の3つ組を1段進める 3×3 の行列 ((1, 1, 1), (1, 0, 0), (0, 0, 1)) を累乗しても同じ値が出ます。定数の項は、いつも 1 のままの成分を1つ足せば行列の掛け算で運べるからです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/haskell/write">Today</a></li>
+    <li><a href="/haskell/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

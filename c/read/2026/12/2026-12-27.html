@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="1000件のデータを64件ずつ並べ替えてランを作り、3本ずつマージしていくと、ランの個数はどう減るか。整数除算の切り捨てと、それを切り上げに変える書き方を追う、2026-12-27のC READ。">
+<title>外部ソートのマージ回数</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/read/2026-12-27">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / READ", "item": "https://namaran.jocarium.productions/c/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-27" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / READ — 2026-12-27",
+      "url": "https://namaran.jocarium.productions/c/read/2026-12-27",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "外部ソートのマージ回数" },
+      "keywords": "external-sort, division, integer-arithmetic, merge",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "1000件のデータを64件ずつ並べ替えてランを作り、3本ずつマージしていくと、ランの個数はどう減るか。整数除算の切り捨てと、それを切り上げに変える書き方を追う、2026-12-27のC READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-27" class="active" aria-current="page">C23</a>
+  <a href="/cpp/read/2026-12-27">C++26</a>
+  <a href="/rust/read/2026-12-27">Rust 2024</a>
+  <a href="/haskell/read/2026-12-27">Haskell 2010</a>
+  <a href="/zig/read/2026-12-27">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-27" class="active" aria-current="page">READ</a>
+  <a href="/c/write/2026-12-27">WRITE</a>
+  <a href="/c/debug/2026-12-27">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="外部ソートのマージ回数"
+  data-tags="external-sort division integer-arithmetic merge"
+  data-concepts="外部ソート, ランの個数, 切り上げの割り算, 整数除算の切り捨て, external sort, k-way merge, ceiling division"
+  data-level="hedgehog"
+>
+  <h2>2026-12-27</h2>
+  <div class="code-frame">
+    <p class="code-filename">merge_passes.c</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;stdio.h&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {</span>
+<span class="code-line">    <span class="ty">int</span> records = <span class="nu">1000</span>;</span>
+<span class="code-line">    <span class="ty">int</span> memory = <span class="nu">64</span>;</span>
+<span class="code-line">    <span class="ty">int</span> ways = <span class="nu">3</span>;</span>
+<span class="code-line">    <span class="ty">int</span> runs =</span>
+<span class="code-line">        (records + memory - <span class="nu">1</span>) / memory;</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"%d"</span>, runs);</span>
+<span class="code-line">    <span class="kw">while</span> (runs &gt; <span class="nu">1</span>) {</span>
+<span class="code-line">        runs = (runs + ways - <span class="nu">1</span>) / ways;</span>
+<span class="code-line">        <span class="fn">printf</span>(<span class="st">" %d"</span>, runs);</span>
+<span class="code-line">    }</span>
+<span class="code-line">    <span class="fn">printf</span>(<span class="st">"\n"</span>);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>16 6 2 1
+</samp></pre>
+      </div>
+      <p>
+        このプログラムは、メモリに64件しか載らないとき1000件のデータを何本のランに分けるかと、ランを3本ずつ1本にマージする回を重ねると本数がどう減るかを数えています。ランは、メモリに載る分ずつ並べ替えてファイルに書き出した、ひと続きのデータです。どちらの数も <code>(a + b - 1) / b</code> の形で計算しています。C の整数どうしの割り算は小数点以下を切り捨てた商を返すので、分子を <code>b - 1</code> だけ底上げしておくと、割り切れないときだけ商が1増え、a と b が正なら a / b の切り上げになります。
+      </p>
+      <p>
+        最初の <code>runs</code> は <code>(1000 + 63) / 64</code> で、1063 / 64 = 16.6… の切り捨てから 16 です。1000 / 64 = 15.6… なので、64件のランが15本と、残り40件のランが1本できる、という数え方と一致します。ループの1回目は <code>(16 + 2) / 3</code> = 6 です。3本ずつまとめると5組で15本が片付き、余った1本もそれだけで1本として次の回に残るので、6本になります。2回目は <code>(6 + 2) / 3</code> = 2、3回目は <code>(2 + 2) / 3</code> = 1 で、<code>runs</code> が1になったところでループを抜けます。
+      </p>
+      <p>
+        <code>+ memory - 1</code> や <code>+ ways - 1</code> を見落として単に割ると、1000 / 64 = 15、15 / 3 = 5、5 / 3 = 1 となり、<code>15 5 1</code> と答えてしまいます。切り捨てでは、半端な40件のランや、3本に満たない組のランが数えられずに消えます。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/read">Today</a></li>
+    <li><a href="/c/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

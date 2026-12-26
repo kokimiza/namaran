@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="キーをバイト列の順に並べる保存先に、i32 の整数をキーとして書き込む。4バイトの配列どうしを比べた順が、元の整数の大小と一致するような変換を、バイトの並べ方と負の数の表し方から組み立てる、2026-12-27のRust WRITE。">
+<title>並び順を保つ4バイトのキー</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/rust/write/2026-12-27">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "Rust / WRITE", "item": "https://namaran.jocarium.productions/rust/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-27" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "Rust / WRITE — 2026-12-27",
+      "url": "https://namaran.jocarium.productions/rust/write/2026-12-27",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "並び順を保つ4バイトのキー" },
+      "keywords": "endianness, twos-complement, comparison, bit-operation",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "キーをバイト列の順に並べる保存先に、i32 の整数をキーとして書き込む。4バイトの配列どうしを比べた順が、元の整数の大小と一致するような変換を、バイトの並べ方と負の数の表し方から組み立てる、2026-12-27のRust WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-27">C23</a>
+  <a href="/cpp/write/2026-12-27">C++26</a>
+  <a href="/rust/write/2026-12-27" class="active" aria-current="page">Rust 2024</a>
+  <a href="/haskell/write/2026-12-27">Haskell 2010</a>
+  <a href="/zig/write/2026-12-27">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/rust/read/2026-12-27">READ</a>
+  <a href="/rust/write/2026-12-27" class="active" aria-current="page">WRITE</a>
+  <a href="/rust/debug/2026-12-27">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="並び順を保つ4バイトのキー"
+  data-tags="endianness twos-complement comparison bit-operation"
+  data-concepts="順序を保つキーの符号化, ビッグエンディアン, 符号ビットの反転, 辞書式比較, order-preserving encoding, sortable key, big endian, sign bit flip"
+  data-level="whale"
+>
+  <h2>2026-12-27</h2>
+  <div class="code-frame">
+    <p class="code-filename">sort_key.rs</p>
+    <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">sort_key</span>(x: <span class="ty">i32</span>) -&gt; [<span class="ty">u8</span>; <span class="nu">4</span>] {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    キーをバイト列として比べた順に並べて保存する仕組みに、<code>i32</code> の整数をキーとして書き込みます。そのための変換 <code>sort_key</code> を書いてください。<code>i32</code> のどの2つの値 <code>x</code> と <code>y</code> についても、<code>sort_key(x)</code> と <code>sort_key(y)</code> を <code>[u8; 4]</code> として比べた結果が、<code>x</code> と <code>y</code> を比べた結果と同じになるようにします。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>sort_key(1).cmp(&amp;sort_key(-1))</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>Greater</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>sort_key(-1).cmp(&amp;sort_key(256))</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>Less</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>sort_key(7).cmp(&amp;sort_key(7))</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>Equal</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(1)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="kw">fn</span> <span class="fn">sort_key</span>(x: <span class="ty">i32</span>) -&gt; [<span class="ty">u8</span>; <span class="nu">4</span>] {</span>
+<span class="code-line ins">    <span class="kw">let</span> flipped = (x <span class="kw">as</span> <span class="ty">u32</span>) ^ (<span class="nu">1</span> &lt;&lt; <span class="nu">31</span>);</span>
+<span class="code-line ins">    flipped.<span class="fn">to_be_bytes</span>()</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        配列どうしの比較は先頭の要素から順に比べ、最初に違った要素の大小で決まります。辞書で単語を並べる順と同じで、先頭の要素ほど結果を強く左右します。整数の側では上の桁ほど大小を強く左右するので、上の位のバイトを配列の先頭に置けば、2つの比べ方が揃います。これがビッグエンディアンの並べ方で、<code>u32</code> なら <code>to_be_bytes</code> がそのまま使えます。0 以上の整数だけなら、ここで終わりです。<code>to_le_bytes</code> では、256 の <code>[0, 1, 0, 0]</code> が 1 の <code>[1, 0, 0, 0]</code> より小さくなってしまいます。
+      </p>
+      <p>
+        残るのは負の数です。<code>i32</code> は2の補数で表すので、<code>x as u32</code> とビットをそのまま読み替えると、0 から <code>i32::MAX</code> までは同じ値のまま 0 から 2<sup>31</sup> - 1 になり、<code>i32::MIN</code> から -1 までは 2<sup>31</sup> から 2<sup>32</sup> - 1 になります。どちらの範囲の中でも大小の順は保たれますが、負の数がすべて正の数より後ろへ回ります。そこで最上位のビットを反転させます。2<sup>31</sup> 以上の値からは 2<sup>31</sup> が引かれ、それ未満の値には 2<sup>31</sup> が足されるので、2つの範囲がちょうど入れ替わり、<code>i32::MIN</code> が 0 に、-1 が 2<sup>31</sup> - 1 に、0 が 2<sup>31</sup> に並びます。最上位のビットはビッグエンディアンの先頭のバイトに入るので、入力例 1 の 1 は <code>[128, 0, 0, 1]</code>、-1 は <code>[127, 255, 255, 255]</code> になり、先頭の 128 と 127 で大小が決まります。
+      </p>
+      <p>
+        どの <code>i32</code> も変換の途中で足し算や掛け算をしないので、<code>i32::MIN</code> でも <code>i32::MAX</code> でもあふれません。条件を満たす変換はこれ1つしかありません。4バイトの配列は全部で 2<sup>32</sup> 通りで <code>i32</code> の値の数と同じなので、大小の順を保つには、最も小さい <code>i32::MIN</code> を最も小さい <code>[0, 0, 0, 0]</code> に、次の値をその次の配列に、と順に対応させるしかないからです。<code>(x as u32).wrapping_add(1 &lt;&lt; 31)</code> のように書き方は何通りもあり、掲載したのはその一つです。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/rust/write">Today</a></li>
+    <li><a href="/rust/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

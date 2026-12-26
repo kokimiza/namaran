@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="「エンディアン」を扱ったNamaranのコーディングドリル8問。メモリマップトファイル、バイト列から整数を読む、リトルエンディアン、スライスの範囲外アクセス、memory-mapped file、from_le_bytes。">
+<meta name="description" content="「エンディアン」を扱ったNamaranのコーディングドリル11問。順序を保つキーの符号化、ビッグエンディアン、符号ビットの反転、辞書式比較、order-preserving encoding、sortable key。">
 <title>エンディアン</title>
 <link rel="canonical" href="https://namaran.jocarium.productions/tag/endianness">
 <link rel="stylesheet" href="/style.css">
@@ -32,10 +32,13 @@
   <h2>エンディアン</h2>
 
   <p class="lede">
-    「エンディアン」を扱った8問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
+    「エンディアン」を扱った11問。日付を開くと、その日のドリルがそのまま読めます。日付の横の動物は難易度で、ハリネズミ・孔雀・バイソン・クジラの順に重くなります。
   </p>
 
   <ul class="past-list">
+    <li><a href="/rust/write/2026-12-27">Rust / WRITE · 2026-12-27</a> <span class="level" data-level="whale" role="img" aria-label="クジラ（特級）" title="クジラ（特級）"></span> <span class="past-topic">並び順を保つ4バイトのキー</span> <span class="past-concepts">順序を保つキーの符号化, ビッグエンディアン, 符号ビットの反転, 辞書式比較, order-preserving encoding, sortable key, big endian, sign bit flip</span></li>
+    <li><a href="/rust/read/2026-12-27">Rust / READ · 2026-12-27</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">同じ4バイトの2つの読み方</span> <span class="past-concepts">エンディアン, リトルエンディアン, ビッグエンディアン, バイト順, from_le_bytes, from_be_bytes, byte order, little endian, big endian</span></li>
+    <li><a href="/rust/debug/2026-12-27">Rust / DEBUG · 2026-12-27</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">長さの欄が8バイトになる</span> <span class="past-concepts">usizeの幅, 長さ付きのバイナリ形式, to_le_bytes, ポインタの幅, length prefix, usize width, binary format, as cast</span></li>
     <li><a href="/rust/write/2026-12-18">Rust / WRITE · 2026-12-18</a> <span class="level" data-level="hedgehog" role="img" aria-label="ハリネズミ（基礎）" title="ハリネズミ（基礎）"></span> <span class="past-topic">マップから u32 を読む</span> <span class="past-concepts">メモリマップトファイル, バイト列から整数を読む, リトルエンディアン, スライスの範囲外アクセス, memory-mapped file, from_le_bytes, slice get, first_chunk</span></li>
     <li><a href="/c/read/2026-12-13">C / READ · 2026-12-13</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">2バイト目は7ビット先</span> <span class="past-concepts">可変長整数, varint, LEB128, 7ビット区切り, 継続ビット, continuation bit, リトルエンディアン</span></li>
     <li><a href="/rust/write/2026-10-27">Rust / WRITE · 2026-10-27</a> <span class="level" data-level="peacock" role="img" aria-label="孔雀（標準）" title="孔雀（標準）"></span> <span class="past-topic">長さ付きの枠を1つ取り出す</span> <span class="past-concepts">長さ接頭辞, メッセージの区切り, 受信バッファ, length-prefixed framing, message framing, from_be_bytes</span></li>

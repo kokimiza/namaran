@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="昇順に並んだ整数のファイル2つを、1本の昇順のファイルにまとめる。どちらのファイルも全体をメモリに読み込まず、先頭の1つずつを比べて書き出す関数を書く、2026-12-27のC WRITE。">
+<title>2本のランを1本にマージ</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/c/write/2026-12-27">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C / WRITE", "item": "https://namaran.jocarium.productions/c/write" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-27" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C / WRITE — 2026-12-27",
+      "url": "https://namaran.jocarium.productions/c/write/2026-12-27",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "2本のランを1本にマージ" },
+      "keywords": "external-sort, merge, stdio, two-pointer-technique",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "昇順に並んだ整数のファイル2つを、1本の昇順のファイルにまとめる。どちらのファイルも全体をメモリに読み込まず、先頭の1つずつを比べて書き出す関数を書く、2026-12-27のC WRITE。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/write/2026-12-27" class="active" aria-current="page">C23</a>
+  <a href="/cpp/write/2026-12-27">C++26</a>
+  <a href="/rust/write/2026-12-27">Rust 2024</a>
+  <a href="/haskell/write/2026-12-27">Haskell 2010</a>
+  <a href="/zig/write/2026-12-27">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/c/read/2026-12-27">READ</a>
+  <a href="/c/write/2026-12-27" class="active" aria-current="page">WRITE</a>
+  <a href="/c/debug/2026-12-27">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="2本のランを1本にマージ"
+  data-tags="external-sort merge stdio two-pointer-technique"
+  data-concepts="外部ソート, ランのマージ, 2本の昇順ファイルを合わせる, 先読み, external sort, merge sorted files, fscanf"
+  data-level="hedgehog"
+>
+  <h2>2026-12-27</h2>
+  <div class="code-frame">
+    <p class="code-filename">merge_runs.c</p>
+    <pre class="code"><code><span class="code-line"><span class="ty">void</span> <span class="fn">merge_runs</span>(<span class="ty">FILE</span>* a,</span>
+<span class="code-line">                <span class="ty">FILE</span>* b,</span>
+<span class="code-line">                <span class="ty">FILE</span>* out) {</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    ファイル <code>a</code> と <code>b</code> には、それぞれ整数が昇順に、空白か改行で区切られて並んでいます。2つを合わせたすべての整数を昇順に、1行に1つずつ <code>out</code> へ書き出す <code>merge_runs</code> を書いてください。同じ値はすべて残します。どちらのファイルも空のことがあり、整数の個数に上限はないので、ファイルの中身を配列に読み込まず、一度に覚えておく整数は数個にしてください。<code>a</code> と <code>b</code> は読み込み用に、<code>out</code> は書き込み用に開いてあります。例では、<code>a</code> と <code>b</code> の中身をこの順に空白区切りで並べて <code>/</code> で区切り、<code>out</code> に書かれた中身も空白区切りで書きます。
+  </p>
+
+  <div class="examples">
+    <div class="example">
+      <p class="example-label">入力例 1</p>
+      <pre class="io"><code>1 4 9 / 2 3 10</code></pre>
+      <p class="example-label">出力例 1</p>
+      <pre class="io"><code>1 2 3 4 9 10</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 2</p>
+      <pre class="io"><code>3 8 /</code></pre>
+      <p class="example-label">出力例 2</p>
+      <pre class="io"><code>3 8</code></pre>
+    </div>
+    <div class="example">
+      <p class="example-label">入力例 3</p>
+      <pre class="io"><code>-5 2 2 / -5 2 2147483647</code></pre>
+      <p class="example-label">出力例 3</p>
+      <pre class="io"><code>-5 -5 2 2 2 2147483647</code></pre>
+    </div>
+  </div>
+
+  <details class="answer">
+    <summary>Reference
+      <span class="complexity">
+        <span><span class="complexity-label">時間計算量</span> &#x1D4AA;(<var>n</var>)</span>
+        <span><span class="complexity-label">空間計算量</span> &#x1D4AA;(1)</span>
+        <span class="complexity-where"><var>n</var> は <code>a</code> と <code>b</code> の整数の個数の合計</span>
+      </span>
+    </summary>
+    <div class="answer-body">
+      <div class="code-frame diff-added" aria-label="追加する参考実装">
+        <p class="code-filename">Reference</p>
+        <pre class="code"><code><span class="code-line"><span class="ty">void</span> <span class="fn">merge_runs</span>(<span class="ty">FILE</span>* a,</span>
+<span class="code-line">                <span class="ty">FILE</span>* b,</span>
+<span class="code-line">                <span class="ty">FILE</span>* out) {</span>
+<span class="code-line ins">    <span class="ty">int</span> x, y;</span>
+<span class="code-line ins">    <span class="ty">bool</span> has_x = <span class="fn">fscanf</span>(a, <span class="st">"%d"</span>, &amp;x) == <span class="nu">1</span>;</span>
+<span class="code-line ins">    <span class="ty">bool</span> has_y = <span class="fn">fscanf</span>(b, <span class="st">"%d"</span>, &amp;y) == <span class="nu">1</span>;</span>
+<span class="code-line ins">    <span class="kw">while</span> (has_x || has_y) {</span>
+<span class="code-line ins">        <span class="kw">if</span> (has_x &amp;&amp; (!has_y || x &lt;= y)) {</span>
+<span class="code-line ins">            <span class="fn">fprintf</span>(out, <span class="st">"%d\n"</span>, x);</span>
+<span class="code-line ins">            has_x = <span class="fn">fscanf</span>(a, <span class="st">"%d"</span>, &amp;x) == <span class="nu">1</span>;</span>
+<span class="code-line ins">        } <span class="kw">else</span> {</span>
+<span class="code-line ins">            <span class="fn">fprintf</span>(out, <span class="st">"%d\n"</span>, y);</span>
+<span class="code-line ins">            has_y = <span class="fn">fscanf</span>(b, <span class="st">"%d"</span>, &amp;y) == <span class="nu">1</span>;</span>
+<span class="code-line ins">        }</span>
+<span class="code-line ins">    }</span>
+<span class="code-line">}</span>
+</code></pre>
+      </div>
+      <p>
+        どちらのファイルについても、まだ書き出していない先頭の整数を1つだけ変数に読んでおきます。<code>x</code> と <code>y</code> がその値で、<code>has_x</code> と <code>has_y</code> は、それぞれ読めたかどうかです。<code>fscanf</code> は読めた項目の数を返すので、<code>== 1</code> なら値が入っており、ファイルの終わりに着くと <code>EOF</code> が返って偽になります。小さいほうを書き出したら、そのファイルからだけ次の整数を読みます。2つのファイルはどちらも昇順なので、2つの先頭のうち小さいほうが、残っている整数全体の最小値になります。これは参考実装の一つで、唯一の正解ではありません。
+      </p>
+      <p>
+        片方を読み終えたあとは、<code>!has_y</code> の条件で <code>a</code> の残りを、<code>else</code> の側で <code>b</code> の残りをそのまま書き出します。入力例 2 では <code>b</code> が空なので、最初から <code>has_y</code> が偽で、3 と 8 が順に出ます。等しいときは <code>x &lt;= y</code> で <code>a</code> の側を先に出し、もう一方は次の回に出るので、入力例 3 の -5 や 2 のような重なりも落ちません。値どうしは比べるだけで足し引きしないので、入力例 3 の 2147483647 のような <code>int</code> の上限に近い値が来てもあふれません。覚えている整数は2つだけで、ファイルがどれだけ長くても使うメモリは変わりません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/c/write">Today</a></li>
+    <li><a href="/c/write/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>

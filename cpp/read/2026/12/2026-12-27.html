@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="static な operator() は this を使わないので、呼び出しに使ったオブジェクトは要らない。それでも、そのオブジェクトを作る関数 make が呼ばれるかどうかを追う、2026-12-27のC++ READ。">
+<title>呼ばれないはずのmake</title>
+<link rel="canonical" href="https://namaran.jocarium.productions/cpp/read/2026-12-27">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Namaran", "item": "https://namaran.jocarium.productions/" },
+        { "@type": "ListItem", "position": 2, "name": "C++ / READ", "item": "https://namaran.jocarium.productions/cpp/read" },
+        { "@type": "ListItem", "position": 3, "name": "2026-12-27" }
+      ]
+    },
+    {
+      "@type": ["TechArticle", "LearningResource"],
+      "headline": "C++ / READ — 2026-12-27",
+      "url": "https://namaran.jocarium.productions/cpp/read/2026-12-27",
+      "datePublished": "2026-12-27",
+      "dateModified": "2026-12-27",
+      "inLanguage": "ja",
+      "learningResourceType": "Practice problem",
+      "about": { "@type": "Thing", "name": "呼ばれないはずのmake" },
+      "keywords": "operator-overload, evaluation-order, side-effect, temporary",
+      "author": { "@type": "Organization", "name": "Namaran" },
+      "publisher": { "@type": "Organization", "name": "Namaran" },
+      "isPartOf": { "@type": "WebSite", "name": "Namaran", "url": "https://namaran.jocarium.productions/" },
+      "description": "static な operator() は this を使わないので、呼び出しに使ったオブジェクトは要らない。それでも、そのオブジェクトを作る関数 make が呼ばれるかどうかを追う、2026-12-27のC++ READ。"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header class="masthead">
+  <h1><a href="/">Namaran</a></h1>
+  <p class="tagline">Code daily. Without assist.</p>
+</header>
+
+<nav class="lang-nav" aria-label="Language">
+  <a href="/c/read/2026-12-27">C23</a>
+  <a href="/cpp/read/2026-12-27" class="active" aria-current="page">C++26</a>
+  <a href="/rust/read/2026-12-27">Rust 2024</a>
+  <a href="/haskell/read/2026-12-27">Haskell 2010</a>
+  <a href="/zig/read/2026-12-27">Zig 0.17</a>
+</nav>
+
+<nav class="type-nav" aria-label="Exercise type">
+  <a href="/cpp/read/2026-12-27" class="active" aria-current="page">READ</a>
+  <a href="/cpp/write/2026-12-27">WRITE</a>
+  <a href="/cpp/debug/2026-12-27">DEBUG</a>
+</nav>
+
+<main class="drill"
+  data-topic="呼ばれないはずのmake"
+  data-tags="operator-overload evaluation-order side-effect temporary"
+  data-concepts="staticなoperator(), 静的メンバ関数の呼び出し, オブジェクト式の評価, static operator(), static member function call, object expression evaluation"
+  data-level="peacock"
+>
+  <h2>2026-12-27</h2>
+  <div class="code-frame">
+    <p class="code-filename">square_call.cpp</p>
+    <pre class="code"><code><span class="code-line"><span class="pp">#include</span> <span class="st">&lt;print&gt;</span></span>
+<span class="code-line"></span>
+<span class="code-line"><span class="kw">struct</span> <span class="ty">Square</span> {</span>
+<span class="code-line">    <span class="kw">static</span> <span class="ty">int</span> <span class="kw">operator</span>()(<span class="ty">int</span> x) {</span>
+<span class="code-line">        <span class="kw">return</span> x * x;</span>
+<span class="code-line">    }</span>
+<span class="code-line">};</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">Square</span> <span class="fn">make</span>() {</span>
+<span class="code-line">    std::<span class="fn">print</span>(<span class="st">"make "</span>);</span>
+<span class="code-line">    <span class="kw">return</span> {};</span>
+<span class="code-line">}</span>
+<span class="code-line"></span>
+<span class="code-line"><span class="ty">int</span> <span class="fn">main</span>() {</span>
+<span class="code-line">    <span class="ty">int</span> r = <span class="fn">make</span>()(<span class="nu">3</span>);</span>
+<span class="code-line">    std::<span class="fn">println</span>(<span class="st">"{}"</span>, r);</span>
+<span class="code-line">}</span>
+</code></pre>
+  </div>
+
+  <p class="question">
+    これは何を出力するでしょうか?
+  </p>
+
+  <details class="answer">
+    <summary>Answer</summary>
+    <div class="answer-body">
+      <div class="code-frame answer-output" aria-label="実行結果">
+        <p class="code-filename">Output</p>
+        <pre class="output"><samp>make 9
+</samp></pre>
+      </div>
+      <p>
+        <code>make()(3)</code> は、<code>make()</code> が返した <code>Square</code> の一時オブジェクトに対する関数呼び出しで、<code>Square::operator()</code> が選ばれます。この <code>operator()</code> は <code>static</code> なので <code>this</code> を受け取らず、どのオブジェクトから呼んでも <code>Square::operator()(3)</code> と同じ 9 を返します。
+      </p>
+      <p>
+        静的メンバ関数を <code>obj.f()</code> の形でオブジェクトから呼んだとき、C++ は左側の式 <code>obj</code> を必ず評価します。値を使わないからといって評価を省くことはありません。<code>static</code> な <code>operator()</code> を <code>make()(3)</code> と呼ぶのもこれと同じで、<code>make()</code> は呼ばれて <code>make </code> を出力し、その後で <code>operator()</code> が 9 を返します。<code>r</code> に 9 が入ってから <code>println</code> が呼ばれるので、出力は <code>make 9</code> の1行になります。
+      </p>
+      <p>
+        「<code>static</code> なら <code>this</code> が要らないので、オブジェクトを作る <code>make()</code> も呼ばれない」と読むと、<code>9</code> だけと答えてしまいます。要らなくなるのはオブジェクトのアドレスを関数へ渡すことで、オブジェクトを作る式の評価はなくなりません。
+      </p>
+    </div>
+  </details>
+</main>
+
+<aside class="past">
+  <h2>Past</h2>
+  <ul class="past-list">
+    <li><a href="/cpp/read">Today</a></li>
+    <li><a href="/cpp/read/archive">Archive</a></li>
+    <li><a href="/topics">Topics</a></li>
+    <li><a href="/levels">Levels</a></li>
+  </ul>
+</aside>
+
+<footer>
+  <p>A daily maintenance routine for programmers.</p>
+  <p><a href="https://github.com/kokimiza/namaran/issues">Spot a mistake? Fix it on GitHub.</a></p>
+</footer>
+
+</div>
+</body>
+</html>
